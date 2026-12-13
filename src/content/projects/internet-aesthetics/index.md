@@ -19,6 +19,7 @@ links:
     url: "https://github.com/ankushKun/internetaesthetics.com"
   - label: "Discord"
     url: "https://discord.gg/EUjPc9M7Nq"
+related: ["/blogs/internet-aesthetics"]
 faq:
   - q: "Does Internet Aesthetics cost anything?"
     a: "No. The site, the JSON API and the MCP server are free, with no key, no sign-in and no ads. Sponsors pay for the hosting and research."
