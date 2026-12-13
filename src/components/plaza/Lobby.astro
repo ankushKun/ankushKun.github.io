@@ -50,7 +50,7 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
         <ul>
           {
             built.map((l) => (
-              <li>
+              <li class:list={[l.wide && 'is-wide']}>
                 <a href={l.href} {...extAttrs(l.href)} aria-label={`${l.label} ${NEW_TAB}`} data-sfx>
                   <img class="lobby-icon" src={l.icon} alt="" width="48" height="48" decoding="async" />
                   <span class="lobby-label">

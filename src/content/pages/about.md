@@ -13,4 +13,6 @@ Since 2017 I've taken part in 50+ hackathons across Ethereum, Solana, Arweave, e
 
 ## Outside work
 
+I run [Internet Aesthetics](/projects/internet-aesthetics/), a free library of 168 visual styles from the web and print, with the references, palettes and type an AI agent needs to design in them.
+
 I write homebrew for my New Nintendo 3DS, including a native C port of [Silent Hill 2](/projects/sh23ds/), and share builds, explainers and experiments on [YouTube](https://youtube.com/@ankushkun).

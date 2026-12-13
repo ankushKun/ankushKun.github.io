@@ -70,10 +70,12 @@ export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [...
 
 /**
  * The lobby's other column, on the right on a big screen: things you've built, each opening its own site, with its
- * icon and, on a phone where it's a caption under the icon, a short name.
+ * icon and, on a phone where it's a caption under the icon, a short name. A phone fits five in its row; `wide` ones
+ * show on big screens only.
  */
-export const LOBBY_BUILT: { label: string; short: string; href: string; icon: string }[] = [
+export const LOBBY_BUILT: { label: string; short: string; href: string; icon: string; wide?: boolean }[] = [
   { label: 'Construct Computer', short: 'Construct', href: 'https://construct.computer', icon: '/favicons/construct.computer.png' },
+  { label: 'Internet Aesthetics', short: 'Aesthetics', href: 'https://internetaesthetics.com', icon: '/favicons/internetaesthetics.com.png', wide: true },
   { label: 'Nepotism Network', short: 'NepoNet', href: 'https://nepotism.network', icon: '/favicons/nepotism.network.png' },
   { label: 'Silent Hill 2 on 3DS', short: 'SH2 3DS', href: 'https://ankush.one/sh23ds/', icon: '/lobby/sh23ds.png' },
   { label: '3dsDL', short: '3dsDL', href: 'https://ankush.one/3dsDL/', icon: '/lobby/3dsdl.png' },

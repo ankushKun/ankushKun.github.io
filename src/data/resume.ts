@@ -108,6 +108,16 @@ export const resume: {
   ],
   projects: [
     {
+      name: 'Internet Aesthetics',
+      url: 'https://internetaesthetics.com/?utm_source=ankush.one&utm_medium=referral&utm_campaign=resume',
+      more: '/projects/internet-aesthetics/',
+      tech: ['Astro', 'TypeScript', 'Cloudflare Workers', 'MCP'],
+      start: '2026-12',
+      highlights: [
+        'Library of **168 named visual styles** with 770 credited references, served to AI agents through a remote MCP server listed on the official MCP Registry, an Agent Skill and a JSON API.',
+      ],
+    },
+    {
       name: 'NepoNet',
       url: 'https://nepotism.network',
       more: '/projects/neponet/',
