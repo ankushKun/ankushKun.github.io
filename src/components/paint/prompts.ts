@@ -16,7 +16,7 @@ export const PROMPTS = [
   'a very tall sandwich',
   'a dog wearing a jumper',
   'a mountain with a face',
-  'your favourite mug',
+  'your favorite mug',
   'a rocket that missed the moon',
   'a tree in all four seasons',
   'an octopus doing chores',

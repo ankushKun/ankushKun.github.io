@@ -1,6 +1,6 @@
 ---
 title: "aoxpress"
-description: "An Express.js-inspired routing framework for AO processes, complete with middleware and HTTP-style inter-process requests."
+description: "An Express-style routing library for AO Lua processes with middleware and HTTP-like inter-process requests."
 date: 2025-05-01
 cover: ./cover.webp
 coverAlt: "aoxpress AO backend framework demo"
@@ -13,13 +13,9 @@ links:
 related: ["/projects/luax", "/projects/apm"]
 ---
 
-`aoxpress` brings familiar Express.js ergonomics to the AO compute network so web developers can define process handlers without fighting raw message-tag boilerplate.
+Writing handlers on AO meant repeating the same raw Lua `Handlers.add` tag-matching blocks over and over. Coming from Node, I missed being able to write `app.get()` and `app.post()`, so I built `aoxpress` to put an Express-style router and middleware layer inside an AO process without bloating the Lua bundle.
 
-## Features
-
-- **Express-like routing:** Write `app.get()`, `app.post()`, and middleware handlers instead of manual tag-matching blocks
-- **`ao-fetch`:** Lightweight helper for HTTP-style request/response calls between AO processes
-- Designed to stay small enough to load comfortably inside AO processes
+It also shipped with `ao-fetch` for HTTP-style request and response calls between AO processes, and [LuaX](/projects/luax/) lived in the same repo for rendering HTML from handlers. Archived now since I moved off AO, though the code is still on GitHub.
 
 <figure class="my-6">
   <div class="aspect-video w-full overflow-hidden">

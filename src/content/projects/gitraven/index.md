@@ -1,6 +1,6 @@
 ---
 title: "GitRaven"
-description: "A blockchain-agnostic bounty marketplace that holds GitHub issue bounties in smart-contract escrow until PR merge."
+description: "A smart-contract bounty platform holding GitHub issue rewards in escrow until pull request merge."
 date: 2023-10-15
 tags: ["web3", "hackathon"]
 status: archived
@@ -11,6 +11,6 @@ links:
 related: ["/projects/gitar", "/timeline/ethg23", "/timeline/hack-o-octo"]
 ---
 
-**GitRaven** turns open GitHub issues into funded bounties: maintainers lock rewards in a smart-contract escrow, and contributors get paid automatically when their pull request is merged.
+I built GitRaven in October 2023 to turn open GitHub issues into escrowed bounties: maintainers locked the reward in a Solidity contract, and contributors got paid automatically once their PR merged.
 
-It won 2nd place at [Hack-O-Octo](/timeline/hack-o-octo/) and picked up a Tableland prize pool at [ETHOnline 2023](/timeline/ethg23/) after I rebuilt its indexing layer on Tableland.
+It took 2nd place at [Hack-O-Octo](/timeline/hack-o-octo/), and a week later I rebuilt its indexing layer on Tableland SQL for [ETHOnline 2023](/timeline/ethg23/) and won a Tableland prize pool. Porting the same idea onto Arweave the next month became [GitAR](/projects/gitar/), which set off the whole BetterIDEa run. Archived now.

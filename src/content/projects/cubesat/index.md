@@ -9,10 +9,9 @@ status: archived
 stack: ["Arduino", "C++", "433 MHz RF", "3D Printing"]
 ---
 
-A budget 1U CubeSat prototype built from scratch to learn satellite subsystems and telemetry encoding hands-on.
+In late 2018 I wanted to see how small satellite subsystems and telemetry actually worked, so I printed a standard 1U frame on a 3D printer and built a budget prototype around two Arduinos.
 
-- **Frame:** Custom 3D-printed chassis built to standard 1U dimensions
-- **Comms:** Continuous-Wave (CW) Morse telemetry transmitted over a 433 MHz RF transmitter/receiver pair between two Arduinos
+I started by sending continuous-wave (CW) Morse telemetry between the boards over plain sound to verify the encoding, then swapped audio out for a cheap 433 MHz RF transmitter and receiver pair. Six years later I pulled the whole concept back out for a college build.
 
 <div class="my-6 grid gap-4 sm:grid-cols-2">
   <figure>

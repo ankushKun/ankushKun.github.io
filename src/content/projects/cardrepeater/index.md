@@ -8,28 +8,15 @@ tags: ["hardware"]
 status: active
 stack: ["C++", "ESP-IDF", "PlatformIO", "ESP32-S3"]
 links:
-  - label: "Download firmware"
+  - label: "CardRepeater v0.1.0 (GitHub Releases)"
     url: "https://github.com/ankushKun/cardputer-wifi-repeater/releases/tag/0.1.0"
   - label: "GitHub"
     url: "https://github.com/ankushKun/cardputer-wifi-repeater"
 related: ["/timeline/left-forward-research"]
 ---
 
-**CardRepeater** turns an M5Stack Cardputer into a WiFi repeater that fits in your pocket.
+Right after leaving Forward Research I wanted a small hardware build to clear my head, and I had an M5Stack Cardputer sitting on my desk. So I wrote ESP-IDF firmware to run it in simultaneous station and access-point mode, bridging traffic between an upstream WiFi network and its own hotspot with NAPT and DNS forwarding.
 
-The Cardputer connects to your upstream WiFi while broadcasting its own access point simultaneously, routing traffic between the two with NAPT and DNS forwarding. The tiny screen displays a CRT-green status terminal showing uplink signal strength (RSSI), connected client count, and an actual ping-based internet check (since being associated with an access point doesn't guarantee connectivity).
+The tiny screen runs a CRT-green status readout showing uplink signal strength (RSSI), connected clients and a real ping-based internet check (green, yellow, red), because being associated with an access point doesn't mean packets are actually getting out.
 
-Configuration happens from your phone: join the open `CardRepeater` network, open `192.168.4.1`, and enter the upstream credentials plus your repeater SSID and password. I went with a web setup page because I couldn't get the Cardputer's built-in keyboard matrix cooperating.
-
-## Features
-
-- Simultaneous STA + AP mode with NAPT and DNS forwarding
-- Live connectivity check with green, yellow, and red status indicators
-- Real-time uplink RSSI and connected client counter on the display
-- Local captive setup page at `192.168.4.1`
-- Prebuilt firmware binaries on GitHub Releases
-
-## Built with
-
-- M5Stack Cardputer (ESP32-S3)
-- PlatformIO, ESP-IDF, and C++
+Setup happens from your phone: join the open `CardRepeater` network, open `192.168.4.1`, and type in the upstream credentials plus your repeater SSID and password. I went with a captive web page for one honest reason: I couldn't get the Cardputer's built-in keyboard matrix cooperating. Prebuilt binaries are on GitHub Releases.

@@ -1,14 +1,12 @@
 ---
 title: "Built a Tabletop Light Interferometer"
-description: "Replicated the physics behind LIGO at home using microscope slides, broken mirror shards, a cheap laser pointer, and a salvaged lens."
+description: "Replicated the optical physics behind LIGO on my desk using microscope slides, broken mirror shards and a cheap laser pointer."
 date: 2019-06-29
 kind: "hardware"
 tags: ["hardware"]
 ---
-Replicated the optical physics behind **LIGO** (Laser Interferometer Gravitational-Wave Observatory) on my desk at home.
 
-- **Build:** Microscope slides as a beam splitter, broken mirror shards, a cheap laser pointer, and a salvaged magnifying lens.
-- **Result:** Projected clean light interference fringes onto the wall, making wave interference visible with junk-drawer optics.
+A day after the [double-slit experiment](/timeline/double-slit/), I tried building a tabletop version of LIGO (the Laser Interferometer Gravitational-Wave Observatory) out of junk-drawer optics. Microscope slides stood in for a beam splitter, broken mirror shards bounced the split laser paths, and a salvaged magnifying lens spread the output onto the wall until clean interference fringes appeared.
 
 <div class="my-6 grid gap-4 sm:grid-cols-2">
   <figure>

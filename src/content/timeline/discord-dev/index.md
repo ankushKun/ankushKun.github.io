@@ -1,8 +1,9 @@
 ---
 title: "Started Building Discord Bots"
-description: "Got hooked on Discord.py, building bots for fun and taking on my first small paid bot gigs."
+description: "Started writing bots in Discord.py for fun and picked up my first small paid bot gigs."
 date: 2020-06-18
 kind: "milestone"
 tags: ["python"]
 ---
-Dove into `Discord.py`, built a pile of community bots for fun, and picked up a handful of paid gigs along the way — eventually leading into [Cordify](/projects/cordify/).
+
+I spent a chunk of 2020 writing community bots in `Discord.py`, mostly messing around with automation until people started paying me for small custom builds. That stretch led straight into building [Cordify](/projects/cordify/) for the DeSo community the next year.

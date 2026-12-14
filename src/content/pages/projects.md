@@ -1,6 +1,6 @@
 ---
 title: Projects
-description: Software, AI agents, developer tools, Nintendo 3DS homebrew, hardware builds, and hackathon projects by Ankush Singh.
+description: "50 builds from 2018 to 2026: AI employees, developer tools, Nintendo 3DS homebrew, game jams and cardboard hardware."
 ---
 
-A shelf of things I've shipped, broken, and occasionally rescued at 3 AM, from AI employees and developer tools to New 3DS homebrew, game jams, and cardboard-and-Arduino prototypes.
+Everything I have shipped, broken or archived since 2018. AI employees, dev tools, New 3DS homebrew, game jams and a few things built out of cardboard and Arduinos.

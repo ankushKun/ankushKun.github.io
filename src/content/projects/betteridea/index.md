@@ -1,6 +1,6 @@
 ---
 title: "BetterIDEa"
-description: "A web IDE and developer tooling suite for Arweave and AO — born at a Bangalore hackerhouse, debuted at AO's launch, and acquired by Forward Research."
+description: "A browser IDE and dev toolkit for Arweave and AO that started at a Bangalore hackerhouse, debuted at AO's launch and was acquired by Forward Research."
 date: 2023-12-01
 tags: ["arweave", "developer-tools", "hackathon"]
 featured: true
@@ -11,7 +11,7 @@ coverAlt: "Ankush presenting BetterIDEa during the AO global launch"
 links:
   - label: "BetterIDEa"
     url: "https://betteridea.arweave.net"
-  - label: "Open the IDE"
+  - label: "BetterIDEa HyperBEAM IDE"
     url: "https://hyper_betteridea.arweave.net"
   - label: "GitHub: ide"
     url: "https://github.com/betteridea-dev/ide"
@@ -20,7 +20,9 @@ links:
 related: ["/projects/apm", "/timeline/hackerhouse"]
 ---
 
-**BetterIDEa** is a web IDE and developer tooling suite for the Arweave and AO ecosystem. It started as a sleepless hackathon MVP in Bangalore and grew into core ecosystem infrastructure before being acquired by **Forward Research**.
+In December 2023 I took a sponsored Arweave Scholar ticket to Bangalore for Arweave India's first hackerhouse, right in the middle of my university exams. Writing SmartWeave contracts back then meant fighting local CLI setups before you could test ten lines of code, so I built a rough IDE that ran straight in the browser. It took first place.
+
+Two months later AO was about to launch, and nobody had a simple way to write and run Lua processes without living in a terminal. I tore out the SmartWeave layer, rebuilt the editor around AO notebook cells and ended up demoing it live during the [AO testnet global launch](https://www.youtube.com/watch?v=9snJSH9CdUs) in February 2024.
 
 <figure class="my-6">
   <div class="aspect-video w-full overflow-hidden">
@@ -28,9 +30,6 @@ related: ["/projects/apm", "/timeline/hackerhouse"]
   </div>
 </figure>
 
-## How it grew
+After launch it stopped being a hackathon project. I added CLI tooling, npm integrations and the [AO Package Manager](/projects/apm/), and more than 1,000 developers built inside it.
 
-- **Hackathon origins:** Built during Arweave India's first hackerhouse in December 2023, taking 1st place with a simple browser-based IDE for SmartWeave contracts.
-- **AO global launch:** Rebuilt around AO processes and featured publicly during the official [AO testnet global launch](https://www.youtube.com/watch?v=9snJSH9CdUs) in February 2024.
-- **Full dev suite:** Expanded with notebook cells, CLI tooling, npm integrations, and the [AO Package Manager](/projects/apm/), reaching 1,000+ ecosystem builders.
-- **Acquisition:** Acquired by Forward Research, the core team behind Arweave and AO, where I joined as Entrepreneur in Residence and later rewrote the IDE for HyperBEAM.
+In late 2024 Forward Research (the core team behind Arweave and AO) acquired BetterIDEa and brought me on as Entrepreneur in Residence. I spent almost a year there rewriting the IDE for HyperBEAM before [leaving in October 2025](/timeline/left-forward-research/) to go back to building on my own. Both IDE deployments and the repos are still online, though I am no longer maintaining them.

@@ -1,6 +1,6 @@
 ---
 title: "Clickoor Camera"
-description: "A point-and-shoot hardware & web camera backed by Arweave permanent storage: capture in 4K and preserve photos on-chain automatically."
+description: "A point-and-shoot camera experiment backed by Arweave permanent storage: tap the shutter in the mobile web UI and photos upload on-chain automatically."
 date: 2024-06-01
 cover: ./cover.jpg
 coverAlt: "Introducing Clickoor: matte black point-and-shoot camera with a red shutter button"
@@ -10,12 +10,11 @@ stack: ["TypeScript", "React", "Arweave"]
 links:
   - label: "GitHub"
     url: "https://github.com/ankushKun/clickoor-v2"
-  - label: "Launch Post"
+  - label: "Clickoor on Instagram"
     url: "https://www.instagram.com/p/C5qaDDey8Cs/"
 related: []
 ---
 
-**Clickoor** was a point-and-shoot camera experiment designed around one simple idea: a camera that never runs out of film and never loses a roll.
+I built Clickoor around a simple premise: a point-and-shoot camera whose photos go straight onto Arweave permanent storage the moment you hit the shutter, with no manual upload step or wallet prompts in the way.
 
-Every shutter tap from the lightweight mobile web UI uploads the photo straight to **Arweave** permanent storage with zero manual setup. Demoed live alongside [BetterIDEa](/projects/betteridea/) at Arweave India Demo Day.
-
+It started as a hardware concept and shipped as a mobile web app (`clickoor-v2`) that I demoed live alongside [BetterIDEa](/projects/betteridea/) at Arweave India Demo Day. Archived now, with the v2 code on GitHub.

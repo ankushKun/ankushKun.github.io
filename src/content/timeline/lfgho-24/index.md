@@ -1,9 +1,9 @@
 ---
 title: "LFGHO '24 Hackathon"
-description: "Participated in ETHGlobal's LFGHO '24 hackathon, building around Aave's GHO stablecoin ecosystem."
+description: "Competed in ETHGlobal's LFGHO '24 online hackathon around Aave's GHO stablecoin."
 date: 2024-01-21
 kind: "hackathon"
 tags: ["hackathon", "web3"]
 ---
 
-Took part in **LFGHO '24**, ETHGlobal's online hackathon focused on building apps and tooling around Aave's GHO stablecoin ecosystem.
+I joined ETHGlobal's LFGHO '24 online hackathon in January 2024, spending the weekend prototyping around Aave's GHO stablecoin between the Bangalore hackerhouse and starting Arweave India Launchpad.

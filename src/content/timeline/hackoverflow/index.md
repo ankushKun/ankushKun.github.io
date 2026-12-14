@@ -1,8 +1,9 @@
 ---
 title: "Joined Hackoverflow Society"
-description: "Became a Tech Coordinator for Hackoverflow, the university tech society at Chandigarh University."
+description: "Joined Hackoverflow, Chandigarh University's tech society, as a Tech Coordinator."
 date: 2022-09-08
 kind: "milestone"
 tags: ["community"]
 ---
-Joined **Hackoverflow**, our university tech society, as a Tech Coordinator during my first semester.
+
+I joined Hackoverflow during my first semester at Chandigarh University as a Tech Coordinator, right as I was jumping into campus hackathons and student builds.

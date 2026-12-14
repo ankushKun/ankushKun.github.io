@@ -1,6 +1,6 @@
 ---
 title: "create-magicblock"
-description: "A CLI scaffolding tool that generates a working Solana MagicBlock ephemeral rollup app in seconds. Over 1,300 npm downloads."
+description: "A CLI that scaffolds a working Solana MagicBlock ephemeral rollup app in seconds. Picked up 1,300+ npm downloads."
 date: 2025-12-07
 cover: ./cover.webp
 coverAlt: "create-magicblock CLI scaffolding a MagicBlock Solana ephemeral rollup project in the terminal"
@@ -12,14 +12,11 @@ links:
     url: "https://www.npmjs.com/package/create-magicblock"
   - label: "GitHub"
     url: "https://github.com/ankushKun/create-magicblock"
-  - label: "Demo on X"
+  - label: "create-magicblock demo on X"
     url: "https://x.com/ankushKun_/status/1997714134637649938"
 related: ["/projects/pixels-earth"]
 ---
 
-`create-magicblock` scaffolds a working MagicBlock application on Solana in seconds, skipping the repetitive Anchor and ephemeral-rollup boilerplate so you can jump straight into building real-time on-chain apps.
+After wiring up Anchor and MagicBlock's ephemeral rollups by hand for [pixels.earth](/projects/pixels-earth/), I had zero interest in ever doing that setup twice. So I packaged the working project layout and rollup defaults into a single CLI command.
 
-Built after wiring up the same setup by hand for [pixels.earth](/projects/pixels-earth/), it ships with sensible project structure and working ephemeral-rollup defaults out of the box and has picked up 1,300+ downloads on npm.
-
-> Scaffold working `@magicblock` dapps in seconds with `create-magicblock`.
-> — [Watch the demo clip on X](https://x.com/ankushKun_/status/1997714134637649938)
+People actually used it (it passed 1,300 downloads on npm before I moved on to other builds). Archived now, though the package and repo are still up if you want to reference it.

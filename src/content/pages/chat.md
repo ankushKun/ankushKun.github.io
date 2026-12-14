@@ -1,4 +1,4 @@
 ---
 title: Chat
-description: A live chat room on Ankush Singh's site, where everyone posts as their Mii in the style of the Wii U's Miiverse.
+description: Live Miiverse-style chat room on ankush.one. Post as your Mii with feelings, 1-bit pixel doodles and GIFs, no account needed.
 ---

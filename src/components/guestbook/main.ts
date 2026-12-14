@@ -418,7 +418,7 @@ export function mount(root: HTMLElement): () => void {
     if (!checked) return say("That note can't be pinned.");
     if (checked.doodle !== doodle && doodle) {
       play('nope');
-      return say('That drawing is too detailed to pin. Try fewer colours or less shading.');
+      return say('That drawing is too detailed to pin. Try fewer colors or less shading.');
     }
     lastSave = now;
     track('guestbook_signed', { edit: Boolean(before), drawing: Boolean(doodle), links: links.length });

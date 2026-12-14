@@ -1,11 +1,11 @@
 ---
 title: "VXR Hackathon by VRocKS"
-description: "Built an interactive VR storytelling demo for Android Google Cardboard devices at the VRocKS VXR hackathon."
+description: "Built an interactive VR storytelling demo for Android Google Cardboard at the VRocKS VXR hackathon."
 date: 2020-06-13
 kind: "hackathon"
 tags: ["hackathon", "game-dev"]
 ---
-Built an interactive VR storytelling demo for Android VR headsets.
+I put together an interactive VR storytelling demo targeting Google Cardboard headsets on Android for the VRocKS VXR hackathon.
 
 <figure class="my-6">
   <div class="aspect-video w-full overflow-hidden">

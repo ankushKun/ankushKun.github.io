@@ -1,6 +1,6 @@
 ---
 title: "Visual AO"
-description: "A node-based visual programming editor for building, debugging, and exporting AO compute processes without writing Lua by hand."
+description: "A drag-and-drop node editor for wiring up AO compute handlers, inspecting state and exporting ready-to-run Lua code."
 date: 2025-03-18
 cover: ./cover.webp
 coverAlt: "Visual AO node-based visual IDE logo"
@@ -10,16 +10,10 @@ stack: ["TypeScript", "React", "Lua", "AO"]
 links:
   - label: "GitHub"
     url: "https://github.com/ankushKun/visual-ao"
-  - label: "Demo on X"
+  - label: "Visual AO demo on X"
     url: "https://x.com/ankushKun_/status/1901870254290292938"
 ---
 
-**Visual AO** was a flow-based node editor for assembling, inspecting, and exporting AO processes visually — aimed at making AO's message-passing model easier to learn and prototype before dropping into raw Lua.
+AO's message-passing model in raw Lua had a steep learning curve for newcomers, so in March 2025 I prototyped a node-based visual editor where you could wire handlers, conditions and message outputs on a graph, inspect live process state and export the whole flow straight to Lua.
 
-## Features
-
-- Drag-and-drop node graph connecting handlers, conditions, and message outputs
-- Real-time process inspection and flow export to AO-ready Lua code
-
-> Introducing Visual AO — program your ao processes visually, without needing to write code.
-> — [Watch the demo clip on X](https://x.com/ankushKun_/status/1901870254290292938)
+I kept it as an experiment rather than turning it into a full product. The prototype repo is archived on GitHub, and the [demo clip is on X](https://x.com/ankushKun_/status/1901870254290292938).

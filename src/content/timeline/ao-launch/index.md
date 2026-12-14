@@ -1,12 +1,13 @@
 ---
 title: "AO Testnet Global Launch"
-description: "Launched BetterIDEa publicly alongside the global reveal of the AO compute network testnet."
+description: "BetterIDEa debuted publicly on the global reveal stream for the AO compute network testnet."
 date: 2024-02-27
 kind: ["launch", "milestone"]
 tags: ["arweave", "developer-tools"]
 related: ["/projects/betteridea"]
 ---
-Launched [BetterIDEa](/projects/betteridea/) publicly during the official AO testnet global launch stream.
+
+Two months after winning the Bangalore hackerhouse with a SmartWeave editor, I rebuilt [BetterIDEa](/projects/betteridea/) around AO Lua notebook cells so developers had a browser IDE ready the day AO went public. Watching it go live during the official AO testnet global launch stream was one of the wilder moments of that year.
 
 <figure class="my-6">
   <div class="aspect-video w-full overflow-hidden">

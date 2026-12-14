@@ -129,16 +129,16 @@ export const CROWD = { desktop: 110, mobile: 70 };
 export const WELCOME: (string | { text: string; href: string })[] = [
   // Plain hellos.
   { text: 'Like what I make? You can buy me a coffee!', href: '/about/#support' },
-  'Hi, welcome to my plaza! Tap a block to look around.',
-  'Hey, thanks for stopping by. Make yourself at home.',
-  'Oh, a visitor! Pick a block, any block.',
+  '110 Miis running in WebAssembly. Click any block to open a page.',
+  'Every block is a section of the site. Pick one, or throw somebody.',
+  'Press Cmd+K anywhere on the site to jump straight to a page.',
   'Welcome in. Everyone here is a real Mii, a few of them famous.',
   // Puns and nonsense.
   'Welcome! Mii casa es su casa.',
   'You look nice today. Yes, you, behind the screen.',
   "I'd shake your hand, but Miis don't really have fingers.",
   'Fun fact: I am mostly head.',
-  'This plaza runs on three.js, WebAssembly and vibes.',
+  'This plaza runs on three.js, WebAssembly and 110 Mii QR codes.',
   'No ads here. Just Miis. So many Miis.',
   'Please keep your Miis inside the plaza at all times.',
   'Go ahead, pick someone up. They love it. They told me.',

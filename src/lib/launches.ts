@@ -65,9 +65,9 @@ export function untilWords(ms: number): string {
 
 /** What your Mii says about a launch in a phase, and the letter's title. */
 export function says(launch: Launch, phase: Phase, now: number): string {
-  if (phase === 'soon') return `${launch.name} launches on Product Hunt ${untilWords(launch.start - now)}!`;
-  if (phase === 'live') return `I launched ${launch.name} on Product Hunt today!`;
-  return `Thanks for checking out ${launch.name} on Product Hunt!`;
+  if (phase === 'soon') return `${launch.name} launches on Product Hunt ${untilWords(launch.start - now)}.`;
+  if (phase === 'live') return `${launch.name} is live on Product Hunt today.`;
+  return `${launch.name} wrapped up on Product Hunt. Thanks if you checked it out.`;
 }
 
 /** Midnight in San Francisco on a day, the start of a Product Hunt day. */

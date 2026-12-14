@@ -1,11 +1,12 @@
 ---
 title: "1st Prize at IIT Roorkee Intel oneAPI Hackathon"
-description: "Won 1st prize in the Intel oneAPI SYCL hackathon during Cognizance 2023 at IIT Roorkee (plus competed in Blockathon)."
+description: "Won 1st prize in the Intel oneAPI SYCL hackathon at Cognizance 2023 (IIT Roorkee) and also competed in Blockathon."
 date: 2023-03-05
 kind: ["win", "hackathon"]
 tags: ["hackathon", "graphics"]
 related: ["/blogs/mandelbrot-intel-oneapi"]
 ---
-Visited IIT Roorkee for **Cognizance 2023**. Competed in Blockathon (building BBIP, a blockchain-based identification protocol) and joined Intel's two-day oneAPI SYCL workshop and hackathon.
 
-With three hours left we automated high-resolution Mandelbrot fractal sweeps on Intel DevCloud and took **1st prize** (₹12,000 in Amazon vouchers). Full technical write-up in [Automating Mandelbrot Fractal Generation with SYCL](/blogs/mandelbrot-intel-oneapi/).
+I traveled to IIT Roorkee for Cognizance 2023, juggling Blockathon (where I built BBIP, a blockchain identification protocol) alongside Intel's two-day oneAPI SYCL workshop led by Abhishek Nandy.
+
+On day two, Krish Agrawal and I had three hours left on the clock and nothing built, so we wrote a bash sweep on Intel DevCloud to benchmark high-resolution SYCL Mandelbrot renders up to 16K (taking about 50 minutes for the heaviest run). Out of 13 teams we took 1st prize and walked out with ₹12,000 in Amazon vouchers. Full write-up in [Automating Mandelbrot Fractal Generation with SYCL](/blogs/mandelbrot-intel-oneapi/).

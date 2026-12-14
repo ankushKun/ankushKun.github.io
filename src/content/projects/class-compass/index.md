@@ -1,6 +1,6 @@
 ---
 title: "Class Compass"
-description: "A React Native mobile app helping university students locate empty classrooms in real time. Reached 1,000+ Play Store downloads."
+description: "A React Native app for Chandigarh University students to find empty classrooms in real time. Reached 1,000+ Play Store downloads."
 date: 2023-10-01
 cover: ./cover.webp
 coverAlt: "Class Compass compass rose logo"
@@ -12,6 +12,6 @@ links:
     url: "https://github.com/ankushKun/class-compass-cu"
 ---
 
-A campus utility built in **React Native**, **Expo**, and **Firebase** that mapped vacant classrooms in real time so students could find quiet study rooms or spaces for club meetups without barging into lectures.
+Finding a quiet room on campus to study or hold a club meetup usually meant opening classroom doors and interrupting someone else's lecture. I built Class Compass in React Native, Expo and Firebase to check which rooms were vacant at any hour.
 
-It picked up over 1,000 downloads on the Google Play Store before we took it down after running into friction with university administration.
+Students actually used it, and it crossed a thousand downloads on the Google Play Store before university administration asked questions and I took the app down. The repo is still up on GitHub.

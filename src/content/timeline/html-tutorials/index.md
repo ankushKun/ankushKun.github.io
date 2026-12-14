@@ -1,8 +1,9 @@
 ---
 title: "Made HTML & CSS Video Tutorials"
-description: "Recorded HTML and CSS explainer videos on YouTube to help school friends get through our computer science syllabus."
+description: "Uploaded HTML and CSS walkthrough videos to YouTube for classmates during school."
 date: 2017-06-30
 kind: "milestone"
 tags: ["web"]
 ---
-School introduced HTML and CSS in our curriculum, so I recorded short walkthrough videos on YouTube so my classmates could study along.
+
+When my school computer science syllabus introduced HTML and CSS, I recorded short walkthrough videos and put them on YouTube so my classmates could follow along before exams. First time putting any coding explainer online.

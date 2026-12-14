@@ -1,6 +1,6 @@
 ---
 title: "DumDumDeploy"
-description: "A Vercel-like permaweb deployment platform that won Weavers Raid III and evolved into ArLink, Arweave's flagship deployment tool."
+description: "A Vercel-style deployment tool for the Arweave permaweb that took third at Weavers Raid III and grew into ArLink."
 date: 2024-08-01
 cover: ./cover.webp
 coverAlt: "ArLink one-click Arweave deployments"
@@ -15,6 +15,8 @@ links:
 related: ["/timeline/weavers3", "/projects/polar"]
 ---
 
-**DumDumDeploy** was a Vercel-style deployment platform for publishing web apps straight onto the Arweave permaweb — connect a repo, build, and deploy without wrangling wallets or upload scripts manually.
+In 2024, putting a normal React or Next.js site onto the Arweave permaweb still meant wrangling wallet files, upload scripts and manifest JSONs by hand. Every web developer was used to connecting a GitHub repo to Vercel and walking away.
 
-I built the original DumDumDeploy platform from the ground up for **Weavers Raid III**, where it took third place. After the hackathon it outgrew the MVP and rebranded into **[ArLink](https://arlink.arweave.net/)**, now Arweave's flagship deployment platform developed by ArLink Labs (which went on to raise a seed round at a $2.5M valuation).
+I built DumDumDeploy from the ground up for Weavers Raid III so you could connect a repo, run the build and ship straight to Arweave in one click. It took third place.
+
+What I didn't expect was what happened afterward: the hackathon build kept growing, rebranded into [ArLink](https://arlink.arweave.net/), and spun out as ArLink Labs, which went on to raise a seed round at a $2.5M valuation. My original hackathon repo is archived; the live platform is ArLink.

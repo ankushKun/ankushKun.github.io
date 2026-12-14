@@ -21,7 +21,7 @@ export function homeFiles(nick: string): Record<string, string> {
 
 `,
 
-    README: `Hi! You booted a whole computer inside a web page. Respect.
+    README: `You booted a real Linux inside a browser tab. Nothing you do here leaves this tab.
 
 Things to do in here:
 
@@ -57,17 +57,15 @@ Somewhere in here there is a trophy. The adventure knows the way.
 
     '.ash_history': `ls
 cd projects
-git push --force
-git push --force
+make -C sh23ds
 git push --force # it's friday, what could go wrong
+wrangler deploy
 sudo make me a sandwich
 vim plaza.ts
 :q
 :q!
 how do i exit vim
-pnpm build
-pnpm build
-pnpm build && echo it works on my machine
+pnpm check && pnpm build
 cat ~/.secrets/diary.txt
 rm -rf node_modules && pnpm install
 `,

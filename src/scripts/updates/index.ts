@@ -96,5 +96,5 @@ export async function greeting(base: PlazaPost | undefined): Promise<PlazaPost |
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
   const [top, keys] = news.reduce((a, b) => (b[1].length > a[1].length ? b : a));
   const href = news.length === 1 && keys.length === 1 ? keys[0] : INDEX[top];
-  return { ...base, text: `Welcome back! I've added ${list} since you were last here.`, href };
+  return { ...base, text: `Since you were last here: added ${list}.`, href };
 }

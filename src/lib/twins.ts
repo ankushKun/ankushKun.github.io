@@ -89,7 +89,7 @@ async function homeTwin() {
   return page(
     AUTHOR.name,
     home.data.description,
-    `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) is ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url}). This is ${SITE.title}, his personal site: a Wii U style plaza of Miis on the home page, with his writing, projects, a timeline of his work, and small apps and games.`,
+    clean(home.body ?? '', home.filePath ?? ''),
     `## Sections\n\n${list([
       linkTo('About', '/about/', 'who he is and what he has worked on'),
       linkTo('Blog', '/blogs/', 'posts on AI agents, developer tools and Nintendo 3DS homebrew'),

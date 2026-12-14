@@ -1,6 +1,6 @@
 ---
 title: Blog
-description: Technical writing on AI agents, Cloudflare infrastructure, Nintendo 3DS homebrew, developer tools, and reverse engineering.
+description: Build logs, benchmarks and postmortems on AI agents, Cloudflare infrastructure, Nintendo 3DS homebrew and reverse engineering.
 ---
 
-Build logs, benchmarks, and postmortems from the trenches: AI agent infrastructure, Cloudflare Workers, Nintendo 3DS homebrew, and whatever hardware or reverse-engineering rabbit hole stole my weekend.
+Build logs, benchmarks and postmortems. AI agent infrastructure, Cloudflare Workers, Nintendo 3DS homebrew and whatever I broke over a weekend.

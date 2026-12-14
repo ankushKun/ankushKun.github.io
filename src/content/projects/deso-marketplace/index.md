@@ -1,6 +1,6 @@
 ---
 title: "Unity DeSo NFT Item Marketplace"
-description: "A Unity prototype demonstrating cross-game item inventories and in-game marketplaces backed by DeSo NFTs."
+description: "A Unity demo showing cross-game item inventories and in-game purchases backed by DeSo NFTs."
 date: 2022-04-09
 cover: ./cover.webp
 coverAlt: "Unity DeSo NFT Item Marketplace demo"
@@ -13,7 +13,9 @@ links:
 related: ["/projects/desonity"]
 ---
 
-A working Unity prototype showing how cross-game items and skins can be bought, owned, and loaded across games as NFTs using the [Desonity SDK](/projects/desonity/).
+Documentation alone rarely proves an SDK works, so right after shipping [Desonity](/projects/desonity/) I built this runnable Unity demo. It shows the full loop of buying a skin or item as a DeSo NFT inside a game, holding it in an on-chain wallet inventory and loading it across games without a custom backend.
+
+Archived alongside Desonity, with the example Unity project still on GitHub.
 
 <figure class="my-6">
   <div class="aspect-video w-full overflow-hidden">

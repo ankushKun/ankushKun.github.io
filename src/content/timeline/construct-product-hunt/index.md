@@ -12,10 +12,11 @@ launch:
   name: "Construct Computer"
   url: "https://www.producthunt.com/products/construct-computer"
   logo: ./logo.png
+  try: "https://construct.computer/"
   result: "#1 Product of the Day"
+  pitch: "Your AI coworker gets a computer. You get your day back. Each Construct agent runs on its own cloud machine you can watch and take over."
 ---
-Our first-ever Product Hunt launch, and [Construct Computer](/projects/construct-computer/) finished **#1 Product of the Day**.
 
-The tagline was "Your AI coworker gets a computer. You get your day back." By the end of the week it also landed #5 in Productivity. Launched alongside Nischal and Vibhansh: huge thanks to everyone who tried it out, left feedback, and supported the launch.
+My first Product Hunt launch, run alongside Nischal and Vibhansh under the tagline "Your AI coworker gets a computer. You get your day back." Watching [Construct Computer](/projects/construct-computer/) hold the top spot all day and then land #5 for the week in Productivity made the sleepless launch stretch worth it.
 
-I later wrote up [every place worth promoting a Product Hunt launch](/blogs/where-to-promote-product-hunt-launch/), with rules and timing for each.
+After running the playbook twice, I wrote down [every place worth promoting a Product Hunt launch](/blogs/where-to-promote-product-hunt-launch/), with the rules and timing for each.

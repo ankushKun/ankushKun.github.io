@@ -1,6 +1,6 @@
 ---
 title: "2nd Place at Hack-O-Octo 1.0"
-description: "Won 2nd place at Hack-O-Octo 1.0 with GitRaven, an open-source web3 bounty platform — the hackathon that changed my trajectory."
+description: "Took 2nd place at Hack-O-Octo 1.0 with GitRaven, a smart-contract bounty platform for GitHub issues."
 date: 2023-10-22
 kind: ["win", "hackathon"]
 tags: ["hackathon", "web3"]
@@ -11,7 +11,8 @@ links:
     url: "https://github.com/ankushKun/gitraven"
 related: ["/projects/gitraven"]
 ---
-The hackathon that genuinely changed the direction of my life. Built [GitRaven](/projects/gitraven/) — a smart-contract bounty platform for open-source GitHub issues — and took **2nd place**, which later snowballed into GitAR, Arweave India, and BetterIDEa.
+
+This is the hackathon that genuinely changed the direction of my life. Taking 2nd place with [GitRaven](/projects/gitraven/) wasn't the big part; porting it onto Arweave a month later as [GitAR](/projects/gitar/) got me picked as an Arweave Scholar, which flew me to Bangalore, where I built [BetterIDEa](/projects/betteridea/), which got acquired. None of that happens without this weekend.
 
 <figure class="my-6">
   <div class="aspect-video w-full overflow-hidden">

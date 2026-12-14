@@ -1,6 +1,6 @@
 ---
 title: "Joined Forward Research as Entrepreneur in Residence"
-description: "Joined Forward Research as an Entrepreneur in Residence after BetterIDEa was acquired to keep building Arweave and AO developer tooling."
+description: "Joined Forward Research as Entrepreneur in Residence after they acquired BetterIDEa."
 date: 2024-11-01
 kind: ["work", "milestone"]
 tags: ["job", "arweave"]
@@ -9,4 +9,5 @@ links:
     url: "https://fwd.arweave.net/"
 related: ["/projects/betteridea", "/projects/apm", "/projects/wauth"]
 ---
-Joined [Forward Research](https://fwd.arweave.net/) as an Entrepreneur in Residence following the acquisition of [BetterIDEa](/projects/betteridea/), focusing on core developer tooling for Arweave and AO — including rewriting BetterIDEa for HyperBEAM, integrating [APM](/projects/apm/) directly into `aos`, and shipping [WAuth](/projects/wauth/).
+
+Eleven months after building the first version of [BetterIDEa](/projects/betteridea/) at a Bangalore hackerhouse, [Forward Research](https://fwd.arweave.net/) acquired it and brought me on as Entrepreneur in Residence. Over the next year I rewrote BetterIDEa for HyperBEAM, got [APM](/projects/apm/) loading by default in every `aos` process and shipped [WAuth](/projects/wauth/).

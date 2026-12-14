@@ -1,4 +1,4 @@
 ---
 title: Paint
-description: A shared canvas on Ankush Singh's site that everyone draws on at once, a new one every day, with a prompt and a replay of how it was drawn.
+description: One shared canvas every UTC day on ankush.one, with a daily prompt, live cursors and a full stroke replay.
 ---

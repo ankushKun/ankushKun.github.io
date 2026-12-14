@@ -1,6 +1,6 @@
 ---
 title: "Tableland Prize at ETHOnline 2023"
-description: "Rebuilt GitRaven on Tableland for ETHGlobal's ETHOnline 2023 and won a share of the Tableland prize pool."
+description: "Took GitRaven into ETHGlobal's ETHOnline 2023 and won a spot in the Tableland prize pool."
 date: 2023-10-20
 kind: ["win", "hackathon"]
 tags: ["hackathon", "web3"]
@@ -11,4 +11,5 @@ links:
     url: "https://github.com/ankushKun/gitraven"
 related: ["/projects/gitraven"]
 ---
-Took [GitRaven](/projects/gitraven/) into ETHGlobal's ETHOnline 2023, rebuilt its data layer on a Tableland SQL database, and won a spot in the **Tableland prize pool**.
+
+For ETHGlobal's ETHOnline 2023 I ripped out [GitRaven](/projects/gitraven/)'s indexing layer and rebuilt it on top of a Tableland SQL database, which landed me in the Tableland prize pool.

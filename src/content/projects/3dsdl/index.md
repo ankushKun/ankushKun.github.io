@@ -1,6 +1,6 @@
 ---
 title: "3dsDL"
-description: "Nintendo 3DS homebrew that streams files straight to the SD card from a typed URL or scanned QR code over verified HTTPS with resume."
+description: "Nintendo 3DS homebrew that scans a QR code or takes a URL and streams files straight to the SD card over verified HTTPS with resume."
 date: 2026-10-12
 tags: ["hardware", "game-dev"]
 featured: true
@@ -15,25 +15,17 @@ cover: ./cover.jpg
 coverAlt: "3dsDL SD card download banner"
 related: ["/blogs/nintendo-3ds-homebrew", "/projects/3dsfm"]
 ---
-**3dsDL gets files onto your 3DS without pulling the SD card out.**
 
-Point the console's camera at a QR code, or type a URL with the on-screen keyboard, pick a folder, and the file streams straight to the SD card while the console stays on. It's a modern take on [Multidownload](https://github.com/hax0kartik/Multidownload), the 2017 homebrew downloader, rebuilt around libcurl and mbedTLS with a new Citro2D interface.
+I picked up a New 3DS in Thailand to play the Pokemon games I missed, and it turned into my favorite thing to carry around. The one part I hated was getting files onto it. Every homebrew guide starts with the same chore: power off the console, pop the SD card out, hunt down a reader.
 
-I made it because every homebrew install guide starts with "power off the console and take out the SD card", and I wanted the version where you scan a QR code from your phone and the file is just there.
+I wanted the version where you point the 3DS camera at a QR code on your phone, pick a folder, and the file lands straight on the SD card while the console stays on. [Multidownload](https://github.com/hax0kartik/Multidownload) did something close back in 2017, so I rebuilt the idea around libcurl, mbedTLS, quirc for QR decoding and a Citro2D interface that matches the HOME Menu.
 
-## Features
-- QR code scanning with the 3DS camera, or a typed link
-- Verified HTTPS against a bundled Mozilla CA store, redirects that stay on HTTPS, and a warning for plain HTTP
-- Streams to the SD card instead of holding the file in memory, with free space checked first
-- Live speed, time left and progress; a dropped connection resumes from where it stopped once the server confirms the file is unchanged
-- Unzips archives on the console, asks before overwriting, and keeps a History you can retry from
-- Sets the console clock from internet time, since HTTPS fails when the date is wrong
-- A 3D HOME Menu banner and an animated icon
+Writing a downloader for a 2011 handheld has a few constraints you never think about on a laptop:
 
-## Built With
-- C and C++ with libctru and Citro2D
-- libcurl and mbedTLS for downloads, quirc for QR decoding
-- Integration tests that drive the real download engine against a local HTTP, HTTPS and NTP server
-- Reproducible .3dsx and .cia builds in Docker, released by GitHub Actions
+- **No holding files in RAM.** The app checks free space first and streams straight to the SD card, showing live speed and time left. If the 3DS WiFi drops mid-transfer, it confirms the server's file hasn't changed and resumes where it stopped.
+- **Wrong clock, broken HTTPS.** TLS verification fails the moment a console's date is off, which happens constantly on an old 3DS. 3dsDL pulls internet time over NTP before verifying certificates against a bundled Mozilla CA store, keeps redirects on HTTPS and warns you before touching plain HTTP.
+- **No PC step after the download.** It unzips archives on the console, asks before overwriting anything and keeps a History list so you can retry a link without typing it again on a tiny resistive screen.
 
-It's at version 0.3.1, a development build confirmed on a New 3DS. The same toolchain and site design went on to power [3dsFM](/projects/3dsfm/), and both are in [the post about building for the 3DS](/blogs/nintendo-3ds-homebrew/). GPLv3, like the project it grew from.
+To avoid debugging network code by swapping SD cards all afternoon, the download engine runs integration tests against local HTTP, HTTPS and NTP servers, and both the `.3dsx` and `.cia` (with a 3D HOME Menu banner and animated icon) build reproducibly in Docker through GitHub Actions.
+
+It's at version 0.3.1, tested on a New 3DS. The same toolchain went on to power [3dsFM](/projects/3dsfm/), and the whole hardware debugging log is in [What I learned writing two Nintendo 3DS apps in 2026](/blogs/nintendo-3ds-homebrew/). GPLv3, like the project it grew from.

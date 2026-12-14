@@ -12,9 +12,9 @@ links:
     url: "https://www.amazon.in/ATC-Technologies-Cheap-Saber/dp/B088M2P69V"
 ---
 
-A budget take on 6DOF VR rhythm gaming for regular Android phones.
+In 2020 I wanted to play *Beat Saber* and did not own a VR headset. What I had was an Android phone, a Google Cardboard viewer and a printer.
 
-I built a *Beat Saber* clone in **Unity + C#** using the **Google Cardboard SDK** for stereo VR and **Vuforia** to track printed paper AR markers held in each hand — giving full 6-degrees-of-freedom sabers with practically $0 in extra hardware beyond a phone and cardboard viewer. Somehow it's still up on the Amazon Appstore years later.
+I built a clone in Unity and C# using the Google Cardboard SDK for stereo VR and Vuforia to track printed paper AR markers held in each hand, giving full 6-degrees-of-freedom sabers with practically $0 in extra hardware. Later I patched in YouTube audio loading (because a rhythm game with no songs isn't much of a game) and a no-AR head-tracking mode for when holding paper targets got old.
 
 <figure class="my-6">
   <div class="aspect-video w-full overflow-hidden">
@@ -37,4 +37,4 @@ I built a *Beat Saber* clone in **Unity + C#** using the **Google Cardboard SDK*
   </figure>
 </div>
 
-*Unfortunately the source code was lost on my dad's old computer.*
+Somehow it is still live on the Amazon Appstore years later. The source code was lost on my dad's old computer.

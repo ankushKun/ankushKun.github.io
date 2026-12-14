@@ -1,11 +1,12 @@
 ---
 title: "Modified a LEGO Line-Follower with Custom Gear Ratios"
-description: "Built a LEGO infrared line-following robot and redesigned its gearbox to noticeably increase top speed."
+description: "Built a LEGO infrared line-following robot, watched V1 crawl, then rebuilt its gearbox for speed."
 date: 2019-06-23
 kind: "hardware"
 tags: ["hardware"]
 ---
-Built an infrared line-following bot out of LEGO, learned how IR reflectance sensors and gear ratios trade torque for speed, and rebuilt the drivetrain to push it much faster.
+
+I built an infrared line-following bot out of LEGO to learn how IR reflectance sensors steer a chassis. The first version tracked the line fine and moved like molasses, so I tore down the drivetrain, traded torque for speed with a new gear ratio, and got the wheels spinning much faster on V2.
 
 <div class="my-6 grid gap-4 sm:grid-cols-2">
   <figure>

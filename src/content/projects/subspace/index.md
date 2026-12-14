@@ -1,6 +1,6 @@
 ---
 title: "Subspace"
-description: "A permanent, censorship-resistant Discord-style chat platform running entirely on the Arweave and AO compute network."
+description: "A Discord-style chat platform on Arweave and AO, rewritten from scratch on HyperBEAM in late 2025 before the node went offline."
 date: 2025-06-10
 tags: ["arweave", "web3"]
 status: archived
@@ -8,16 +8,16 @@ stack: ["TypeScript", "React", "Arweave", "AO", "HyperBEAM"]
 cover: ./cover.jpg
 coverAlt: "Subspace logo and tagline: Group chat with your friends"
 links:
-  - label: "Subspace"
+  - label: "Subspace (static bundle, node offline)"
     url: "https://subspace.arweave.net"
   - label: "GitHub"
     url: "https://github.com/subspace-dev/app"
-  - label: "Demo Video"
+  - label: "Subspace demo on X"
     url: "https://x.com/use_subspace/status/1982168682064212271"
 related: ["/projects/wauth"]
 ---
 
-**Subspace** was a fully decentralized chat and community app modeled on Discord — servers, channels, direct messages, and permanent message history backed by Arweave and the AO compute network rather than centralized servers.
+I built Subspace to see if a full Discord-style chat app (servers, channels, direct messages and permanent history) could run directly on Arweave and AO instead of centralized servers. Onboarding people who didn't own a crypto wallet was the first wall I hit, which is what pushed me to build [WAuth](/projects/wauth/) alongside it so users could sign in with Google, X, GitHub or Discord.
 
 <figure class="my-6">
   <div class="aspect-video w-full overflow-hidden">
@@ -25,12 +25,4 @@ related: ["/projects/wauth"]
   </div>
 </figure>
 
-## What it did
-
-- Communities and channels modeled after Discord, with messages stored permanently on Arweave
-- Message-passing backend running directly on AO processes
-- Social sign-in via [WAuth](/projects/wauth/) so users didn't need a browser wallet to join a server
-
-## Status
-
-Between September and November 2025 I rewrote Subspace from scratch on HyperBEAM, adding a waitlist, direct messages, temporary conversations, and guest accounts. The app and SDK repositories are now archived; while `subspace.arweave.net` still loads the static bundle, the HyperBEAM node it spoke to is offline.
+Between September and November 2025 I rewrote Subspace from scratch on HyperBEAM, adding a waitlist, DMs, temporary conversations and guest accounts. Both the app and SDK repos are archived now; `subspace.arweave.net` still serves the static frontend bundle, though the HyperBEAM node behind it is offline.

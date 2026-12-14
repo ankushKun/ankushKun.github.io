@@ -57,7 +57,7 @@ export const resume: {
         '**Built the agent platform**: a runtime on Cloudflare Workers and Durable Objects, a React desktop to watch agents work live, MCP apps, long-term memory, and sandboxed tools.',
         'Migrated from a container-per-user VPS to Workers, Durable Objects, Containers, R2, and D1 in **~10 days**.',
         'Shipped the Jev decision model into agent memory **5 days after release** (1 call instead of up to 3 LLM-judge calls) and **first-authored** a [1,053-call model-swap study](/blogs/clef-vs-jev-benchmark/).',
-        'Open-sourced [CWAB](https://github.com/construct-computer/cloud-workspace-agent-benchmark), an agent benchmark vs OpenClaw and Hermes, and [Foxwatch](https://github.com/hypervoid-inc/foxwatch), our status monitor.',
+        'Open-sourced [CWAB](https://github.com/construct-computer/cloud-workspace-agent-benchmark), an agent benchmark vs OpenClaw and Hermes, and [Foxwatch](https://github.com/hypervoid-inc/foxwatch), Construct\'s status monitor.',
       ],
     },
     {
@@ -78,9 +78,9 @@ export const resume: {
       url: 'https://web.archive.org/web/20250620094014/https://www.arweaveindia.com/',
       start: '2024-06',
       end: '2025-04',
-      summary: 'Mentored 100+ developers, judged 40+ builds and co-organised Arweave Day India 2025.',
+      summary: 'Mentored 100+ developers, judged 40+ builds and co-organized Arweave Day India 2025.',
       highlights: [
-        'Organised Arweave Day India 2025 and hackerhouses; **mentored 100+ developers** and judged 40+ builds.',
+        'Organized Arweave Day India 2025 and hackerhouses; **mentored 100+ developers** and judged 40+ builds.',
       ],
     },
     {

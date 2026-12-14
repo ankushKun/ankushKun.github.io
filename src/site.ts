@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://ankush.one',
   title: 'Ankush Kun',
   description:
-    'Co-founder of Construct Computer. Building AI agents, developer tools, and Nintendo 3DS homebrew.',
+    'Co-founder of Construct Computer. I build AI employees on Cloudflare, developer tools and Nintendo 3DS homebrew.',
   locale: 'en_US',
   lang: 'en',
 };

@@ -1,6 +1,6 @@
 ---
 title: "sh23ds: Silent Hill 2 for Nintendo 3DS"
-description: "Silent Hill 2 rebuilt in C from the 2002 PC Director's Cut executable to run natively on the Nintendo 3DS, with Enhanced Edition fixes."
+description: "I rebuilt Silent Hill 2 in C from the 2002 PC Director's Cut executable to run natively on the Nintendo 3DS, with Enhanced Edition fixes and a browser packer."
 date: 2026-10-18
 tags: ["hardware", "game-dev"]
 featured: true
@@ -26,46 +26,43 @@ faq:
   - q: "Does it run on an original 3DS or 2DS?"
     a: "Yes, with a lighter profile: fewer fog sprites and streamed town tiles, no character shadows and a 30 fps cap, in the normal 64 MB memory mode. It plays through in the emulator's Old 3DS model, but nobody has run it on a real original 3DS yet, so reports are very welcome."
 ---
-**sh23ds is Silent Hill 2 on a Nintendo 3DS, running as native homebrew.**
 
-It isn't an emulator. The game's camera, lighting, fog, events, enemies and cutscenes were ported function by function from the PC Director's Cut executable into a new engine in C for the 3DS's ARM11 CPU and PICA200 GPU, each with the PC address it came from in a comment. You bring your own copy of the PC game: a packer converts it into the 3DS's formats, in your browser or with Docker, and the app installs from a QR code with FBI.
+After writing [3dsDL](/projects/3dsdl/) and [3dsFM](/projects/3dsfm/) for my New 3DS, I wanted to see whether the same console could hold a whole game from 2001. My initial research plan estimated 12 to 24 months part-time to reverse-engineer Silent Hill 2; with Ghidra, the REA MCP server and Claude Code agents translating functions with every PC address cited in a comment, version 0.1.0 ran from the restroom mirror to all six endings between October 16 and October 18, 2026.
 
-The whole game is in. All 17 areas, every puzzle, enemy and boss, all 128 in-engine cutscenes and the movies, the six endings, New Game+ and the Director's Cut's Born From a Wish scenario with Maria. The New 3DS gets the full settings at up to 60 fps, and the original 3DS and 2DS get a lighter profile at 30.
+It is not an emulator and not the 2024 remake. Every system (camera, room lighting, fog, enemies, events and cutscenes) is native C on the 3DS's ARM11 CPU and PICA200 GPU. All 17 areas, every puzzle and boss, all 128 in-engine cutscenes and movies, the six endings, New Game+ and Born From a Wish are in. You bring your own PC Director's Cut files: a packer converts them in your browser (using Pyodide, ffmpeg.wasm and WebAssembly texture encoders, uploading nothing) or with Docker, and the app installs from a QR code in FBI.
 
-How it was made, and what the 2002 executable turned out to be hiding, is in the blog post [Porting Silent Hill 2 to the Nintendo 3DS](/blogs/silent-hill-2-3ds-port/).
+The full reverse-engineering log (6,620 functions, SecuROM import recovery, PS2 debug symbols and the hardware bugs Azahar never caught) is in [Porting Silent Hill 2 to the Nintendo 3DS](/blogs/silent-hill-2-3ds-port/).
 
 ![The restroom from the start of the game on the top screen, with the play page on the touch screen: the map of the Observation Deck with James' position, his condition as a heartbeat line, and his healing items](./play-page.jpg "The play page on the touch screen: the map with James' position, his condition, the weapon in hand and the healing items as quick slots.")
 
-## Features
+## What is ported
 
 - Every area, cutscene, puzzle, boss and ending of the 2001 game, plus Born From a Wish and New Game+
-- The PC's camera, translated from its 100-function camera module and driven by each room's own camera data
-- Room lighting, fog and the drifting fog layer as the PC computes them, read from the executable, and James' flashlight as a per-pixel spotlight with stencil shadows
-- The [Enhanced Edition](https://enhanced.townofsilenthill.com/SH2/)'s fixes built in, such as the PS2 flashlight, the corrected fog and lighting and hold-to-stomp, and its packs used if you have them
-- The PC's music, sound effects and voices, with the layered music decoded on the New 3DS's spare core
-- Two screens used the way the 3DS wants: every list on the touch screen, the thing you picked on top, a live map, healing items as quick slots
-- Control layouts for the New 3DS (C-Stick, ZL, ZR) and the original 3DS, both remappable, with Rotational and Directional styles
-- Ten save slots on the PC's save screens, and a setup screen that tells you exactly what's wrong if the game data is missing or in the wrong place
-- A browser packer that runs the converters with Pyodide and ffmpeg.wasm on your computer and uploads nothing
+- The PC's 100-function camera module driven by each room's own `.cam` data
+- Room lighting, fog and drifting fog particles computed from the executable's own `DrawEnvData` tables, plus James' flashlight as a per-pixel spotlight with stencil shadows
+- [Enhanced Edition](https://enhanced.townofsilenthill.com/SH2/) fixes built in (PS2 flashlight, corrected fog and lighting, tap-to-kick / hold-to-stomp), plus Enhanced Edition packs used automatically if present
+- PC music, sound effects and voices, with layered AIX music decoded on the New 3DS's spare core
+- Dual-screen UI: touch screen for lists, live map and healing quick slots, top screen for 3D item models and gameplay
+- Remappable New 3DS (C-Stick, ZL, ZR) and original 3DS controls, with Directional and Rotational styles, ten save slots and a diagnostic setup screen if game data is missing
 
 ![The Items screen: a health drink's turning model and name on the top screen, and the item list with Use, Examine, Mark and Back on the touch screen](./items.jpg "Items: the list on the touch screen, the item's model on top.")
 
 ## What you need
 
-- A New 3DS, New 3DS XL, New 2DS XL, or any original 3DS, 3DS XL or 2DS, running [Luma3DS](https://3ds.hacks.guide/) with FBI installed
-- The PC release of *Silent Hill 2: Director's Cut*, your own unmodified install with `sh2pc.exe` and the `data` folder
-- A computer with Chrome, Edge, Firefox or Safari for the browser packer, or Docker
-- About 1.3 GB free on the SD card, and about 1.5 GB free on the computer while the packer runs
+- A New 3DS, New 3DS XL, New 2DS XL, or any original 3DS, 3DS XL or 2DS running [Luma3DS](https://3ds.hacks.guide/) with FBI installed
+- Your own unmodified PC copy of *Silent Hill 2: Director's Cut* (`sh2pc.exe` and the `data` folder)
+- A desktop browser (Chrome, Edge, Firefox or Safari) for the browser packer, or Docker
+- About 1.3 GB free on the SD card, and about 1.5 GB free on your computer while packing
 
-The whole install takes under an hour with the browser packer, and most of that is waiting.
+The whole install takes under an hour with the browser packer, most of it waiting.
 
 ## Install
 
 ### 1. Build the game data
 
-Open the [packer page](https://ankush.one/sh23ds/) in a desktop browser, choose your `Silent Hill 2` folder (the one with `sh2pc.exe` in it) and press Start. When it finishes, save the zip. It runs entirely in the page and reads the game folder only, so nothing is uploaded or installed. Plan for anything from 10 minutes to 2 hours: three workers in Chrome on an 11-core Mac packed the whole game in about seven minutes, and the "Same as Docker" texture quality adds an hour or more.
+Open the [packer page](https://ankush.one/sh23ds/) in a desktop browser, pick your `Silent Hill 2` folder (the one holding `sh2pc.exe`) and press Start. When it finishes, save the zip. Nothing is uploaded or installed. Plan for 10 minutes to 2 hours depending on your machine: three workers in Chrome on an 11-core Mac packed all 5,750 files in about seven minutes, while the "Same as Docker" texture quality adds an hour or more.
 
-If you'd rather use Docker, check your copy first, then run the packer image where you want the output. The first run downloads the image, about 900 MB.
+If you prefer Docker, verify your executable hash first, then run the packer image (the first run pulls about 900 MB):
 
 ```sh
 # should print f3f5360298b6d0f6f2e09cf24a0925d1 (on Linux: md5sum)
@@ -78,11 +75,11 @@ docker run --rm \
   ghcr.io/ankushkun/sh23ds-packer
 ```
 
-On Windows the same command works in PowerShell with backticks for line breaks and `"${PWD}\sd:/out"`, and on Linux add `--user "$(id -u):$(id -g)"` so the files are yours. If it stops partway, run the same command again and finished steps are skipped. The [install guide](https://ankush.one/sh23ds/) builds the exact command for your system and folder.
+On Windows use PowerShell backticks for line breaks and `"${PWD}\sd:/out"`; on Linux add `--user "$(id -u):$(id -g)"`. If a run stops partway, run it again and finished steps are skipped. The [install guide](https://ankush.one/sh23ds/) generates the exact command for your OS and folder.
 
 ### 2. Copy it to the SD card
 
-Power off the 3DS and put its SD card in the computer, or copy over Wi-Fi with ftpd. Copy the `3ds` folder from the zip (or from `sd`) to the root of the card, where it merges with the `3ds` folder already there.
+Power off the 3DS and put its SD card in your computer, or copy over Wi-Fi with ftpd. Copy the `3ds` folder from the zip (or `sd`) to the root of the card so it merges with the existing `3ds` folder:
 
 ```text
 sdmc:/
@@ -92,17 +89,17 @@ sdmc:/
       save.dat      your saves, once you have played
 ```
 
-If there's no `3ds/dspfirm.cdc` on your card yet, run [DSP1](https://github.com/zoogie/DSP1/releases) once from the Homebrew Launcher, or the game will be silent. When you update the game data later, copy your `save*.dat` files out of `3ds/sh23ds/` first.
+Without `3ds/dspfirm.cdc` on your card, the game will be silent; run [DSP1](https://github.com/zoogie/DSP1/releases) once from the Homebrew Launcher. When updating game data later, back up your `save*.dat` files first.
 
 ### 3. Install the app
 
-Open FBI on the 3DS, choose Remote Install, then Scan QR Code, and point the camera at the code in the [install guide](https://ankush.one/sh23ds/). It downloads and installs `sh23ds.cia` from the latest release. Without Wi-Fi, download [`sh23ds.cia`](https://github.com/ankushKun/sh23ds/releases/latest/download/sh23ds.cia), put it on the SD card and install it from FBI's SD browser.
+Open FBI on the 3DS, choose Remote Install -> Scan QR Code, and scan the code on the [install guide](https://ankush.one/sh23ds/) to install the latest `sh23ds.cia`. Without Wi-Fi, download [`sh23ds.cia`](https://github.com/ankushKun/sh23ds/releases/latest/download/sh23ds.cia) and install it from FBI's SD browser.
 
-The CIA is the better choice on a New 3DS, because it asks for the 804 MHz clock, the L2 cache and the 124 MB memory mode. The `.3dsx` also works: copy [`sh23ds.3dsx`](https://github.com/ankushKun/sh23ds/releases/latest/download/sh23ds.3dsx) to `sdmc:/3ds/` and start it from the Homebrew Launcher, which only gets the extra memory if the launcher was started with it.
+Use the `.cia` on a New 3DS so it gets the 804 MHz clock, L2 cache and 124 MB memory mode. [`sh23ds.3dsx`](https://github.com/ankushKun/sh23ds/releases/latest/download/sh23ds.3dsx) also works from `sdmc:/3ds/` via the Homebrew Launcher, though it only gets extra memory if the launcher started with it.
 
 ### 4. Play
 
-Start Silent Hill 2 from the HOME Menu. Options has the PC's settings, and Advanced Options adds the hardware profile, quality and frame rate. If the game data isn't where sh23ds expects it, it shows a setup screen instead of the title: whether the folder is missing, in the wrong place (for example the zip unzipped into its own folder) or only partly copied, with a list of every missing file and a QR code for the install guide.
+Launch Silent Hill 2 from the HOME Menu. Options carries the PC's settings, and Advanced Options adds the hardware profile, quality and frame rate. If anything is missing or in the wrong folder, sh23ds shows a diagnostic screen listing every missing file and a QR code to the install guide.
 
 ## Controls
 
@@ -119,29 +116,23 @@ Start Silent Hill 2 from the HOME Menu. Options has the PC's settings, and Advan
 | Map, items, menus | touch screen | touch screen |
 | Pause | START | START |
 
-The C-Stick does nothing in play by default, but strafing and the map can be bound to it, or to the D-Pad, on the Buttons page. Directional style (James walks where you point) is the default, and Rotational (the PC's tank controls) is in Control Options, where every action can be rebound for each console. With bare hands or a gun at a downed enemy, R and a tap of A kicks, and R with A held for 0.2 seconds stomps. The Cheats page in Options has Infinite Stamina, on by default, and Infinite Ammo.
+The C-Stick is unbound by default, though strafing and the map can be mapped to it (or the D-Pad) on the Buttons page. Directional movement is the default; Rotational (tank controls) is under Control Options, where every action is remappable. Against a downed enemy, R + tap A kicks and R + hold A (0.2 s) stomps. Cheats in Options includes Infinite Stamina (on by default) and Infinite Ammo.
 
 ## Updating
 
-Install the new `sh23ds.cia` over the old one. Saves carry over. Some releases add a data file, such as the boat in 0.1.2 or the map on the car seat in 0.2.0, and their notes say so; for those, run the packer again and copy your saves back. Releases are on [GitHub](https://github.com/ankushKun/sh23ds/releases), and the QR code always points at the latest one.
+Install the new `sh23ds.cia` over the old one; saves carry over. When a release adds a data file (like the boat in 0.1.2 or the car-seat map in 0.2.0), the [release notes](https://github.com/ankushKun/sh23ds/releases) say so: re-run the packer and copy your saves back.
 
 ## If something goes wrong
 
-- **"sh2pc.exe is not the Director's Cut build".** Your exe is another version, or the Enhanced Edition's setup replaced it. Put the original Director's Cut exe back; Enhanced Edition packs in the `sh2e` folder are fine and get used.
-- **The setup screen appears instead of the title.** The data has to be at exactly `sdmc:/3ds/sh23ds/`, holding `bg`, `chr` and the rest. The screen says which of the three cases it found.
+- **"sh2pc.exe is not the Director's Cut build".** Your exe is another version, or Enhanced Edition setup replaced it. Restore the original Director's Cut exe; `sh2e` packs stay and get used.
+- **The setup screen appears instead of the title.** Data must sit at `sdmc:/3ds/sh23ds/` containing `bg`, `chr` and the rest.
 - **No sound.** Run DSP1 once, as in step 2.
-- **A crash, or something looks wrong.** Open an [issue](https://github.com/ankushKun/sh23ds/issues) with your console model, your Luma3DS version and where you were. A photo of the debug page (press SELECT twice) helps a lot.
+- **Crash or visual bug.** Open an [issue](https://github.com/ankushKun/sh23ds/issues) with your console model, Luma3DS version and location. Pressing SELECT twice brings up a debug screen worth photographing.
 
-## On an original 3DS
+## Original 3DS profile and current status
 
-sh23ds detects the console at start-up and picks a profile. The original 3DS, 3DS XL and 2DS run in their normal 64 MB memory mode with 72 fog sprites instead of 144, two streamed town tiles instead of four, no character shadows, fewer character lights and a 30 fps cap, and they play half-size movies if you tick that option in the packer. Advanced Options can override the profile, the quality and the frame rate in either direction. In the emulator's Old 3DS model every room holds 30 fps, but it hasn't been tried on a real original 3DS yet.
+sh23ds detects the console on launch. Original 3DS, 3DS XL and 2DS models run in 64 MB memory mode with 72 fog sprites instead of 144, two streamed town tiles instead of four, no character shadows, fewer character lights and a 30 fps cap (plus optional half-size movies in the packer). Every room holds 30 fps in [Azahar](https://azahar-emu.org)'s Old 3DS model, though it hasn't been tested on a real original 3DS yet.
 
-## How it's built
+Version 0.2.2 is a development build verified in Docker with devkitARM and tested headlessly in Azahar across a full playthrough suite, all 570 door warps and every room's frame time. Some fixes from the first New 3DS runs still need a hardware retest, and the renderer lacks PC water, specular highlights, blur and rain. No game files live in the repo or releases.
 
-- C with libctru and citro3d, built in Docker with devkitARM, released as a `.cia` and `.3dsx` by GitHub Actions on every tag
-- The PC executable read in Ghidra, with names from the PS2 beta's debug information, the Enhanced Edition's source and the v1.0 PC build, which has no SecuROM
-- Python converters for every PC format: DXT textures to ETC1, the maps, models, animations, collision and camera data, ADX and AIX audio, and Bink movies to MPEG-1 played with [pl_mpeg](https://github.com/phoboslab/pl_mpeg)
-- The same converters in the browser through Pyodide, ffmpeg.wasm and tex3ds' encoders built to WebAssembly, checked file by file against the native packer
-- Tested headlessly in [Azahar](https://azahar-emu.org)'s libretro core: a playthrough suite to every ending, a warp test over all 570 doors, and a frame-time sweep of every room
-
-Version 0.2.2 is a development build: the whole game plays from the prologue to every ending, but expect rough edges, and some fixes from the first console runs still wait for a retest on hardware. The port doesn't have the PC renderer's water, specular highlights, blur or rain yet. The repository and releases contain no game files. GPLv3, a fan project, not affiliated with or endorsed by Konami or Nintendo.
+*GPLv3. Fan project, not affiliated with or endorsed by Konami or Nintendo.*

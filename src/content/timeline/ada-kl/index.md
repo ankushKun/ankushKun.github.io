@@ -1,8 +1,9 @@
 ---
 title: "Arweave Day Asia (Singapore) & Kuala Lumpur"
-description: "Attended Arweave Day Asia '25 in Singapore, followed by 12 days coworking in Kuala Lumpur with fellow founders."
+description: "Flew to Singapore for Arweave Day Asia '25, then spent 12 days coworking in Kuala Lumpur."
 date: 2025-10-02
 kind: "milestone"
 tags: ["travel", "arweave"]
 ---
-Headed to Singapore for Arweave Day Asia '25, then crossed over to Kuala Lumpur for 12 days of heads-down coworking with fellow founders and builders.
+
+After conference days at Arweave Day Asia '25 in Singapore, I crossed over to Kuala Lumpur for 12 quiet days of coworking and building alongside fellow founders. Three weeks later I left Forward Research to go back to building on my own.

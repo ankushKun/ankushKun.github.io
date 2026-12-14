@@ -1,6 +1,6 @@
 ---
 title: "Quadcopter Flight Controller"
-description: "Indigenous quadcopter flight controller firmware written in C++ for C-DAC's RISC-V VEGA Aries V2 board with IMU calibration and PID control."
+description: "C++ drone flight-controller firmware for C-DAC's RISC-V VEGA Aries V2 board that won 1st prize at IIT Guwahati's GCON Vegathon."
 date: 2023-06-10
 cover: ./cover.webp
 coverAlt: "RISC-V VEGA quadcopter flight controller demo"
@@ -13,9 +13,9 @@ links:
 related: ["/timeline/vegathon"]
 ---
 
-Custom drone flight-controller firmware built for C-DAC's indigenous **RISC-V VEGA Aries V2** microcontroller board, featuring sensor calibration, attitude estimation from an IMU, and multi-axis PID stabilization loops.
+In April 2023 I submitted a proposal to C-DAC's GCON Vegathon to build custom quadcopter flight-controller firmware from scratch on their indigenous RISC-V VEGA Aries V2 board. They accepted it and shipped the hardware, so I spent the next month writing IMU calibration, attitude estimation and multi-axis PID stabilization loops in C++.
 
-Built for **C-DAC's GCON Vegathon** — shortlisted to the top 6 teams for the proof-of-concept round and went on to win **1st prize** at the finals hosted at IIT Guwahati's IEEE GCON conference.
+In May the prototype made the top 6 shortlist for the proof-of-concept round, and in June I flew out to IIT Guwahati for the IEEE GCON finals and took 1st prize. Code is on GitHub.
 
 <figure class="my-6">
   <div class="aspect-video w-full overflow-hidden">

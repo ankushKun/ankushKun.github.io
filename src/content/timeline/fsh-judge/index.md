@@ -8,4 +8,5 @@ links:
   - label: "FullStackHack on Devpost"
     url: "https://fullstack-hack.devpost.com/"
 ---
-Served as a technical judge reviewing 40+ permaweb submissions at the [Arweave Full Stack Hack](https://fullstack-hack.devpost.com/), organized by [Longview Labs](https://www.longviewlabs.co/).
+
+After spending years on the competing side of hackathons, I sat on the technical judging panel for [Longview Labs](https://www.longviewlabs.co/)' [Arweave Full Stack Hack](https://fullstack-hack.devpost.com/) and reviewed more than 40 permaweb submissions.

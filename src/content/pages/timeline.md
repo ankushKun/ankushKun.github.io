@@ -1,6 +1,6 @@
 ---
 title: Timeline
-description: A chronological log of Ankush Singh's launches, hackathon wins, roles, projects, hardware builds, and milestones since 2016.
+description: Every launch, hackathon, job, hardware build and weird detour since my first line of QBASIC in 2016.
 ---
 
-A chronological log of launches, hackathon wins, roles, projects, and experiments along the way.
+Every launch, hackathon, job and hardware detour since 2016, in order. The early ones are rough; I kept them anyway.

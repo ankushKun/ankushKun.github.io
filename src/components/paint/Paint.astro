@@ -49,7 +49,7 @@ import './paint.css';
       }
     </div>
     <hr />
-    <div class="pt-colors" role="radiogroup" aria-label="Colour">
+    <div class="pt-colors" role="radiogroup" aria-label="Color">
       {PALETTE.map((p, i) => <button type="button" role="radio" class="pt-color" style={`--ink:${p.color}`} data-color={p.color} aria-checked={i === 0 ? 'true' : 'false'} aria-label={p.name} />)}
     </div>
     <span class="pt-tray-gap"></span>

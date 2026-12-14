@@ -1,6 +1,6 @@
 ---
 title: Apps
-description: Interactive Wii-style channels and small web toys built into ankush.one.
+description: Seven interactive Wii-style channels built straight into ankush.one.
 ---
 
-Small interactive channels built straight into the TV. Jump into the live Miiverse chat, draw on today's shared canvas, pin a note to the guestbook, boot a real Linux in the terminal, or play my games.
+Seven small apps built straight into the TV: live Miiverse chat, a daily shared canvas, a guestbook, a real Linux terminal, a radio, Mii Studio and games.

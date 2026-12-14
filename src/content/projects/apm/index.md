@@ -1,6 +1,6 @@
 ---
-title: "APM — AO Package Manager"
-description: "The package manager and registry for the AO compute network, now loaded by default in every aos process."
+title: "APM: AO Package Manager"
+description: "A permanent package registry and CLI installer for AO Lua processes, adopted to load by default in every aos process."
 date: 2024-07-01
 cover: ./cover.webp
 coverAlt: "APM CLI ASCII banner and interactive package manager prompt"
@@ -17,12 +17,6 @@ links:
 related: ["/projects/betteridea", "/projects/luax"]
 ---
 
-**APM** is a package registry and installer for the AO compute network — similar in spirit to LuaRocks or npm, built specifically for permanent, message-based AO processes.
+Early AO builders kept copying and pasting the same Lua helpers from one process into another because there was nowhere to publish shared modules. I built APM to fix that: a versioned registry stored permanently on Arweave, paired with a CLI and one-click installs inside [BetterIDEa](/projects/betteridea/), roughly doing for AO what npm or LuaRocks does everywhere else.
 
-## What it does
-
-- Hosts a permanent, versioned package registry on Arweave
-- Lets developers install shared Lua modules straight into running AO processes via CLI or inside [BetterIDEa](/projects/betteridea/)
-- Lets package authors publish reusable libraries once and share them across the ecosystem
-
-APM was later adopted into core AO tooling and made to load by default in every `aos` process.
+The biggest win came while I was at Forward Research: core AO tooling adopted APM and made it load by default in every `aos` process. I no longer maintain it after leaving Forward Research, so it's archived here, with the registry and both repos still up.

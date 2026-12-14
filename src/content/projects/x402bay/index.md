@@ -1,6 +1,6 @@
 ---
 title: "x402bay"
-description: "A digital goods marketplace where every download is paid directly in USDC over Coinbase's HTTP 402 (x402) payment protocol."
+description: "A digital goods marketplace on Base Sepolia where clicking download triggers HTTP 402, settles USDC and returns the file with no checkout page."
 date: 2025-11-16
 tags: ["web3"]
 status: archived
@@ -10,15 +10,8 @@ links:
     url: "https://github.com/ankushKun/x402bay"
 ---
 
-**x402bay** is a small marketplace for digital goods built around Coinbase's `x402` protocol — a practical revival of the HTTP `402 Payment Required` status code.
+HTTP `402 Payment Required` sat unused for almost thirty years until Coinbase shipped `x402`. Over a couple of days in November 2025 I built x402bay on Base Sepolia testnet to see what a real digital-goods store felt like when payment lived inside the HTTP status code itself.
 
-When you request a file you haven't paid for, the server responds with HTTP `402` and a price; your wallet settles the payment in USDC and replays the request, returning the download with no separate checkout page in between. I built it over a couple of days in November 2025 on Base Sepolia testnet.
+When you requested a paid file, the server replied with HTTP `402` and a USDC price; `x402-fetch` and `x402-next` settled payment from your wallet and replayed the request, returning the file with no checkout form in between. Listings, previews, search and likes lived in MongoDB Atlas, with Sign-In with Ethereum via RainbowKit, wagmi, viem and NextAuth.
 
-## Features
-
-- Create, edit, and browse digital listings with descriptions, previews, and USDC pricing
-- Direct pay-and-download flow through `x402-next` and `x402-fetch`
-- Sign-In with Ethereum (SIWE) via RainbowKit, wagmi, viem, and NextAuth
-- Search, categories, and likes backed by MongoDB Atlas
-
-The hosted testnet instance is offline now, while the full source remains on GitHub.
+The hosted testnet site is offline now; the full source is on GitHub.

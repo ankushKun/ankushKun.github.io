@@ -82,7 +82,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
   });
   copy.addEventListener('click', async () => {
     await navigator.clipboard.writeText(code.value);
-    say('Mii code copied to clipboard!');
+    say('Mii code copied.');
   });
   shuffle?.addEventListener('click', () => {
     if (crowd.length === 0) return;
@@ -93,7 +93,7 @@ export async function mount(root: HTMLElement): Promise<() => void> {
     const mii = decodeMii(pick.code);
     if (mii) {
       show(mii, pick.name);
-      say(`Pulled ${pick.name} from the plaza crowd!`);
+      say(`Pulled ${pick.name} from the plaza.`);
     }
   });
   const onPaste = (e: ClipboardEvent) => {
