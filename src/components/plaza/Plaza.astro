@@ -116,7 +116,7 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
       .then((started) => {
         plaza = started;
         // Left before it was ready (a framed plaza, /player/, is never left).
-        if (location.pathname !== '/' && !document.documentElement.hasAttribute('data-embed')) started.sleep();
+        if (location.pathname !== '/plaza/' && !document.documentElement.hasAttribute('data-embed')) started.sleep();
       })
       .catch((err: unknown) => {
         console.error('Plaza failed to start', err);
@@ -125,10 +125,10 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
       });
   }
   document.addEventListener('astro:before-swap', (e) => {
-    if ((e as TransitionBeforeSwapEvent).to.pathname !== '/') plaza?.sleep();
+    if ((e as TransitionBeforeSwapEvent).to.pathname !== '/plaza/') plaza?.sleep();
   });
   document.addEventListener('astro:after-swap', () => {
-    if (location.pathname === '/') plaza?.wake(previousPath());
+    if (location.pathname === '/plaza/') plaza?.wake(previousPath());
   });
 </script>
 

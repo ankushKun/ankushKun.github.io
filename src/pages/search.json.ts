@@ -59,7 +59,7 @@ export async function GET() {
     const page = await getPage(id);
     add({ title: page.data.title, href, kind: 'Page', icon: tile(href), words: page.data.description });
   }
-  add({ title: 'Home', href: '/#0', kind: 'Page', icon: '/apple-touch-icon.png', words: 'plaza start' });
+  add({ title: 'Plaza', href: '/plaza/#0', kind: 'Page', icon: '/apple-touch-icon.png', words: 'plaza start' });
 
   for (const entry of await getAllEntries()) {
     add({

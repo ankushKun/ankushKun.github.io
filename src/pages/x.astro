@@ -16,10 +16,10 @@ const { title, description } = (await getPage('home')).data;
   {description}
   imageUrl={ogPathForPage('home')}
   imageAlt={ogAlt(SITE.title)}
-  canonical={absUrl('/')}
+  canonical={absUrl('/plaza/')}
   noindex
-  redirect="/"
+  redirect="/plaza/"
   player={{ url: '/player/', width: 1200, height: 630 }}
 >
-  <p><a href="/">Go to {SITE.title}</a></p>
+  <p><a href="/plaza/">Go to {SITE.title}</a></p>
 </Base>

@@ -29,6 +29,7 @@
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "astro": "7.4.8",
+    "fast-justify": "0.0.7",
     "gun": "0.2020.1241",
     "jsqr": "1.4.0",
     "posthog-js": "1.448.0",

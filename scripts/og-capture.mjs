@@ -136,7 +136,7 @@ async function openPlaza(cdp, scale, still) {
     `,
   });
   await send('Emulation.setVirtualTimePolicy', { policy: 'pause' });
-  await send('Page.navigate', { url: `${BASE}/#0` });
+  await send('Page.navigate', { url: `${BASE}/plaza/#0` });
   // Loading and building the plaza, a couple of seconds of its clock at a time until it is up.
   for (let i = 0; ; i++) {
     await advance(cdp, 2000, 'pauseIfNetworkFetchesPending');

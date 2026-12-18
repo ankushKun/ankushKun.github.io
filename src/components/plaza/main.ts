@@ -107,7 +107,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   /** In a frame on another site (the X player, /player/, Base.astro `embed`): settled from the start, and links open the site in a new tab. */
   const embedded = document.documentElement.hasAttribute('data-embed');
   /** On the plaza now, rather than asleep behind another page. */
-  let active = location.pathname === '/' || embedded;
+  let active = location.pathname === '/plaza/' || embedded;
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let w = root.clientWidth;
@@ -595,7 +595,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   function stepOut(path: string | null, hold = Infinity) {
     if (calm || !path || waiting || opening) return;
     let i = data.cubes.findIndex((c) => c.href === path);
-    if (i < 0 && path !== '/') i = data.cubes.findIndex((c) => sectionOf(c.href) === sectionOf(path) && c.href.startsWith('/') && !c.href.includes('#'));
+    if (i < 0 && path !== '/plaza/') i = data.cubes.findIndex((c) => sectionOf(c.href) === sectionOf(path) && c.href.startsWith('/') && !c.href.includes('#'));
     if (i < 0) return;
     // Close enough that the block fills about half the screen.
     closeOn(blockAt(i), zoomView(zoom, zoomed), 0.3, stepFrom);

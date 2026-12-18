@@ -8,4 +8,4 @@ import { absUrl, getPage } from '../lib/content';
 const { title, description } = (await getPage('home')).data;
 ---
 
-<Base {title} {description} canonical={absUrl('/')} embed noindex />
+<Base {title} {description} canonical={absUrl('/plaza/')} embed noindex />

@@ -1,31 +1,1362 @@
 ---
-import Base from '../layouts/Base.astro';
-import { getEntries, getPage } from '../lib/content';
-import { ogAlt, ogPathForPage } from '../lib/og';
-import { AUTHOR, SITE } from '../site';
-import { PERSON_ID, webPage } from '../lib/schema';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-700.css';
+import { ArrowReloadHorizontalIcon, Copy01Icon, CopyCheckIcon } from '@hugeicons/core-free-icons';
+import { Image } from 'astro:assets';
+import BANNERS from '../data/banners.json';
+import HugeIcon from '../components/ui/HugeIcon.astro';
+import portrait from '../assets/home/portrait.png';
+import { asciiShapes } from '../lib/ascii';
+import { formatDate, getAllEntries, getPage, isoDate, urlOf, type Section } from '../lib/content';
+import { extAttrs, NEW_TAB } from '../lib/external';
+import { BADGE_HTML, BUTTONS_88, LANDING_NAV, LANDING_SOCIAL_LABELS, LANDING_SOCIALS, SITE, SOCIALS, SUPPORT } from '../site';
 
-// The plaza itself is part of every page (Base.astro); on this one it is the page.
-const page = await getPage('home');
-const { title, description, cover, updated } = page.data;
-// Slack's two facts under the link: what I'm building, and how much I've shipped.
-const projects = (await getEntries('projects')).length;
-const facts: [string, string][] = [
-  ['Building', AUTHOR.worksFor.name],
-  ['Shipped', `${projects} projects`],
-];
+const ART = ` ▄▄▄       ███▄    █  ██ ▄█▀ █    ██   ██████  ██░ ██     ██ ▄█▀ █    ██  ███▄    █ 
+▒████▄     ██ ▀█   █  ██▄█▒  ██  ▓██▒▒██    ▒ ▓██░ ██▒    ██▄█▒  ██  ▓██▒ ██ ▀█   █ 
+▒██  ▀█▄  ▓██  ▀█ ██▒▓███▄░ ▓██  ▒██░░ ▓██▄   ▒██▀▀██░   ▓███▄░ ▓██  ▒██░▓██  ▀█ ██▒
+░██▄▄▄▄██ ▓██▒  ▐███▒▓██ █▄ ▓▓█  ░██░  ▒   ██▒░▓█ ░██    ▓██ █▄ ▓▓█  ░██░▓██▒  ▐███▒
+ ▓█   ▓██▒▒██░   ▓██░▒██▒ █▄▒▒█████▓ ▒██████▒▒░▓█▒░██▓   ▒██▒ █▄▒▒█████▓ ▒██░   ▓██░
+ ▒▒   ▓▒█░░ ▒░   ▒ ▒ ▒ ▒▒ ▓▒░▒▓▒ ▒ ▒ ▒ ▒▓▒ ▒ ░ ▒ ░░▒░▒   ▒ ▒▒ ▓▒░▒▓▒ ▒ ▒ ░ ▒░   ▒ ▒ 
+  ▒   ▒▒ ░░ ░░   ░ ▒░░ ░▒ ▒░░░▒░ ░ ░ ░ ░▒  ░ ░ ▒ ░▒░ ░   ░ ░▒ ▒░░░▒░ ░ ░ ░ ░░   ░ ▒░
+  ░   ▒      ░   ░ ░ ░ ░░ ░  ░░░ ░ ░ ░  ░  ░   ░  ░░ ░   ░ ░░ ░  ░░░ ░ ░    ░   ░ ░ 
+      ░  ░         ░ ░  ░      ░           ░   ░  ░  ░   ░  ░      ░              ░`;
+const art = asciiShapes(ART);
+
+// The about line (src/content/pages/landing.md), its Markdown links kept as links and its highlighted
+// phrases marked (each a link where it has one), for the script under it to lay out with their cards.
+const escape = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const landing = await getPage('landing');
+const firstParagraph = (landing.body ?? '').trim().split(/\n\s*\n/)[0];
+const highlights = landing.data.highlights ?? [];
+let about = escape(firstParagraph).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+highlights.forEach((h, i) => {
+  const t = escape(h.text);
+  if (!about.includes(t)) throw new Error(`landing.md: the highlight "${h.text}" is not in the text`);
+  about = about.replace(t, h.href ? `<a class="hl" data-hl="${i}" href="${h.href}">${t}</a>` : `<span class="hl" data-hl="${i}">${t}</span>`);
+});
+
+const TAG: Record<Section, string> = { blog: 'blog', projects: 'project', timeline: 'timeline' };
+const recent = (await getAllEntries()).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 5);
+
+// The 468x60 banners (src/data/banners.json, rendered at 2x by scripts/banners.mjs), cycled through below.
+const banners = BANNERS.map((b) => ({ href: b.href, src: `/banners/${b.slug}.png`, alt: `${b.name}: ${b.line}` }));
+
+// The 88x31 buttons I link to, mine left out: it's shown on its own with its HTML.
+const others = BUTTONS_88.filter((b) => b.href !== '/');
+const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platform === name)).map((s) => ({ ...s, label: LANDING_SOCIAL_LABELS[s.platform] ?? s.platform }));
 ---
 
-<Base
-  {title}
-  {description}
-  image={cover}
-  imageUrl={cover ? undefined : ogPathForPage('home')}
-  imageAlt={cover ? undefined : ogAlt(SITE.title)}
-  video={{ url: '/media/plaza-preview.mp4', width: 1200, height: 630 }}
-  {facts}
-  type="profile"
-  modified={updated}
-  fullscreen
-  schema={[webPage('ProfilePage', '/', title, description, { mainEntity: { '@id': PERSON_ID } })]}
-/>
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{SITE.title}</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta name="theme-color" content="#000" />
+    <script is:inline>
+      // Before anything is drawn: the wallpaper this load shows was picked last time (see below), so the
+      // page and the browser's own bar (theme-color) take its color at once, not when the picture lands.
+      try {
+        var saved = JSON.parse(localStorage.getItem('wallpapers'));
+        var wall = saved.walls.find(function (w) {
+          return w.id === saved.next && w.id !== saved.last && w.color;
+        });
+        if (wall) {
+          document.documentElement.style.backgroundColor = wall.color;
+          document.querySelector('meta[name="theme-color"]').content = wall.color;
+          document.documentElement.dataset.tone = wall.light ? 'light' : 'dark';
+          wall.art.forEach(function (c, i) {
+            document.documentElement.style.setProperty('--art-' + i, c);
+          });
+        }
+      } catch (e) {}
+    </script>
+    <style is:global>
+      html {
+        /* The page's spacing, the same everywhere: inside a panel and between things within a column,
+           between panels and columns, and around the page. */
+        --pad: 16px;
+        --gap: 24px;
+        --edge: 48px;
+        /* How bright the picture is kept, so what's in front of it stands out. */
+        --dim: 0.27;
+        /* The title's colors until a wallpaper gives its own (Wall.art, below). */
+        --art-0: #ffffff;
+        --art-1: #c4d3e2;
+        --art-2: #8a9db3;
+        --art-3: #56687e;
+        min-height: 100%;
+        background: #000;
+      }
+      /* The pin, softened by --soft (set by how far it is stretched past its own pixels) under a fine
+         grain, so a small picture reads as film rather than as blur. */
+      .bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+      }
+      /* Every wallpaper reaches the same way past the edges (enough for the strongest blur, 4px), so one
+         never frames a little closer than the one before it. */
+      .bg > * {
+        position: absolute;
+        inset: -12px;
+        width: calc(100% + 24px);
+        height: calc(100% + 24px);
+        object-fit: cover;
+        filter: blur(var(--soft, 0px)) brightness(var(--dim));
+      }
+      .bg::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        opacity: 0.12;
+        mix-blend-mode: overlay;
+      }
+      body {
+        margin: 0;
+        font: 400 17px/1.65 'JetBrains Mono', ui-monospace, Menlo, monospace;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+        text-underline-offset: 0.25em;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      h1 {
+        margin: 0;
+        padding: var(--edge) var(--pad) 0;
+      }
+      /* The art in one layer of flat colors: white letters, their drips stepping from pink to purple.
+         Nothing is see-through and nothing overlaps. Light wallpapers turn the letters to dark ink. */
+      .title {
+        display: grid;
+        box-sizing: border-box;
+        /* The art 882px wide (the center column, reaching into each side one), plus the h1's padding. */
+        width: min(calc(882px + var(--pad) * 2), 100%);
+        margin: 0 auto;
+      }
+      [data-tone='light'] {
+        --art-0: #1a1c2c;
+        --art-1: #3a4658;
+        --art-2: #6b7a8f;
+        --art-3: #9aa8b8;
+      }
+      .title path {
+        transition: fill 0.6s ease;
+      }
+      .title svg {
+        grid-area: 1 / 1;
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      /* Another wallpaper, top right. It turns half a turn with each press. */
+      .shuffle {
+        position: fixed;
+        top: 0.75rem;
+        right: 0.75rem;
+        z-index: 1;
+        padding: 8px;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+      .shuffle svg {
+        display: block;
+        rotate: var(--turn, 0deg);
+        transition: rotate 0.5s ease;
+      }
+      .shuffle:hover,
+      .shuffle:focus-visible {
+        color: #ffcd75;
+        opacity: 1;
+        mix-blend-mode: normal;
+        outline: none;
+      }
+      [data-tone='light'] .shuffle:hover,
+      [data-tone='light'] .shuffle:focus-visible {
+        color: #b13e53;
+      }
+      /* The sections sit straight on the wallpaper, no glass: it's dimmed enough to read on. */
+      .panel {
+        position: relative;
+      }
+      /* Three columns under the art: the plaza, the page, the links. */
+      .layout {
+        display: grid;
+        /* The middle 90% as wide as the art (882px) inside its padding, narrowing when the window can't
+           fit it all; the sides alike, so the middle stays under the art. */
+        grid-template-columns: 212px minmax(0, calc(882px * 0.9 + var(--pad) * 2)) 212px;
+        grid-template-areas:
+          'plaza about links'
+          'plaza recent links'
+          'plaza banner links';
+        align-content: start;
+        justify-content: center;
+        gap: var(--gap);
+        padding: var(--edge) var(--pad);
+      }
+      .plaza-col {
+        grid-area: plaza;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: var(--pad);
+        text-align: right;
+      }
+      /* A short label over each thing in the side column, on one line. */
+      .col-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .col-label {
+        font-size: 12px;
+        line-height: 1.2;
+        text-align: left;
+        white-space: nowrap;
+        margin-bottom: 2px;
+      }
+      /* Ways to chip in (SUPPORT in src/site.ts), each with its pixel icon, like the links column. */
+      .support ul {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .support a {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 2px 0;
+        text-decoration: none;
+        outline: none;
+      }
+      .support-short {
+        display: none;
+      }
+      .support img {
+        width: 32px;
+        height: 32px;
+        image-rendering: pixelated;
+      }
+      .support a:hover span,
+      .support a:focus-visible span {
+        color: #ffcd75;
+        opacity: 1;
+        mix-blend-mode: normal;
+      }
+      [data-tone='light'] .support a:hover span,
+      [data-tone='light'] .support a:focus-visible span {
+        color: #b13e53;
+      }
+      .tile {
+        display: block;
+        overflow: hidden;
+        background: rgb(255 255 255 / 0.08);
+      }
+      .tile img,
+      .tile video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .tile-wide {
+        aspect-ratio: 180 / 76;
+      }
+      /* 88x31 buttons: the ones I link to rolling by, then mine beside its HTML to copy. The track holds
+         them twice and slides by half, so the loop has no seam. */
+      .b88 {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .b88 img {
+        display: block;
+        width: 88px;
+        height: 31px;
+        image-rendering: pixelated;
+      }
+      .b88-get {
+        display: grid;
+        grid-template-columns: 88px 1fr;
+        gap: 4px;
+      }
+      /* A button the size of mine, beside it: copies the HTML that puts mine on another site. */
+      .b88-copy {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        box-sizing: border-box;
+        height: 31px;
+        padding: 0 6px;
+        border: 1px solid rgb(255 255 255 / 0.35);
+        background: none;
+        color: #fff;
+        font: 9.5px/1.15 'JetBrains Mono', ui-monospace, Menlo, monospace;
+        text-align: left;
+        cursor: pointer;
+      }
+      .b88-copy svg {
+        flex: none;
+      }
+      .b88-copy:hover,
+      .b88-copy:focus-visible {
+        color: #ffcd75;
+        outline: none;
+      }
+      .b88-copy-done,
+      .b88-copy[data-done] .b88-copy-idle {
+        display: none;
+      }
+      .b88-copy[data-done] .b88-copy-done {
+        display: block;
+        color: #a7f070;
+      }
+      .b88-strip {
+        overflow: hidden;
+      }
+      .b88-track {
+        display: flex;
+        width: max-content;
+        animation: b88-roll var(--b88-time) linear infinite;
+      }
+      .b88-strip:hover .b88-track,
+      .b88-strip:focus-within .b88-track {
+        animation-play-state: paused;
+      }
+      .b88-strip a {
+        flex: none;
+        padding-right: 6px;
+      }
+      @keyframes b88-roll {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .b88-strip {
+          overflow-x: auto;
+        }
+        .b88-track {
+          animation: none;
+        }
+      }
+      /* The about text flows around the portrait: beside it, then the full width under it. fast-justify
+         sets the lines (the script below); until it has, the portrait floats and the browser wraps. */
+      .about {
+        grid-area: about;
+        position: relative;
+        --portrait: 170px;
+        --portrait-gap: var(--pad);
+      }
+      /* Justified, with hyphens: the browser's own until fast-justify has set the lines (the script below). */
+      .about p {
+        margin: 0;
+        text-align: justify;
+        hyphens: auto;
+      }
+      .about p a {
+        text-decoration: underline;
+      }
+      .about > img {
+        float: left;
+        width: var(--portrait);
+        height: auto;
+        margin: 0 var(--portrait-gap) 8px 0;
+      }
+      .about[data-flowed] > img {
+        float: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        margin: 0;
+        z-index: 1;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+      }
+      .about[data-flowed] > img[data-dragging] {
+        cursor: grabbing;
+      }
+      .about[data-flowed] p {
+        position: relative;
+      }
+      .about[data-flowed] .line {
+        position: absolute;
+        white-space: pre;
+        /* Browsers drop ligatures once letter spacing isn't zero; the lines are measured without them. */
+        font-variant-ligatures: none;
+      }
+      /* Highlighted phrases: a marker swipe in the wallpaper's hue (the title's --art colors), its ends
+         stepped like pixels. Each has a card (src/content/pages/landing.md). */
+      .about .hl {
+        position: relative;
+        color: var(--art-0);
+        text-decoration: none;
+      }
+      /* The swipe is a layer behind the letters, so its stepped ends never cut into them. */
+      .about .hl::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(transparent 42%, color-mix(in srgb, var(--art-3) 65%, transparent) 42% 92%, transparent 92%);
+        clip-path: polygon(0 50%, 2px 50%, 2px 44%, 4px 44%, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 44%, calc(100% - 2px) 44%, calc(100% - 2px) 50%, 100% 50%, 100% 100%, 0 100%);
+      }
+      .about .hl a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .hl-card {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 3;
+        display: flex;
+        gap: 10px;
+        width: min(280px, 100%);
+        box-sizing: border-box;
+        padding: 10px 12px;
+        background: #10161d;
+        color: #e8eef5;
+        border: 2px solid var(--art-3);
+        box-shadow: 4px 4px 0 #000;
+        font: 12px/1.45 'JetBrains Mono', ui-monospace, Menlo, monospace;
+      }
+      .hl-card[hidden] {
+        display: none;
+      }
+      .hl-card img {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        image-rendering: pixelated;
+      }
+      .hl-card b {
+        display: block;
+        color: #fff;
+        font-size: 12.5px;
+      }
+      .hl-card a {
+        display: block;
+        margin-top: 4px;
+        color: var(--art-1);
+        text-decoration: none;
+      }
+      .hl-card a:hover {
+        text-decoration: underline;
+      }
+      .recent {
+        grid-area: recent;
+        font-family: Inter, system-ui, sans-serif;
+      }
+      .recent h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.1em;
+        font-weight: 700;
+      }
+      .recent ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .recent a {
+        display: flex;
+        gap: 0.9rem;
+        align-items: baseline;
+        white-space: nowrap;
+      }
+      .recent .tag {
+        flex: none;
+        width: 4.75rem;
+        font: 13px 'JetBrains Mono', ui-monospace, monospace;
+        opacity: 0.6;
+      }
+      .recent .date {
+        flex: none;
+        margin-left: auto;
+        padding-left: 0.9rem;
+        font: 13px 'JetBrains Mono', ui-monospace, monospace;
+        opacity: 0.6;
+      }
+      .recent .title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      /* One 468x60 banner at its own size, the next every few seconds; smaller only when the column is. */
+      .banner {
+        grid-area: banner;
+        justify-self: center;
+        display: block;
+        width: min(468px, 100%);
+      }
+      .banner img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .banner:hover img,
+      .banner:focus-visible img {
+        filter: brightness(1.15);
+      }
+      .links {
+        grid-area: links;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: var(--gap);
+      }
+      .links ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      /* Each link's own pixel art (scripts/link-icons.mjs), drawn at 16 and shown at a whole multiple. */
+      .links a {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 2px 0;
+      }
+      /* Hovered, a label takes a color from the icons' palette (scripts/link-icons.mjs), solid. */
+      .links a:hover,
+      .links a:focus-visible {
+        text-decoration: none;
+        outline: none;
+      }
+      .links a:hover span,
+      .links a:focus-visible span {
+        color: #ffcd75;
+        opacity: 1;
+        mix-blend-mode: normal;
+      }
+      [data-tone='light'] .links a:hover span,
+      [data-tone='light'] .links a:focus-visible span {
+        color: #b13e53;
+      }
+      .links img {
+        width: var(--icon, 32px);
+        height: var(--icon, 32px);
+        image-rendering: pixelated;
+      }
+      /* One column on a phone: who, where to go, what's new, then the plaza. */
+      @media (max-width: 960px) {
+        body {
+          font-size: 15px;
+        }
+        h1 {
+          /* Clear of the shuffle button in the corner. */
+          padding-top: 3.75rem;
+        }
+        .layout {
+          grid-template-columns: minmax(0, 622px);
+          grid-template-areas: 'pages' 'about' 'socials' 'support' 'recent' 'banner' 'plaza' 'buttons';
+          padding-top: var(--gap);
+        }
+        .about {
+          --portrait: 110px;
+        }
+        /* The pages under the title, three to a row, and the socials back under the about. */
+        .links {
+          --icon: 24px;
+          display: contents;
+        }
+        .links::before {
+          content: none;
+        }
+        .links > ul {
+          position: relative;
+        }
+        .pages {
+          grid-area: pages;
+          display: grid;
+          grid-template-columns: repeat(3, auto);
+          justify-content: center;
+          gap: 4px var(--gap);
+        }
+        .socials {
+          grid-area: socials;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 4px var(--gap);
+        }
+        /* The socials as a row of icons alone; each link keeps its name for screen readers. */
+        .links .socials span {
+          display: none;
+        }
+        /* The side column comes apart: support under the socials, the plaza and buttons at the end. */
+        .plaza-col {
+          display: contents;
+          text-align: left;
+        }
+        .plaza-group {
+          grid-area: plaza;
+        }
+        .b88 {
+          grid-area: buttons;
+        }
+        .support {
+          grid-area: support;
+          align-items: center;
+        }
+        .support ul {
+          flex-direction: row;
+          justify-content: center;
+          gap: var(--gap);
+        }
+        .support a {
+          gap: 0.4rem;
+        }
+        .support-full {
+          display: none;
+        }
+        .support-short {
+          display: inline !important;
+        }
+        /* Full width on a phone, like everything above. */
+        .b88,
+        .support {
+          width: 100%;
+        }
+        .support img {
+          width: 24px;
+          height: 24px;
+        }
+        /* The year goes on a phone, where the titles need the room. */
+        .recent .year {
+          display: none;
+        }
+      }
+      /* Text that reads like light: added to the background so it takes its hue instead of muddying
+         it. Light can't brighten a light background, so there it darkens like ink instead. */
+      .light {
+        color: #fff;
+        opacity: 0.8;
+        mix-blend-mode: plus-lighter;
+      }
+      [data-tone='light'] .light {
+        color: #000;
+        opacity: 0.7;
+        mix-blend-mode: multiply;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg"></div>
+    <button class="shuffle light" type="button" aria-label="Another wallpaper">
+      <HugeIcon icon={ArrowReloadHorizontalIcon} />
+    </button>
+    <h1 class="title" role="img" aria-label={SITE.title}>
+      <svg viewBox={`0 0 ${art.width} ${art.height}`} shape-rendering="crispEdges" aria-hidden="true">
+        {art.paths.map((p) => <path d={p.d} fill={`var(--art-${p.level})`} />)}
+      </svg>
+    </h1>
+    <main class="layout">
+      <aside class="plaza-col">
+        <div class="col-group plaza-group">
+          <span class="col-label light">mii plaza</span>
+          <a class="tile tile-wide" href="/plaza/" aria-label="Mii plaza">
+            <video src="/media/plaza-preview.mp4" poster="/media/plaza-preview.jpg" autoplay muted loop playsinline></video>
+          </a>
+        </div>
+        <div class="b88">
+          <span class="col-label light">cool websites &amp; people</span>
+          <nav class="b88-strip" aria-label="Cool websites and people">
+            <div class="b88-track" style={`--b88-time: ${others.length * 3}s`}>
+              {
+                [...others, ...others].map((b, i) => {
+                  const copy = i >= others.length;
+                  return (
+                    <a
+                      href={b.href}
+                      {...extAttrs(b.href)}
+                      title={b.label}
+                      aria-label={copy ? undefined : `${b.label} ${NEW_TAB}`}
+                      aria-hidden={copy ? 'true' : undefined}
+                      tabindex={copy ? -1 : undefined}
+                    >
+                      <img src={b.src} alt="" width="88" height="31" loading="lazy" />
+                    </a>
+                  );
+                })
+              }
+            </div>
+          </nav>
+          <div class="b88-get">
+            <img class="b88-mine" src="/88x31.gif" alt={SITE.title} width="88" height="31" />
+            <button type="button" class="b88-copy" data-code={BADGE_HTML} title={BADGE_HTML}>
+              <span class="b88-copy-label">copy my 88x31 button</span>
+              <HugeIcon icon={Copy01Icon} size={12} class="b88-copy-idle" />
+              <HugeIcon icon={CopyCheckIcon} size={12} class="b88-copy-done" />
+            </button>
+          </div>
+        </div>
+        <div class="col-group support">
+          <span class="col-label light">support my work</span>
+          <ul>
+            {
+              SUPPORT.map((s) => (
+                <li>
+                  <a href={s.url} {...extAttrs(s.url)} aria-label={`${s.platform} ${NEW_TAB}`}>
+                    <img src={`/links/${s.platform.toLowerCase().replace(/\s+/g, '-')}.png`} alt="" width="32" height="32" />
+                    <span class="light support-full">{s.platform}</span>
+                    <span class="light support-short">{s.short}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <script>
+          // Copies the HTML for my button, for others to put it on their sites; it says so for a moment.
+          const copy = document.querySelector<HTMLButtonElement>('.b88-copy')!;
+          const label = copy.querySelector('.b88-copy-label')!;
+          copy.addEventListener('click', async () => {
+            await navigator.clipboard.writeText(copy.dataset.code ?? '');
+            copy.dataset.done = '';
+            label.textContent = 'copied!';
+            setTimeout(() => {
+              delete copy.dataset.done;
+              label.textContent = 'copy my 88x31 button';
+            }, 1600);
+          });
+        </script>
+      </aside>
+
+      <section class="about panel">
+        <Image src={portrait} alt="" width={170} densities={[1, 2, 3]} />
+        <p class="light" set:html={about} />
+        {
+          highlights.map((h, i) => (
+            <div class="hl-card" data-card={i} hidden>
+              <img src={`/highlights/${h.icon}.png`} alt="" width="32" height="32" />
+              <span>
+                <b>{h.title}</b>
+                {h.line}
+                {h.href && <a href={h.href}>{h.href.startsWith('/') ? 'open' : new URL(h.href).hostname} &rarr;</a>}
+              </span>
+            </div>
+          ))
+        }
+      </section>
+      <script>
+        import { addHyphenation, breakLines, getLineText, prepare as prepareText, type Prepared } from 'fast-justify';
+        import { hyphenate } from 'fast-justify/english';
+
+        // The about text, justified by fast-justify around the portrait, which can be dragged anywhere in
+        // the panel. Each row is split where the portrait crosses it, into the room left of it and the room
+        // right of it; every piece of room is one line's width, and fast-justify chooses all the breaks
+        // together (Knuth and Plass, as TeX does), hyphenating where it helps. Room too narrow to set
+        // justified is passed over. Highlighted phrases never break, and links stay links.
+        const about = document.querySelector<HTMLElement>('.about')!;
+        const text = about.querySelector('p')!;
+        const portrait = about.querySelector<HTMLImageElement>(':scope > img')!;
+        portrait.draggable = false;
+
+        // The paragraph as one string with single spaces, and where each of its runs (text, link or
+        // highlighted phrase) sits in it.
+        let all = '';
+        const runs = [...text.childNodes].map((n) => {
+          let t = (n.textContent ?? '').replace(/\s+/g, ' ');
+          if ((!all || all.endsWith(' ')) && t.startsWith(' ')) t = t.slice(1);
+          const run = {
+            start: all.length,
+            end: all.length + t.length,
+            href: n instanceof HTMLAnchorElement ? n.href : null,
+            hl: n instanceof HTMLElement && n.dataset.hl ? Number(n.dataset.hl) : null,
+          };
+          all += t;
+          return run;
+        });
+        let prepared: { font: string; value: Prepared } | null = null;
+        let lineHeight = 0;
+        let space = 0;
+        /** Where the portrait sits, from the panel's top left; null until first laid out (then top left). */
+        let at: { x: number; y: number } | null = null;
+
+        type Slot = { x: number; y: number; w: number };
+        const quarter = (n: number) => Math.floor(n * 4) / 4;
+
+        /**
+         * The portrait's outline at the size it's shown: for each pixel row, the first and last column that
+         * isn't see-through (or null). Read once per size from the picture itself, and also used to clip the
+         * picture's hit area to the body, so the text in its empty corners can still be pointed at.
+         */
+        let outline: { w: number; h: number; rows: ([number, number] | null)[] } | null = null;
+        function trace() {
+          const w = portrait.offsetWidth;
+          const h = portrait.offsetHeight;
+          // Not loaded yet: nothing to read (the box stands in until it is, see reach).
+          if (!portrait.complete || !portrait.naturalWidth) return;
+          if (!w || !h || (outline && outline.w === w && outline.h === h)) return;
+          const rows: ([number, number] | null)[] = [];
+          try {
+            const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+            const g = c.getContext('2d', { willReadFrequently: true })!;
+            g.drawImage(portrait, 0, 0, w, h);
+            const px = g.getImageData(0, 0, w, h).data;
+            for (let y = 0; y < h; y++) {
+              let l = -1;
+              let r = -1;
+              for (let x = 0; x < w; x++) {
+                if (px[(y * w + x) * 4 + 3] < 64) continue;
+                if (l < 0) l = x;
+                r = x + 1;
+              }
+              rows.push(l < 0 ? null : [l, r]);
+            }
+          } catch {
+            // Unreadable: the whole box, as before.
+            for (let y = 0; y < h; y++) rows.push([0, w]);
+          }
+          outline = { w, h, rows };
+          // The hit area: the outline, 4px out, every 3 rows down its left side and back up its right.
+          const left: string[] = [];
+          const right: string[] = [];
+          for (let y = 0; y < h; y += 3) {
+            const row = rows[y];
+            if (!row) continue;
+            left.push(`${Math.max(row[0] - 4, 0)}px ${y}px`);
+            right.unshift(`${Math.min(row[1] + 4, w)}px ${y}px`);
+          }
+          portrait.style.clipPath = left.length ? `polygon(${[...left, ...right].join(', ')})` : '';
+        }
+
+        /** The body's widest reach between two heights of the portrait, or null where it's empty. */
+        function reach(top: number, bottom: number) {
+          if (!outline) return top < portrait.offsetHeight && bottom > 0 ? [0, portrait.offsetWidth] : null;
+          let l = Infinity;
+          let r = -Infinity;
+          for (let y = Math.max(0, Math.floor(top)); y < Math.min(outline.h, Math.ceil(bottom)); y++) {
+            const row = outline.rows[y];
+            if (row) [l, r] = [Math.min(l, row[0]), Math.max(r, row[1])];
+          }
+          return l < r ? [l, r] : null;
+        }
+
+        /**
+         * Every piece of room, row by row: the whole width, or what's left either side of the body on that
+         * row, kept `gap` away from it. Room too narrow for a few words, or found too narrow (`skip`), is
+         * passed over.
+         */
+        function slots(width: number, gap: number, skip: Set<string>) {
+          // On a narrow column the slivers beside the body leave the line breaker no good choices.
+          const min = Math.max(lineHeight * 3.5, 84, width * 0.28);
+          const out: Slot[] = [];
+          for (let y = 0; out.length < 80; y += lineHeight) {
+            // Clear of the body by half a gap below the line. Above it, the top third of a line is only
+            // leading over the letters, so the body may reach into it, and the first line under the
+            // portrait gets the whole width wherever the portrait ends.
+            const body = at && reach(y + lineHeight * 0.33 - at.y, y + lineHeight - at.y + gap / 2);
+            const row = !body
+              ? [{ x: 0, w: width }]
+              : [
+                  { x: 0, w: quarter(at!.x + body[0] - gap) },
+                  { x: quarter(at!.x + body[1] + gap), w: quarter(width - at!.x - body[1] - gap) },
+                ];
+            for (const r of row) if (r.w >= min && !skip.has(`${r.x},${y}`)) out.push({ ...r, y });
+          }
+          return out;
+        }
+
+        /** The lines, set again without any piece of room that turned out too narrow for what fell in it. */
+        function lay(value: Prepared, width: number, gap: number) {
+          const skip = new Set<string>();
+          for (let round = 0; ; round++) {
+            const room = slots(width, gap, skip);
+            const lines = breakLines(value, room.map((r) => r.w)).lines.map((line, i) => ({ line, slot: room[i] }));
+            const over = lines.filter((l) => l.slot.w < width && l.line.residual < -1);
+            if (!over.length || round >= 8) return lines;
+            for (const l of over) skip.add(`${l.slot.x},${l.slot.y}`);
+          }
+        }
+
+        async function prepare() {
+          const style = getComputedStyle(text);
+          const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          lineHeight = parseFloat(style.lineHeight);
+          if (prepared?.font === font) return prepared.value;
+          await document.fonts.load(font, all);
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          ctx.font = font;
+          const measure = (t: string) => ctx.measureText(t).width;
+          space = measure(' ');
+          const value = prepareText(
+            runs.map((r) => (r.hl === null ? { text: all.slice(r.start, r.end) } : { kind: 'unbreakable' as const, text: all.slice(r.start, r.end) })),
+            measure,
+          );
+          prepared = { font, value: addHyphenation(value, hyphenate, measure) };
+          return prepared.value;
+        }
+
+        /** A line's text as nodes: plain, links and highlighted phrases, cut from the runs it covers. */
+        function nodes(from: number, to: number) {
+          const out: (Node | string)[] = [];
+          for (const r of runs) {
+            const a = Math.max(from, r.start);
+            const b = Math.min(to, r.end);
+            if (a >= b) continue;
+            const t = all.slice(a, b);
+            let node: Node | string = r.href ? Object.assign(document.createElement('a'), { href: r.href, textContent: t }) : t;
+            if (r.hl !== null) {
+              const mark = document.createElement('span');
+              mark.className = 'hl';
+              mark.dataset.hl = String(r.hl);
+              mark.dataset.word = t;
+              mark.append(node);
+              node = mark;
+            }
+            out.push(node);
+          }
+          return out;
+        }
+
+        function flow(value: Prepared) {
+          trace();
+          const box = getComputedStyle(about);
+          const width = quarter(about.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight));
+          const gap = parseFloat(box.getPropertyValue('--portrait-gap'));
+          // The portrait stays inside the panel, and no lower than the bottom of the text without it.
+          const placed = at;
+          at = null;
+          const full = lay(value, width, gap).length;
+          at = placed ?? { x: 0, y: 0 };
+          at.x = Math.min(Math.max(at.x, 0), width - portrait.offsetWidth);
+          at.y = Math.min(Math.max(at.y, 0), full * lineHeight);
+          portrait.style.translate = `${at.x}px ${at.y}px`;
+          const lines = lay(value, width, gap);
+          // Each line's text is found in the paragraph where the last one ended, to cut it from the runs.
+          let cursor = 0;
+          text.replaceChildren(
+            ...lines.map(({ line, slot }) => {
+              const shown = getLineText(value, line);
+              const body = line.isHyphenated ? shown.slice(0, -1) : shown;
+              while (all[cursor] === ' ') cursor++;
+              const from = all.startsWith(body, cursor) ? cursor : Math.max(all.indexOf(body, cursor), cursor);
+              cursor = from + body.length;
+              const row = document.createElement('span');
+              row.className = 'line';
+              row.style.translate = `${slot.x - line.startHang}px ${slot.y}px`;
+              // A line that would need gaps past twice a space is set ragged instead.
+              const loose = !line.isLast && line.wordSpacing > space;
+              row.style.wordSpacing = `${loose ? 0 : line.wordSpacing}px`;
+              row.style.letterSpacing = `${loose ? 0 : line.letterSpacing}px`;
+              row.append(...nodes(from, cursor), line.isHyphenated ? '-' : '');
+              return row;
+            }),
+          );
+          const bottom = lines.length ? lines[lines.length - 1].slot.y + lineHeight : 0;
+          text.style.height = `${bottom}px`;
+          about.style.minHeight = `${at.y + portrait.offsetHeight}px`;
+          about.dataset.flowed = '';
+          if (!born) {
+            born = performance.now();
+            if (!calm) requestAnimationFrame(decode);
+          }
+        }
+
+        // On load the highlighted phrases decode: each runs through glyphs as wide as its letters (it's
+        // monospace, so nothing moves), settling left to right, one phrase after another.
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const GLYPHS = '#%&@*/\\<>=+?$';
+        let born = 0;
+        function decode(t: number) {
+          let busy = false;
+          for (const mark of text.querySelectorAll<HTMLElement>('.hl[data-word]')) {
+            const word = mark.dataset.word!;
+            const settled = Math.floor(Math.max(0, (t - born - 200 - Number(mark.dataset.hl) * 110) / 650) * word.length);
+            const target = mark.querySelector('a') ?? mark;
+            if (settled >= word.length) target.textContent = word;
+            else {
+              busy = true;
+              target.textContent = [...word].map((c, i) => (/\s/.test(c) || i < settled ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+            }
+          }
+          if (busy) requestAnimationFrame(decode);
+        }
+
+        // Each highlighted phrase's card, under it, on hover or focus; on a touch screen the first tap
+        // opens it and the card's own link goes on.
+        const cards = [...about.querySelectorAll<HTMLElement>('.hl-card')];
+        let open: HTMLElement | null = null;
+        let closing = 0;
+        function show(mark: HTMLElement) {
+          clearTimeout(closing);
+          const card = cards[Number(mark.dataset.hl)];
+          if (!card) return;
+          if (open && open !== card) open.hidden = true;
+          card.hidden = false;
+          open = card;
+          const box = about.getBoundingClientRect();
+          const r = mark.getBoundingClientRect();
+          const left = Math.min(Math.max(r.left - box.left, 0), Math.max(box.width - card.offsetWidth, 0));
+          card.style.translate = `${left}px ${r.bottom - box.top + 8}px`;
+        }
+        function hide(now = false) {
+          clearTimeout(closing);
+          const close = () => {
+            if (open) open.hidden = true;
+            open = null;
+          };
+          if (now) close();
+          else closing = window.setTimeout(close, 150);
+        }
+        const markOf = (e: Event) => (e.target as Element).closest<HTMLElement>('.hl');
+        text.addEventListener('pointerover', (e) => {
+          const mark = markOf(e);
+          if (mark && e.pointerType !== 'touch') show(mark);
+        });
+        text.addEventListener('pointerout', (e) => markOf(e) && hide());
+        text.addEventListener('focusin', (e) => {
+          const mark = markOf(e);
+          if (mark) show(mark);
+        });
+        text.addEventListener('focusout', () => hide());
+        text.addEventListener('click', (e) => {
+          const mark = markOf(e);
+          if (!mark || !matchMedia('(hover: none)').matches) return;
+          if (open !== cards[Number(mark.dataset.hl)]) {
+            e.preventDefault();
+            show(mark);
+          }
+        });
+        document.addEventListener('pointerdown', (e) => {
+          if (open && !(e.target as Element).closest('.hl, .hl-card')) hide(true);
+        });
+        for (const card of cards) {
+          card.addEventListener('pointerenter', () => clearTimeout(closing));
+          card.addEventListener('pointerleave', () => hide());
+        }
+
+        const go = () =>
+          prepare()
+            .then(flow)
+            .catch((err: unknown) => console.warn('Text flow failed', err));
+        // Laid out at once around the box, and again around the body once the picture (or a sharper one,
+        // as the screen changes) has loaded.
+        go();
+        portrait.addEventListener('load', go);
+        let seen = 0;
+        new ResizeObserver(() => {
+          if (about.clientWidth !== seen) {
+            seen = about.clientWidth;
+            go();
+          }
+        }).observe(about);
+
+        // Dragging: the portrait follows the pointer, and the text is laid out again once a frame.
+        let grab: { dx: number; dy: number } | null = null;
+        let frame = 0;
+        portrait.addEventListener('pointerdown', (e) => {
+          if (!at || !prepared) return;
+          e.preventDefault();
+          portrait.setPointerCapture(e.pointerId);
+          portrait.dataset.dragging = '';
+          grab = { dx: e.clientX - at.x, dy: e.clientY - at.y };
+        });
+        portrait.addEventListener('pointermove', (e) => {
+          if (!grab || !at || !prepared) return;
+          at.x = e.clientX - grab.dx;
+          at.y = e.clientY - grab.dy;
+          const value = prepared.value;
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(() => flow(value));
+        });
+        const drop = () => {
+          grab = null;
+          delete portrait.dataset.dragging;
+        };
+        portrait.addEventListener('pointerup', drop);
+        portrait.addEventListener('pointercancel', drop);
+      </script>
+
+      <section class="recent panel">
+        <h2 class="light">Recent Activity</h2>
+        <ol class="light">
+          {
+            recent.map((e) => (
+              <li>
+                <a href={urlOf(e)}>
+                  <span class="tag">{TAG[e.collection]}</span>
+                  <span class="title">{e.data.title}</span>
+                  <time class="date" datetime={isoDate(e.data.date)}>
+                    {formatDate(e.data.date).replace(/, \d{4}$/, '')}
+                    <span class="year">{`, ${e.data.date.getUTCFullYear()}`}</span>
+                  </time>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <a class="banner" href={banners[0].href} data-banners={JSON.stringify(banners)}>
+        <img src={banners[0].src} alt={banners[0].alt} width="468" height="60" />
+      </a>
+      <script>
+        // The banners in turn, from a random one: the next every 6s (fetched ahead), held while pointed at or
+        // focused, and left alone when motion is turned down.
+        const banner = document.querySelector<HTMLAnchorElement>('.banner')!;
+        const img = banner.querySelector('img')!;
+        const list: { href: string; src: string; alt: string }[] = JSON.parse(banner.dataset.banners!);
+        let at = Math.floor(Math.random() * list.length);
+        let held = false;
+        const show = (i: number) => {
+          at = i % list.length;
+          Object.assign(img, { src: list[at].src, alt: list[at].alt });
+          banner.href = list[at].href;
+          new Image().src = list[(at + 1) % list.length].src;
+        };
+        show(at);
+        for (const [on, off] of [['pointerenter', 'pointerleave'], ['focusin', 'focusout']]) {
+          banner.addEventListener(on, () => (held = true));
+          banner.addEventListener(off, () => (held = false));
+        }
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => held || show(at + 1), 6000);
+      </script>
+
+      <nav class="links panel" aria-label="Pages">
+        <ul class="pages">
+          {
+            LANDING_NAV.map((l) => (
+              <li>
+                <a href={l.href}>
+                  <img src={`/links/${l.label.toLowerCase()}.png`} alt="" width="32" height="32" />
+                  <span class="light">{l.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="socials">
+          {
+            socials.map((s) => (
+              <li>
+                <a href={s.url} rel="me" aria-label={s.label}>
+                  <img src={`/links/${s.label.toLowerCase()}.png`} alt="" width="32" height="32" />
+                  <span class="light">{s.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </main>
+    <script>
+      import { BACKGROUND_BOARD } from '../site';
+
+      // The wallpaper: the board's pins in the board's own order, one after another and round again.
+      // Pinterest turns an uploaded GIF into a video, which only the pin's details list, so an animated
+      // pin plays that (unless motion is turned down). A
+      // still one is shown at its original size, whose extension the API doesn't give, so it is found
+      // once and kept. Its pixels can't be read across sites, so whether it is light comes from the
+      // color Pinterest gives each pin, dimmed.
+      //
+      // Pinterest's files stay in the browser's cache for a year, but its API answers aren't cached at
+      // all, so the board is kept here (KEY) once worked out: a refresh shows a wallpaper straight
+      // away, then checks the board again for next time and fetches the next wallpaper ahead.
+      type Pin = {
+        id: string;
+        dominant_color?: string;
+        images: Record<string, { url: string }>;
+        videos?: { video_list?: Record<string, { url: string }> } | null;
+      };
+      type Wall = { id: string; base: string; ext?: string; video?: string; color: string; light: boolean; art: string[] };
+      type Media = { el: HTMLImageElement | HTMLVideoElement; width: number; height: number };
+      const API = 'https://widgets.pinterest.com/v3/pidgets';
+      const KEY = 'wallpapers';
+      const EXTS = ['gif', 'jpg', 'png', 'webp'];
+      const html = document.documentElement;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const dim = Number(getComputedStyle(html).getPropertyValue('--dim'));
+      /** The pin after `id` in the board's order, back to the first after the last (or if `id` is gone). */
+      const after = (id?: string) => walls[(walls.findIndex((w) => w.id === id) + 1) % walls.length];
+
+      const load = (src: string) =>
+        new Promise<Media>((ok, fail) => {
+          const img = Object.assign(new Image(), { alt: '' });
+          img.onload = () => ok({ el: img, width: img.naturalWidth, height: img.naturalHeight });
+          img.onerror = fail;
+          img.src = src;
+        });
+
+      const play = (src: string) =>
+        new Promise<Media>((ok, fail) => {
+          const video = Object.assign(document.createElement('video'), { muted: true, loop: true, autoplay: true, playsInline: true });
+          video.onloadeddata = () => ok({ el: video, width: video.videoWidth, height: video.videoHeight });
+          video.onerror = fail;
+          video.src = src;
+        });
+
+      function toWall(pin: Pin): Wall {
+        const [r, g, b] = (pin.dominant_color?.match(/\w\w/g) ?? []).map((h) => parseInt(h, 16));
+        const light = (0.299 * r + 0.587 * g + 0.114 * b) * dim > 150;
+        return {
+          id: pin.id,
+          base: pin.images['564x'].url.replace('/564x/', '/originals/').replace(/\.\w+$/, ''),
+          video: Object.values(pin.videos?.video_list ?? {}).find((v) => v.url.endsWith('.mp4'))?.url,
+          // Its main color as dimmed on screen, for the page and the browser bar while it loads.
+          color: `rgb(${[r, g, b].map((c) => Math.round((c || 0) * dim)).join(' ')})`,
+          light,
+          art: artColors(r || 0, g || 0, b || 0, light),
+        };
+      }
+
+      /** Hue and saturation (0 to 100) of a color. */
+      function hueOf(r: number, g: number, b: number) {
+        const [R, G, B] = [r / 255, g / 255, b / 255];
+        const max = Math.max(R, G, B);
+        const min = Math.min(R, G, B);
+        const d = max - min;
+        const l = (max + min) / 2;
+        if (!d) return [0, 0];
+        const s = d / (1 - Math.abs(2 * l - 1));
+        const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+        return [Math.round((h * 60 + 360) % 360), Math.round(s * 100)];
+      }
+
+      /**
+       * The title's four colors, from the wallpaper's own: letters close to white (dark ink on a light
+       * wallpaper) with a touch of its hue, and the drips stepping through that hue, so the art matches
+       * whatever is behind it. Grey wallpapers still get a little color.
+       */
+      function artColors(r: number, g: number, b: number, light: boolean) {
+        const [h, sat] = hueOf(r, g, b);
+        const s = Math.round(Math.min(Math.max(sat * 1.2, 30), 80));
+        return light
+          ? [`hsl(${h} 30% 12%)`, `hsl(${h} ${s}% 30%)`, `hsl(${h} ${s}% 42%)`, `hsl(${h} ${s}% 56%)`]
+          : [`hsl(${h} 40% 97%)`, `hsl(${h} ${s}% 82%)`, `hsl(${h} ${s}% 66%)`, `hsl(${h} ${s}% 50%)`];
+      }
+
+      /** The board as it is now: what's already known is kept, and new pins are asked about in one go. */
+      async function fetchBoard(known: Wall[]) {
+        const pins: Pin[] = (await (await fetch(`${API}/boards/${BACKGROUND_BOARD}/pins/`)).json()).data.pins;
+        const walls = new Map(known.map((w) => [w.id, w]));
+        const fresh = pins.filter((p) => !walls.has(p.id));
+        if (fresh.length) {
+          const info: Pin[] = (await (await fetch(`${API}/pins/info/?pin_ids=${fresh.map((p) => p.id).join(',')}`)).json()).data ?? [];
+          const byId = new Map(info.map((p) => [p.id, p]));
+          for (const p of fresh) walls.set(p.id, toWall(byId.get(p.id) ?? p));
+        }
+        return pins.flatMap((p) => walls.get(p.id) ?? []);
+      }
+
+      async function open(wall: Wall) {
+        if (wall.video && !calm) {
+          try {
+            return await play(wall.video);
+          } catch {}
+        }
+        if (wall.ext) return load(`${wall.base}.${wall.ext}`);
+        // Every extension at once; a gif wins over a still of the same pin.
+        const tries = await Promise.allSettled(EXTS.map((ext) => load(`${wall.base}.${ext}`)));
+        const i = tries.findIndex((t) => t.status === 'fulfilled');
+        if (i < 0) throw new Error(`No picture for pin ${wall.id}`);
+        wall.ext = EXTS[i];
+        return (tries[i] as PromiseFulfilledResult<Media>).value;
+      }
+
+      function show({ el, width, height }: Media) {
+        // Screen pixels per picture pixel once it covers the window: past 1.25 it starts to look soft.
+        const stretch = Math.max(innerWidth / width, innerHeight / height) * devicePixelRatio;
+        // Each picture keeps its own, so the one fading out doesn't change as the next comes in.
+        el.style.setProperty('--soft', `${Math.min(Math.max(stretch - 1.25, 0) * 1.2, 4)}px`);
+        const bg = document.querySelector('.bg')!;
+        const old = [...bg.children];
+        bg.append(el);
+        // A wallpaper after the first fades in over the one before, which goes once it's covered.
+        if (calm || !old.length) return old.forEach((o) => o.remove());
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease' }).finished.then(() => old.forEach((o) => o.remove()));
+      }
+
+      function read(): { walls: Wall[]; next?: string; last?: string } {
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEY) ?? '');
+          // Saved before walls had their colors, or under another --dim: worked out again.
+          const walls = Array.isArray(saved.walls) && saved.dim === dim ? saved.walls.filter((w: Wall) => w.color && w.art) : [];
+          return { walls, next: saved.next, last: saved.last };
+        } catch {
+          return { walls: [] };
+        }
+      }
+
+      function save(walls: Wall[], next: string, last?: string) {
+        try {
+          localStorage.setItem(KEY, JSON.stringify({ walls, next, last, dim }));
+        } catch {}
+      }
+
+      let walls: Wall[] = [];
+      /** On screen now, and the one a reload or the shuffle button shows next: never the same. */
+      let current: Wall | undefined;
+      let next: Wall | undefined;
+      const warn = (err: unknown) => console.warn('Background failed', err);
+
+      async function display(wall: Wall) {
+        current = wall;
+        html.dataset.tone = wall.light ? 'light' : 'dark';
+        html.style.backgroundColor = wall.color;
+        wall.art.forEach((c, i) => html.style.setProperty(`--art-${i}`, c));
+        document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = wall.color;
+        const media = await open(wall);
+        // Pressed again while this one loaded: the newer one shows instead.
+        if (current === wall) show(media);
+      }
+
+      /** Lines up the one after the one on screen, keeps that for a reload, and fetches it ahead. */
+      function queue() {
+        next = after(current?.id);
+        if (!next) return;
+        save(walls, next.id, current?.id);
+        // Fetched ahead so it shows at once; a video is left until then, being large.
+        const ahead = next;
+        if (!ahead.video || calm) open(ahead).then(() => next === ahead && save(walls, ahead.id, current?.id), () => {});
+      }
+
+      function shuffle() {
+        const wall = next ?? after(current?.id);
+        if (!wall) return;
+        display(wall).catch(warn);
+        queue();
+      }
+
+      async function main() {
+        const saved = read();
+        const first = saved.walls.length ? null : await fetchBoard([]);
+        walls = first ?? saved.walls;
+        // The one lined up last time, or if it's gone, the one after the last shown (the first, at first).
+        const wall = walls.find((w) => w.id === saved.next) ?? after(saved.last);
+        if (wall) await display(wall).catch(warn);
+        queue();
+        if (first) return;
+        // Then the board again, quietly, in case pins came, went or moved, and the next one with it.
+        walls = await fetchBoard(walls);
+        queue();
+      }
+
+      const button = document.querySelector<HTMLButtonElement>('.shuffle')!;
+      let turns = 0;
+      button.addEventListener('click', () => {
+        if (!calm) button.style.setProperty('--turn', `${++turns * 180}deg`);
+        shuffle();
+      });
+
+      // The plaza clip waits for a press when motion is turned down.
+      if (calm) document.querySelector<HTMLVideoElement>('.tile video')?.pause();
+
+      main().catch(warn);
+    </script>
+  </body>
+</html>

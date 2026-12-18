@@ -1,2 +1,6 @@
 allowBuilds:
   core-js: false
+
+# Exempted from minimumReleaseAge on request: the landing page justifies its about text with it.
+minimumReleaseAgeExclude:
+  - fast-justify

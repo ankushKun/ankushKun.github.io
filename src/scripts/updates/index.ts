@@ -9,7 +9,7 @@ import { INDEX, began, chatUnread, guestbookNew, isFresh, onChange, paintNew, re
 
 const APP_PAGES: Record<string, LiveApp> = { '/apps/paint/': 'paint', '/apps/guestbook/': 'guestbook' };
 /** Pages whose badges need the relay. */
-const LIVE_PAGES = ['/', '/apps/'];
+const LIVE_PAGES = ['/plaza/', '/apps/'];
 
 const sectionAt = (href: string) => (Object.entries(INDEX) as [UpdateSection, string][]).find(([, p]) => p === href)?.[0];
 

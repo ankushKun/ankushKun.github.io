@@ -403,7 +403,7 @@ export function createShell(screen: Screen, root: Dir, me: Fs['me']) {
     ping: { run: ([host = 'ankush.one']) => void say(`64 bytes from ${host}: icmp_seq=1 ttl=64 time=0.39 ms`, span('  (it says hi back)', 't-dim')) },
     hello: { run: () => void say(`Hi, ${screen.nick()}! Type `, cmdLink('help'), ' to look around.') },
     konami: { run: () => void say('Not here. Try it on the plaza: up up down down left right left right B A') },
-    plaza: { run: () => screen.go('/') },
+    plaza: { run: () => screen.go('/plaza/') },
     make: { run: (args) => void say(args.includes('coffee') ? "418 I'm a teapot" : args.join(' ') === 'me a sandwich' ? 'What? Make it yourself.' : "make: *** No targets specified and no makefile found. Stop.") },
     git: { run: () => void say("fatal: not a git repository. The site's code is on GitHub: ", link('ankushKun', 'https://github.com/ankushKun', 't-link')) },
   };

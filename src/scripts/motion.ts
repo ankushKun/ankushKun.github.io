@@ -104,7 +104,7 @@ document.addEventListener('astro:before-preparation', (event) => {
   door = null;
   casing = null;
   // To or from the plaza: one fade of the whole screen, nothing named on either side (global.css).
-  const home = (p: string) => p === '/';
+  const home = (p: string) => p === '/plaza/';
   plazaMove = home(e.from.pathname) !== home(e.to.pathname) ? (home(e.to.pathname) ? 'return' : 'enter') : null;
   if (plazaMove) document.documentElement.dataset.plazaMove = plazaMove;
   const source = e.sourceElement instanceof Element ? e.sourceElement.closest('a') : null;

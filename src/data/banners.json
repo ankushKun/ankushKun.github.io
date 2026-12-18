@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "construct",
+    "name": "Construct Computer",
+    "line": "AI agents that work like hires",
+    "href": "/projects/construct-computer/"
+  },
+  {
+    "slug": "sh23ds",
+    "name": "sh23ds",
+    "line": "Silent Hill 2, ported natively to the 3DS",
+    "href": "/projects/sh23ds/"
+  },
+  {
+    "slug": "3dsdl",
+    "name": "3dsDL",
+    "line": "Download files straight onto your 3DS",
+    "href": "/projects/3dsdl/"
+  },
+  {
+    "slug": "neponet",
+    "name": "Nepotism Network",
+    "line": "Find a warm intro to anyone on X",
+    "href": "/projects/neponet/"
+  }
+]

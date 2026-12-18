@@ -87,7 +87,7 @@ const {
 const fullscreen = fullscreenProp || embed;
 
 const path = pagePath(Astro.url);
-const isHome = path === '/';
+const isHome = path === '/plaza/';
 const fullTitle = isHome ? SITE.title : `${title} | ${SITE.title}`;
 // The page's Markdown twin, for AI agents to read (src/lib/twins.ts), when it has one.
 const twin = !embed && (await hasTwin(path)) ? absUrl(twinOf(path)) : null;

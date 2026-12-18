@@ -62,6 +62,19 @@ export const NAV = [
   { label: 'Apps', href: '/apps/' },
 ];
 
+/** The landing page's links: the site's pages, then the profiles from SOCIALS it lists, in this order. */
+export const LANDING_NAV = [
+  { label: 'Blog', href: '/blogs/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Timeline', href: '/timeline/' },
+  { label: 'Apps', href: '/apps/' },
+  { label: 'Games', href: '/games/' },
+  { label: 'Resume', href: '/resume/' },
+];
+export const LANDING_SOCIALS = ['X', 'GitHub', 'YouTube', 'Reddit', 'Instagram', 'LinkedIn', 'Discord'];
+/** What the landing page calls a profile, where it differs from its SOCIALS name (which About, Contact and schema.org keep). */
+export const LANDING_SOCIAL_LABELS: Record<string, string> = { X: 'Twitter' };
+
 /**
  * The home page's menu beside your floating Mii, for visitors who would rather not play
  * (plaza/Lobby.astro), About first. `wide` links show on big screens only; they stay in the page for crawlers.
@@ -100,7 +113,7 @@ export const BUTTONS_88: { label: string; href: string; src: string }[] = [
 
 /** The footer at the end of every page. Home is the plaza, settled (see the TV's plaza button). */
 export const FOOTER_NAV = [
-  { label: 'Home', href: '/#0' },
+  { label: 'Plaza', href: '/plaza/#0' },
   { label: 'About', href: '/about/' },
   { label: 'Blog', href: '/blogs/' },
   { label: 'Projects', href: '/projects/' },
@@ -138,6 +151,9 @@ export const POSTHOG = { key: 'phc_nBvIMuMmaqQkAXL36Bi6eyTRga0A04klevYFyZf4cfc',
 export const CASED_SITES = ['3dsDL', '3dsFM', 'Derived-Key-Manager'];
 
 export const BOOKING_URL = 'https://cal.com/ankushkun/call';
+
+/** The Pinterest board (user/board) the landing page picks its background from, a random pin each load. */
+export const BACKGROUND_BOARD = 'weebletKun/ankushone-backgrounds';
 
 /** Newsletter form target. Set `action` to your provider URL (Buttondown, ConvertKit, Resend...) to enable the form. */
 export const NEWSLETTER = {

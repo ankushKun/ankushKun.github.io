@@ -121,7 +121,7 @@ export class Chatter {
 
   /** The portraits are drawn: their GPU side goes, unless the chat has opened meanwhile and is drawing its own. */
   private tidy() {
-    if (location.pathname === '/') releasePortraits();
+    if (location.pathname === '/plaza/') releasePortraits();
   }
 }
 
