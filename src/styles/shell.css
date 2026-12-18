@@ -517,3 +517,39 @@
     font-size: 26px;
   }
 }
+
+/* An entry's links (shell/Links.astro). */
+:root[data-shell] .shell-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-shell] .shell-links a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  font-size: 15px;
+}
+:root[data-shell] .shell-links img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+:root[data-shell] .shell-links-dot {
+  width: 8px;
+  height: 8px;
+  margin: 0 8px;
+  background: var(--art-2);
+}
+:root[data-shell] .shell-links-out {
+  font-size: 12px;
+}
+:root[data-shell] .shell-links a:is(:hover, :focus-visible) span {
+  color: var(--shell-hover);
+  opacity: 1;
+  mix-blend-mode: normal;
+}

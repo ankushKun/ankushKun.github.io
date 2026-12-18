@@ -1,18 +1,15 @@
 ---
-// Detail page for any dated entry, to read down the TV's column: the B button back to its section,
-// the title, a byline signed by your Mii, the entry's picture, then its text. Section specific
-// details (links, stack, where) go in the "meta" slot, extra content after the body in the default
-// slot.
+// Detail page for any dated entry, in the wallpaper shell's column: a link back to its section, the
+// title, a byline, the entry's picture, then its text. Section specific details (links, stack, kinds)
+// go in the "meta" slot, extra content after the body in the default slot.
 import { getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from './Base.astro';
-import ChannelMenu from '../components/ChannelMenu.astro';
+import Rows from '../components/shell/Rows.astro';
 import Thumb from '../components/ui/Thumb.astro';
-import BackButton from '../components/ui/BackButton.astro';
-import CautionTape from '../components/ui/CautionTape.astro';
 import { NEW_TAB, extAttrs } from '../lib/external';
 import { AUTHOR } from '../site';
-import { SECTION_PATH, absUrl, formatDate, getPage, getReadMore, isoDate, pagePath, readingMinutes, type Entry } from '../lib/content';
+import { SECTION_PATH, absUrl, formatDate, getPage, getReadMore, isoDate, pagePath, readingMinutes, urlOf, type Entry, type Section } from '../lib/content';
 import { inline } from '../lib/inline';
 import { OG_HEIGHT, OG_WIDTH, ogPathForEntry } from '../lib/og';
 import { breadcrumbs, entryNode, faqPage } from '../lib/schema';
@@ -26,10 +23,6 @@ const { data } = entry;
 const post = entry.collection === 'blog';
 const hero = entry.collection !== 'timeline' || Boolean(data.cover);
 const archived = entry.collection === 'projects' && entry.data.status === 'archived';
-// A short entry with no picture above or in its text has Related in view as the page opens, so its
-// first row (two across) loads at once; anywhere else Related is further down and its pictures wait.
-const body = entry.body ?? '';
-const relatedInView = !hero && !/<iframe|<img|!\[/.test(body) && body.trim().length < 520;
 const { Content } = await render(entry);
 const section = await getPage(entry.collection);
 const sectionPath = SECTION_PATH[entry.collection];
@@ -43,6 +36,7 @@ const schemaImage = data.cover
 const canonicalHost = data.canonical ? new URL(data.canonical).hostname.replace(/^www\./, '') : undefined;
 
 const readMoreEntries = await getReadMore(entry, 4);
+const KIND: Record<Section, string> = { blog: 'blog', projects: 'project', timeline: 'timeline' };
 
 // Two facts Slack shows under the link: when and how long for a post, when and with what for a
 // project, when and what kind for a timeline event.
@@ -87,27 +81,26 @@ const schemaNodes = [
   modified={data.updated}
   schema={schemaNodes}
 >
-  <article>
-    {archived && <CautionTape corner />}
-    <BackButton href={sectionPath} label={sectionTitle} tile={sectionPath} />
-    <h1>{data.title}</h1>
-    <p class="byline">
-      <img src="/mii/me.webp" alt="" width="64" height="64" />
-      <span class="who">{AUTHOR.name.split(' ')[0]}</span>
+  <article class="entry">
+    <a href={sectionPath} class="entry-back light">← {sectionTitle.toLowerCase()}</a>
+    <h2 class="entry-title light">{data.title}</h2>
+    <p class="entry-byline light">
+      <span>{AUTHOR.name.split(' ')[0]}</span>
       <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
       {post && <span>{readingMinutes(entry)} min read</span>}
+      {archived && <span class="entry-archived">archived</span>}
       {
         data.updated && (
           <span>
-            Updated <time datetime={isoDate(data.updated)}>{formatDate(data.updated)}</time>
+            updated <time datetime={isoDate(data.updated)}>{formatDate(data.updated)}</time>
           </span>
         )
       }
       {
         data.canonical && canonicalHost && (
           <span>
-            First on{' '}
-            <a href={data.canonical} class="ext" {...extAttrs(data.canonical)}>
+            first on{' '}
+            <a href={data.canonical} {...extAttrs(data.canonical)}>
               {canonicalHost}
               <span class="sr-only">{NEW_TAB}</span>
             </a>
@@ -115,24 +108,23 @@ const schemaNodes = [
         )
       }
     </p>
-    {!post && <p class="lead">{data.description}</p>}
+    {!post && <p class="entry-lead light">{data.description}</p>}
     {
       hero && (
-        <div class="hero">
+        <div class="entry-hero">
           <Thumb {entry} main eager width={1280} class="cover" />
-          {archived && <CautionTape />}
         </div>
       )
     }
     {
       Astro.slots.has('meta') && (
-        <div class="meta">
+        <div class="entry-meta">
           <slot name="meta" />
         </div>
       )
     }
 
-    <div class="prose">
+    <div class="prose entry-prose">
       <Content />
     </div>
 
@@ -140,9 +132,9 @@ const schemaNodes = [
 
     {
       data.tags.length > 0 && (
-        <ul class="tags">
+        <ul class="entry-tags">
           {data.tags.map((t) => (
-            <li class="chip">{t.replace(/-/g, ' ')}</li>
+            <li class="light">#{t}</li>
           ))}
         </ul>
       )
@@ -150,13 +142,13 @@ const schemaNodes = [
 
     {
       data.faq.length > 0 && (
-        <section class="faq">
-          <h2>Frequently asked questions</h2>
+        <section class="entry-faq">
+          <h3 class="rows-heading light">questions</h3>
           <dl>
             {data.faq.map((item) => (
               <div>
-                <dt>{item.q}</dt>
-                <dd set:html={inline(item.a)} />
+                <dt class="light">{item.q}</dt>
+                <dd class="light" set:html={inline(item.a)} />
               </div>
             ))}
           </dl>
@@ -166,145 +158,102 @@ const schemaNodes = [
 
     {
       readMoreEntries.length > 0 && (
-        <section class="related">
-          <h2>Read more</h2>
-          <ChannelMenu items={readMoreEntries} eager={relatedInView ? 2 : 0} showKind />
+        <section class="entry-more">
+          <Rows groups={[{ heading: 'read more', rows: readMoreEntries.map((e) => ({ href: urlOf(e), tag: KIND[e.collection], title: e.data.title, meta: formatDate(e.data.date), iso: isoDate(e.data.date) })) }]} />
         </section>
       )
     }
 
-    <aside class="mii-note signoff" aria-label="Say hello">
-      <img src="/mii/me-happy.webp" alt="" width="112" height="112" loading="lazy" decoding="async" />
-      <div class="bubble">
-        <p>
-          Questions, or something I got wrong? Drop into <a href="/apps/chat/">#general</a>, follow via{' '}
-          <a href="/blogs/index.xml">RSS</a> or <a href="/contact/">send an email</a>.
-        </p>
-      </div>
-    </aside>
+    <p class="entry-signoff light">
+      Questions, or something I got wrong? Say it in the <a href="/apps/chat/">chat</a>, follow the <a href="/blogs/index.xml">rss</a> or{' '}
+      <a href="/contact/">send an email</a>.
+    </p>
   </article>
 </Base>
 
 <style>
-  /* An entry reads at a comfortable measure, centered on the column however wide it is. */
-  article {
+  .entry {
     max-width: 44rem;
     margin-inline: auto;
   }
-
-  h1 {
-    margin-top: 22px;
-    font-size: clamp(1.75rem, 1.35rem + 1.8vw, 2.25rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.16;
+  .entry-back {
+    font-size: 13px;
+    text-decoration: none;
   }
-
-  .byline {
+  .entry-title {
+    margin: 18px 0 0;
+    font: 700 clamp(26px, 1.2rem + 1.6vw, 34px) / 1.18 Inter, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .entry-byline {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-    margin-top: 16px;
-    color: var(--color-ink-quiet);
-    font-size: 0.875rem;
+    gap: 4px 14px;
+    margin: 12px 0 0;
+    font-size: 13px;
+    opacity: 0.6;
   }
-
-  .byline img {
-    width: 28px;
-    height: 28px;
-    margin-right: -4px;
-    border-radius: 50%;
-    background: light-dark(#e3f1f6, #2c3a40);
-  }
-
-  .who {
-    color: var(--color-ink);
-    font-weight: 700;
-  }
-
-  .byline a {
+  .entry-byline a {
     text-decoration: underline;
-    text-decoration-color: light-dark(rgb(55 70 78 / 0.3), rgb(255 255 255 / 0.3));
-    text-underline-offset: 2px;
   }
-
-  .lead {
-    margin-top: 16px;
-    color: var(--color-ink-soft);
-    font-size: 1.0625rem;
+  .entry-archived {
+    color: var(--shell-hover);
+  }
+  .entry-lead {
+    margin: 18px 0 0;
+    font-size: 16px;
     line-height: 1.7;
   }
-
-  .hero {
-    position: relative;
+  .entry-hero {
     margin-top: 28px;
-    overflow: hidden;
-    border-radius: 14px;
   }
-
-  article :global(.cover) {
+  .entry-hero :global(.cover) {
+    display: block;
     aspect-ratio: 16 / 9;
+    box-shadow: 0 0 0 1px var(--shell-line);
   }
-
-  .meta {
+  .entry-meta {
+    display: grid;
+    gap: 18px;
     margin-top: 28px;
   }
-
-  .prose {
+  .entry-prose {
     margin-top: 30px;
   }
-
-  .tags {
+  .entry-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 2.5rem;
+    gap: 4px 16px;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    opacity: 0.6;
   }
-
-  .faq,
-  .related {
-    margin-top: 3.5rem;
+  .entry-faq,
+  .entry-more {
+    margin-top: 3rem;
   }
-
-  /* Keep the 4-item Read more shelf a clean 2x2 grid inside the 44rem article column. */
-  .related :global(.channels) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .faq h2,
-  .related h2 {
-    margin-bottom: 1.1rem;
-    font-size: 1.25rem;
-    font-weight: 800;
-  }
-
-  .faq dl {
+  .entry-faq dl {
     display: grid;
     gap: 1.1rem;
+    margin: 0;
   }
-
-  .faq dt {
+  .entry-faq dt {
     font-weight: 700;
   }
-
-  .faq dd {
-    margin-top: 4px;
-    color: var(--color-ink-soft);
+  .entry-faq dd {
+    margin: 4px 0 0;
     line-height: 1.7;
+    opacity: 0.75;
   }
-
-  .faq dd :global(a),
-  .signoff a {
-    color: var(--color-ink-strong);
-    font-weight: 600;
+  .entry-faq dd :global(a),
+  .entry-signoff a {
     text-decoration: underline;
-    text-decoration-color: rgb(47 178 230 / 0.55);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 2px;
   }
-
-  .signoff {
-    margin-top: 3.5rem;
+  .entry-signoff {
+    margin: 3rem 0 0;
+    font-size: 14px;
+    line-height: 1.7;
   }
 </style>

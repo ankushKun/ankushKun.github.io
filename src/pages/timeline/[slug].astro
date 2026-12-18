@@ -1,6 +1,6 @@
 ---
 import Entry from '../../layouts/Entry.astro';
-import MenuButton from '../../components/ui/MenuButton.astro';
+import Links from '../../components/shell/Links.astro';
 import { getEntries } from '../../lib/content';
 import { timelineKindMeta } from '../../lib/timeline';
 
@@ -14,69 +14,16 @@ const kinds = data.kind.map((k) => timelineKindMeta(k));
 ---
 
 <Entry entry={entry}>
-  <div slot="meta" class="meta">
-    <ul class="kinds">
-      {
-        kinds.map((meta) => (
-          <li class="kind-badge" style={`--k:${meta.color}`}>
-            <span class="dot" aria-hidden="true" />
-            {meta.label}
-          </li>
-        ))
-      }
-    </ul>
-    {
-      data.links.length > 0 && (
-        <div class="links">
-          {data.links.map((l) => (
-            <MenuButton href={l.url} label={l.label} />
-          ))}
-        </div>
-      )
-    }
-  </div>
+  <Fragment slot="meta">
+    <p class="kinds light">{kinds.map((k) => k.label.toLowerCase()).join(' · ')}</p>
+    {data.links.length > 0 && <Links links={data.links.map((l) => ({ label: l.label, url: l.url }))} />}
+  </Fragment>
 </Entry>
 
 <style>
-  .meta {
-    display: grid;
-    justify-items: start;
-    gap: 16px;
-  }
-
   .kinds {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .kind-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 2px 11px;
-    border: 1px solid color-mix(in srgb, var(--k) 35%, transparent);
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--k) 15%, transparent);
-    color: color-mix(in srgb, var(--k) 82%, var(--color-ink-strong));
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    line-height: 1.8;
-    text-transform: uppercase;
-  }
-
-  .kind-badge .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--k);
-  }
-
-  .links {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-    gap: 10px;
-    width: 100%;
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.7;
   }
 </style>
