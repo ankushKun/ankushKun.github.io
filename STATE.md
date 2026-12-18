@@ -22,8 +22,20 @@ Branch `landing-redesign`. Checkpoint commit `2ae8ac7` (landing page at `/`, pla
 - Spacing: `--pad` 16px, `--gap` 24px, `--edge` 48px. Wallpaper `--dim` 0.27. No glass panels.
 - Emails on the relay are public (the relay has no private storage). The form must say so.
 
+## Progress on B (the from-scratch redo)
+
+Done, in the shell's vocabulary: Page.astro header, blog/projects/timeline lists (shell/Rows, shell/Filters,
+lib/filters.ts), Entry.astro and the three entry routes (shell/Links), About, Resume. Apps and Games index
+pages removed.
+
+Still Wii U, to rebuild the same way:
+- Contact (src/pages/contact.astro): mii-note, MenuButton grid, "Link to me" card.
+- Game pages (src/pages/games/[game].astro) and app placeholders (components/AppCover.astro): glossy frame,
+  green Play button, BackButton.
+- 404 (src/pages/404.astro): Mii with a speech bubble and BackButton.
+- Newsletter, Mii page (/mii/, components/mii/Viewer.astro), the five apps' own chrome (AppBar etc.).
+- Then delete the Phase B overrides in styles/shell.css that no longer match anything.
+
 ## Next step
 
-Phase B: restyle Page, Entry, apps, games and 404 inside the shell. Phase A notes: shell components are
-src/components/shell/{Wallpaper,Title}.astro and src/styles/shell.css (all scoped to :root[data-shell]);
-index.astro renders through Base with `home`; its scripts start on astro:page-load and abort on leave.
+Finish B (list above), then D and E.

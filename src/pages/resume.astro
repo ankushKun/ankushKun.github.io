@@ -112,154 +112,117 @@ import { AUTHOR, SITE } from '../site';
 </Page>
 
 <style>
-  /* A sheet of paper on the TV's column, the way a PDF viewer shows a page. It stays light in the
-     dark theme, like paper does, by resolving every light-dark() token to its light side. */
+  /* The resume as type on the wallpaper: rows of dates, then what happened, like the home page's lists. */
   .sheet {
-    color-scheme: light;
-    margin-top: 1.5rem;
-    padding: clamp(24px, 7%, 56px);
-    aspect-ratio: 8.5 / 11;
-    border-radius: 3px;
-    background: #fff;
-    box-shadow:
-      0 0 0 1px rgb(55 70 78 / 0.08),
-      0 2px 4px rgb(30 50 60 / 0.06),
-      0 18px 40px -16px rgb(30 50 60 / 0.35);
-    color: var(--color-ink);
-    font-size: 0.9375rem;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--gap) * 1.5);
+    color: #fff;
   }
-
-  .doc-head {
-    position: relative;
-    padding-bottom: 1.1rem;
-    border-bottom: 2px solid var(--color-ink-strong);
-  }
-
-  .get-pdf {
-    position: absolute;
-    top: 0;
-    right: 0;
-    color: var(--color-ink-soft);
-    font-size: 0.8125rem;
-    font-weight: 700;
+  .sheet a {
     text-decoration: underline;
-    text-decoration-color: rgb(47 178 230 / 0.5);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 3px;
   }
-
-  .get-pdf:hover {
-    color: var(--color-ink-strong);
-  }
-
-  .name {
-    padding-right: 5rem;
-    color: var(--color-ink-strong);
-    font-size: 1.75rem;
-    font-weight: 800;
-    line-height: 1.2;
-  }
-
-  .contact {
+  .doc-head {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.5em;
-    margin-top: 0.35rem;
-    color: var(--color-ink-soft);
-    font-size: 0.875rem;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px var(--gap);
   }
-
+  .name {
+    margin: 0;
+    font: 700 22px/1.2 Inter, system-ui, sans-serif;
+  }
+  .contact {
+    flex-basis: 100%;
+    order: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+  .get-pdf {
+    order: 2;
+    font-size: 13px;
+    text-decoration: none !important;
+  }
+  .get-pdf::before {
+    content: '[';
+  }
+  .get-pdf::after {
+    content: ']';
+  }
+  .get-pdf:is(:hover, :focus-visible) {
+    color: var(--shell-hover);
+  }
   .summary {
-    margin-top: 1.25rem;
+    margin: 0;
+    font-size: 15px;
     line-height: 1.7;
   }
-
   .summary :global(strong) {
-    color: var(--color-ink-strong);
+    color: #fff;
   }
-
   section {
-    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
   }
-
   h2 {
-    margin-bottom: 0.9rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--color-line);
-    color: var(--color-ink-strong);
-    font-size: 0.8125rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    margin: 0;
+    font: 700 1.1em/1.3 Inter, system-ui, sans-serif;
+    color: #fff;
   }
-
   .item {
-    display: grid;
-    grid-template-columns: 130px minmax(0, 1fr);
-    gap: 2px 18px;
+    display: flex;
+    gap: 0.9rem;
+    align-items: baseline;
   }
-
-  .item + .item {
-    margin-top: 1.1rem;
-  }
-
   .when {
-    padding-top: 2px;
-    color: var(--color-ink-soft);
-    font-size: 0.8125rem;
+    flex: none;
+    width: 7.5rem;
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.6;
   }
-
+  .item > div {
+    min-width: 0;
+  }
   h3 {
-    color: var(--color-ink-strong);
-    font-weight: 700;
-    line-height: 1.4;
+    margin: 0;
+    font: 400 16px/1.4 Inter, system-ui, sans-serif;
+    color: #fff;
   }
-
-  h3 a,
-  .contact a,
-  .summary :global(a),
-  li :global(a) {
-    text-decoration: underline;
-    text-decoration-color: rgb(47 178 230 / 0.5);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 3px;
-  }
-
-  .where {
-    color: var(--color-ink-soft);
-    font-size: 0.8125rem;
-  }
-
-  ul {
-    margin-top: 0.35rem;
-    padding-left: 1.1rem;
-    list-style: disc;
-    line-height: 1.65;
-  }
-
-  li::marker {
-    color: var(--color-ink-faint);
-  }
-
+  .where,
   .skills {
-    line-height: 1.65;
+    margin: 4px 0 0;
+    font-size: 13px;
+    opacity: 0.7;
   }
-
+  .skills {
+    margin: 0;
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+  ul {
+    margin: 8px 0 0;
+    padding-left: 1.1rem;
+    font-size: 14px;
+    line-height: 1.65;
+    opacity: 0.85;
+  }
+  ul :global(strong) {
+    color: #fff;
+  }
   @media (max-width: 600px) {
     .item {
-      grid-template-columns: minmax(0, 1fr);
+      flex-direction: column;
+      gap: 4px;
     }
-  }
-
-  @media print {
-    .get-pdf {
-      display: none;
-    }
-
-    .sheet {
-      margin: 0;
-      padding: 0;
-      box-shadow: none;
+    .when {
+      width: auto;
     }
   }
 </style>
