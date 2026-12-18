@@ -64,9 +64,13 @@ export const NAV = [
 
 /**
  * The home page's menu beside your floating Mii, for visitors who would rather not play
- * (plaza/Lobby.astro). `wide` links show on big screens only; they stay in the page for crawlers.
+ * (plaza/Lobby.astro), About first. `wide` links show on big screens only; they stay in the page for crawlers.
  */
-export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [...NAV, { label: 'Games', href: '/games/', wide: true }];
+export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [
+  ...NAV.filter((l) => l.href === '/about/'),
+  ...NAV.filter((l) => l.href !== '/about/'),
+  { label: 'Games', href: '/games/', wide: true },
+];
 
 /**
  * The lobby's other column, on the right on a big screen: things you've built, each opening its own site, with its
@@ -80,6 +84,18 @@ export const LOBBY_BUILT: { label: string; short: string; href: string; icon: st
   { label: 'Silent Hill 2 on 3DS', short: 'SH2 3DS', href: 'https://ankush.one/sh23ds/', icon: '/lobby/sh23ds.png' },
   { label: '3dsDL', short: '3dsDL', href: 'https://ankush.one/3dsDL/', icon: '/lobby/3dsdl.png' },
   { label: 'BetterIDEa', short: 'BetterIDEa', href: 'https://betteridea.dev', icon: '/lobby/betteridea.png' },
+];
+
+/** The HTML others paste to put my 88x31 button on their site, offered on Contact and over the plaza's button strip. */
+export const BADGE_HTML = `<a href="${SITE.url}/" target="_blank"><img src="${SITE.url}/88x31.gif" alt="${SITE.title}" width="88" height="31" style="image-rendering: -moz-crisp-edges; image-rendering: crisp-edges; image-rendering: pixelated;"></a>`;
+
+/** The 88x31 buttons scrolling by in the plaza's bottom right corner (plaza/Buttons.astro), saved in public/buttons/. */
+export const BUTTONS_88: { label: string; href: string; src: string }[] = [
+  { label: SITE.title, href: '/', src: '/88x31.gif' },
+  { label: '88x31 Button Generator by Datakrash', href: 'https://88x31.datakra.sh', src: '/buttons/datakrash.gif' },
+  { label: 'amdkits', href: 'https://amdkits.me', src: '/buttons/amdkits.gif' },
+  { label: 'dimden', href: 'https://dimden.dev/', src: '/buttons/dimden.gif' },
+  { label: 'Neocities', href: 'https://neocities.org/', src: '/buttons/neocities.gif' },
 ];
 
 /** The footer at the end of every page. Home is the plaza, settled (see the TV's plaza button). */

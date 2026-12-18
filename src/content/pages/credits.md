@@ -26,6 +26,7 @@ description: Open-source software, fonts, and assets that power ankush.one.
 - The radio's songs belong to their artists and labels, credited by name in the [Music app](/apps/music/), and stream through YouTube's own player.
 - The famous faces in the plaza crowd are fan-made Miis, most of them shared on [MiiCharacters.com](https://www.miicharacters.com/).
 - The DJ's boombox on the plaza is [Low poly boom box](https://sketchfab.com/3d-models/low-poly-boom-box-d73819d4015e484b8f418ac404cca71d) by Supersiv11 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), recolored and compressed.
+- My 88x31 button was made with the [88x31 Button Generator](https://88x31.datakra.sh/) by Datakrash.
 - All trademarks, game titles, and product names mentioned across blog posts and project pages belong to their respective owners.
 
 If something of yours is referenced here and you would like it credited differently or removed, email [ankush4singh@gmail.com](mailto:ankush4singh@gmail.com).

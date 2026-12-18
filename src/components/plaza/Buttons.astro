@@ -1,0 +1,225 @@
+---
+// The 88x31 buttons I link to (BUTTONS_88), scrolling past in the plaza's bottom right corner with both ends faded
+// out. The track holds the set enough times to outrun the strip, twice over, and slides by half its length, so the
+// loop has no seam. Only the first set is in the tab order and read out; the copies are there for the eye.
+// Hovering the corner (or tabbing into it) stops the strip and raises a card above it with the HTML for my own button,
+// so people can link back.
+import { extAttrs, NEW_TAB } from '../../lib/external';
+import { BADGE_HTML, BUTTONS_88, SITE } from '../../site';
+
+const set = Array.from({ length: Math.ceil(4 / BUTTONS_88.length) }, () => BUTTONS_88).flat();
+const track = [...set, ...set];
+---
+
+<div class="b88">
+  <div class="b88-get">
+    <div class="b88-card">
+      <span class="b88-title">My 88x31 Button</span>
+      <div class="b88-head">
+        <img class="b88-preview" src="/88x31.gif" alt={SITE.title} width="88" height="31" decoding="async" />
+        <button type="button" data-b88-copy data-sfx>Copy</button>
+      </div>
+      <textarea readonly rows="5" spellcheck="false" aria-label="HTML for my 88x31 button" data-b88-code>{BADGE_HTML}</textarea>
+    </div>
+  </div>
+  <nav class="b88-strip" aria-label="88x31 buttons">
+    <div class="b88-track" style={`--b88-time: ${set.length * 3}s`}>
+      {
+        track.map((b, i) => {
+          const copy = i >= BUTTONS_88.length;
+          return (
+            <a
+              href={b.href}
+              {...extAttrs(b.href)}
+              title={b.label}
+              aria-label={copy ? undefined : `${b.label} ${NEW_TAB}`}
+              aria-hidden={copy ? 'true' : undefined}
+              tabindex={copy ? -1 : undefined}
+            >
+              <img src={b.src} alt={b.label} width="88" height="31" decoding="async" />
+            </a>
+          );
+        })
+      }
+    </div>
+  </nav>
+</div>
+
+<script>
+  function wireButtons() {
+    const copy = document.querySelector<HTMLButtonElement>('[data-b88-copy]');
+    const code = document.querySelector<HTMLTextAreaElement>('[data-b88-code]');
+    if (!copy || !code || copy.dataset.wired) return;
+    copy.dataset.wired = '1';
+    code.addEventListener('focus', () => code.select());
+    copy.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(code.value);
+      copy.textContent = 'Copied';
+      setTimeout(() => (copy.textContent = 'Copy'), 1600);
+    });
+  }
+  document.addEventListener('astro:page-load', wireButtons);
+
+  // The strip shares the bottom edge with the plaza's socials (Plaza.astro) while both fit with a gap; once they
+  // would touch, html[data-corner-stack] puts the strip on its own line above them, both centred.
+  const MARGINS = 14 + 12 + 14;
+  let corner: ResizeObserver | undefined;
+  function fitCorner() {
+    const strip = document.querySelector<HTMLElement>('.b88');
+    const socials = document.querySelector<HTMLElement>('.plaza-corner');
+    const stack = Boolean(strip && socials && socials.offsetWidth + strip.offsetWidth + MARGINS > innerWidth);
+    document.documentElement.toggleAttribute('data-corner-stack', stack);
+  }
+  document.addEventListener('astro:page-load', () => {
+    corner?.disconnect();
+    const socials = document.querySelector('.plaza-corner');
+    if (socials) (corner = new ResizeObserver(fitCorner)).observe(socials);
+    fitCorner();
+  });
+  addEventListener('resize', fitCorner);
+</script>
+
+<style>
+  .b88 {
+    position: fixed;
+    z-index: 11;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 293px;
+  }
+
+  /* Too narrow to share the bottom edge with the plaza's socials: the strip sits centred just above them. */
+  :global(html[data-home][data-corner-stack]) .b88 {
+    right: 50%;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 36px);
+    translate: 50% 0;
+  }
+
+  :global(html[data-playing]) .b88,
+  :global(html[data-embed]) .b88 {
+    display: none;
+  }
+
+  /* The card sits above the strip with a gap the pointer can cross, since the gap is the card's own padding. */
+  .b88-get {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    width: 293px;
+    padding-bottom: 8px;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 6px;
+    transition:
+      opacity 0.2s var(--ease-fade),
+      translate 0.2s var(--ease-fade),
+      visibility 0s linear 0.2s;
+  }
+
+  .b88:hover .b88-get,
+  .b88:focus-within .b88-get {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.2s var(--ease-fade),
+      translate 0.2s var(--ease-fade);
+  }
+
+  .b88-card {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 16px;
+    background: light-dark(rgb(250 252 253 / 0.95), rgb(36 42 46 / 0.94));
+    backdrop-filter: blur(16px) saturate(1.2);
+    box-shadow:
+      var(--ring),
+      0 16px 36px -16px light-dark(rgb(20 50 70 / 0.38), rgb(0 0 0 / 0.65));
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  .b88-title {
+    padding-left: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-ink-strong);
+  }
+
+  .b88-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .b88-head button {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--color-sky);
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .b88-preview {
+    display: block;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+
+  .b88-card textarea {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--color-screen);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    color: var(--color-ink-mid);
+    font: 10.5px/1.45 var(--font-mono);
+    resize: none;
+  }
+
+  .b88-strip {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  }
+
+  .b88-track {
+    display: flex;
+    width: max-content;
+    animation: b88-roll var(--b88-time) linear infinite;
+  }
+
+  .b88:hover .b88-track,
+  .b88:focus-within .b88-track {
+    animation-play-state: paused;
+  }
+
+  .b88-strip a {
+    flex: none;
+    padding-right: 6px;
+  }
+
+  .b88-strip img {
+    display: block;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+
+  @keyframes b88-roll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .b88-track {
+      animation: none;
+    }
+  }
+</style>

@@ -726,6 +726,12 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
     }
   }
 
+  /* Stacked under the 88x31 strip (plaza/Buttons.astro), centred with it. */
+  html[data-home][data-corner-stack] .plaza-corner {
+    left: 50%;
+    translate: -50% 0;
+  }
+
   html[data-embed] .plaza-socials {
     display: none;
   }

@@ -2,7 +2,7 @@
 import Page from '../layouts/Page.astro';
 import MenuButton from '../components/ui/MenuButton.astro';
 import Friends from '../components/Friends.astro';
-import { AUTHOR, BOOKING_URL } from '../site';
+import { AUTHOR, BADGE_HTML, BOOKING_URL, SITE } from '../site';
 ---
 
 <Page id="contact" pageType="ContactPage">
@@ -21,11 +21,51 @@ import { AUTHOR, BOOKING_URL } from '../site';
 
   <h2 class="panel-head">Friends</h2>
   <Friends />
+
+  <h2 class="panel-head link-head">Link to me</h2>
+  <div class="badge88" data-snippet={BADGE_HTML}>
+    <img src="/88x31.gif" width="88" height="31" alt={`${SITE.title} 88x31 button`} />
+    <MenuButton label="Copy the HTML" icon="file" />
+  </div>
 </Page>
+
+<script>
+  function wireBadge() {
+    const box = document.querySelector<HTMLElement>('[data-snippet]');
+    const button = box?.querySelector('button');
+    if (!box || !button || box.dataset.wired) return;
+    box.dataset.wired = '1';
+    button.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(box.dataset.snippet ?? '');
+      const label = button.querySelector('.label');
+      if (label) label.textContent = 'Copied';
+    });
+  }
+  document.addEventListener('astro:page-load', wireBadge);
+</script>
 
 <style>
   .greet {
     margin-top: 1.75rem;
+  }
+
+  .link-head {
+    margin-top: 2.5rem;
+  }
+
+  .badge88 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge88 img {
+    width: 176px;
+    height: 62px;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
   }
 
   .mail {

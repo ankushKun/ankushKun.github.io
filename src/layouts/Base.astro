@@ -26,6 +26,7 @@ import Frame from '../components/ui/Frame.astro';
 import ThemeToggle from '../components/ui/ThemeToggle.astro';
 import Plaza from '../components/plaza/Plaza.astro';
 import Lobby from '../components/plaza/Lobby.astro';
+import Buttons from '../components/plaza/Buttons.astro';
 import MusicWidget from '../components/music/Widget.astro';
 import Search from '../components/search/Search.astro';
 import Messages from '../components/launch/Messages.astro';
@@ -245,6 +246,7 @@ const updates = embed ? undefined : (await getUpdates()).hash;
           <Lobby>
             <slot />
           </Lobby>
+          <Buttons />
         </>
       ) : (
         <>
