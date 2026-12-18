@@ -600,6 +600,12 @@ document.addEventListener(
 );
 for (const type of ['pause', 'ended', 'emptied', 'volumechange']) document.addEventListener(type, settleMedia, true);
 document.addEventListener('astro:after-swap', settleMedia);
+// A page without the widget (anything off the Mii side of the site) has no music: the radio fades out
+// and waits, and picks up again on the next page that has it.
+document.addEventListener('astro:page-load', () => {
+  if (document.querySelector('[data-music-widget]')) release('page');
+  else hold('page');
+});
 
 if (import.meta.env.DEV) {
   // In the console: __music.state, __music.log (every player state change and page swap, to check

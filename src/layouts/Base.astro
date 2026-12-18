@@ -96,6 +96,9 @@ const fullscreen = fullscreenProp || embed;
 
 const path = pagePath(Astro.url);
 const isHome = path === '/' || path === '/plaza/';
+// Music only on the Mii side of the site: the plaza, the Mii page and the apps. Elsewhere the radio waits
+// (src/scripts/music/engine.ts holds it while a page has no widget).
+const musical = fullscreen || path.startsWith('/mii/') || path.startsWith('/apps/');
 const fullTitle = isHome ? SITE.title : `${title} | ${SITE.title}`;
 // The page's Markdown twin, for AI agents to read (src/lib/twins.ts), when it has one.
 const twin = !embed && (await hasTwin(path)) ? absUrl(twinOf(path)) : null;
@@ -263,7 +266,7 @@ const updates = embed ? undefined : (await getUpdates()).hash;
             Skip to content
           </a>
           <Wallpaper />
-          <MusicWidget />
+          {musical && <MusicWidget />}
           <section class="plaza" data-plaza transition:persist="plaza" />
           {home ? (
             <slot />
