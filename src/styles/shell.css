@@ -194,3 +194,211 @@
     padding-top: 12px;
   }
 }
+
+/* The site's furniture (global.css) in the landing page's terms: no gloss or glass, square corners, a thin
+   light outline, mono labels, and yellow for whatever is pointed at or chosen. */
+:root[data-shell] {
+  --shell-line: rgb(255 255 255 / 0.25);
+  --shell-hover: #ffcd75;
+  --color-ink: #e6ebef;
+  --color-ink-strong: #fff;
+  --color-ink-soft: rgb(230 235 239 / 0.7);
+  --color-ink-quiet: rgb(230 235 239 / 0.62);
+  --color-ink-mid: rgb(230 235 239 / 0.72);
+  --color-ink-faint: rgb(230 235 239 / 0.45);
+  --color-line: var(--shell-line);
+  --glow: 0 0 0 1px var(--shell-hover);
+  --ring: 0 0 0 1px var(--shell-line);
+  --lift: none;
+  --font-sans: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+:root[data-shell] ::selection {
+  background: rgb(255 205 117 / 0.35);
+}
+:root[data-shell] :focus-visible {
+  outline: 1px solid var(--shell-hover);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+:root[data-shell] :is(a, button, summary, label[for], [role='button']) {
+  cursor: pointer;
+}
+/* Icon frames, covers and thumbnails: the picture in a thin square line. */
+:root[data-shell] :is(.tile, .thumb, .head-tile, .link-badge, .back-btn .tile) {
+  border-radius: 0;
+  background: none;
+  box-shadow: 0 0 0 1px var(--shell-line);
+}
+:root[data-shell] :is(.tile, .head-tile, .link-badge, .back-btn .tile)::after {
+  display: none;
+}
+:root[data-shell] :is(.tile, .thumb, .head-tile) img {
+  border-radius: 0;
+}
+/* Tags and stacks. */
+:root[data-shell] :is(.pill, .chip) {
+  border-radius: 0;
+  background: none;
+  border: 1px solid var(--shell-line);
+  box-shadow: none;
+  color: var(--color-ink-soft);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+/* Buttons: plain outlined boxes, the label lit on hover. */
+:root[data-shell] :is(.menu-btn, .back-btn, .b-btn, .filter-pill) {
+  border-radius: 0;
+  background: none;
+  border: 1px solid var(--shell-line);
+  box-shadow: none;
+  color: var(--color-ink);
+  text-shadow: none;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  transform: none;
+}
+:root[data-shell] :is(.menu-btn, .back-btn, .b-btn, .filter-pill):is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--shell-hover);
+  box-shadow: none;
+}
+:root[data-shell] .filter-pill[aria-pressed='true'] {
+  background: var(--shell-hover);
+  border-color: var(--shell-hover);
+  color: #111;
+}
+:root[data-shell] .filter-pill .dot {
+  border-radius: 0;
+}
+:root[data-shell] .b-btn .b {
+  border-radius: 0;
+}
+/* A page's title and intro. */
+:root[data-shell] .head h1 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+:root[data-shell] .head .intro {
+  color: var(--color-ink-soft);
+}
+/* The Mii's speech bubble: a plain outlined note. */
+:root[data-shell] .mii-note .bubble {
+  border-radius: 0;
+  background: rgb(0 0 0 / 0.25);
+  border: 1px solid var(--shell-line);
+  box-shadow: none;
+  color: var(--color-ink);
+}
+:root[data-shell] .mii-note .bubble::before,
+:root[data-shell] .mii-note .bubble::after {
+  display: none;
+}
+/* Reading text. */
+:root[data-shell] .prose {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: #fff;
+  --tw-prose-links: #fff;
+  --tw-prose-bold: #fff;
+  --tw-prose-quotes: var(--color-ink-soft);
+  --tw-prose-code: #fff;
+  --tw-prose-hr: var(--shell-line);
+  --tw-prose-th-borders: var(--shell-line);
+  --tw-prose-td-borders: var(--shell-line);
+  --tw-prose-pre-bg: rgb(0 0 0 / 0.4);
+  --tw-prose-bullets: var(--color-ink-faint);
+  --tw-prose-counters: var(--color-ink-faint);
+}
+:root[data-shell] .prose :where(img, video, pre, iframe) {
+  border-radius: 0;
+}
+:root[data-shell] .prose a:hover {
+  color: var(--shell-hover);
+}
+
+/* Channel cards (projects, apps, games), the About page's buttons and Mii stage, the blog's feed link. */
+:root[data-shell] .channel {
+  border-radius: 0;
+  background: none;
+  box-shadow: 0 0 0 1px var(--shell-line);
+  padding: 0;
+}
+:root[data-shell] .channel::after,
+:root[data-shell] .channel.is-painted::before {
+  display: none;
+}
+:root[data-shell] .channel:is(:hover, :focus-visible) {
+  scale: 1;
+  box-shadow: 0 0 0 1px var(--shell-hover);
+}
+:root[data-shell] .channel .art {
+  border-radius: 0;
+}
+:root[data-shell] :is(.cta, .rss-pill) {
+  border-radius: 0;
+  background: none;
+  border: 1px solid var(--shell-line);
+  box-shadow: none;
+  color: var(--color-ink);
+  text-shadow: none;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+:root[data-shell] :is(.cta, .rss-pill):is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--shell-hover);
+  box-shadow: none;
+}
+:root[data-shell] .cta-go {
+  background: var(--shell-hover);
+  border-color: var(--shell-hover);
+  color: #111;
+}
+:root[data-shell] .cta-go:is(:hover, :focus-visible) {
+  background: #ffe0a3;
+  color: #111;
+}
+:root[data-shell] .stage {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-shell] .stage-wrap .bubble,
+:root[data-shell] [data-stage-quip] {
+  border-radius: 0;
+  background: rgb(0 0 0 / 0.35);
+  border: 1px solid var(--shell-line);
+  box-shadow: none;
+  color: var(--color-ink);
+}
+:root[data-shell] [data-stage-quip]::after {
+  display: none;
+}
+/* The apps grid: no empty TV slots, and the description bar as a plain outlined line. */
+:root[data-shell] .menu .slot {
+  display: none;
+}
+:root[data-shell] .channel-bar {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+}
+:root[data-shell] .channel-bar img {
+  border-radius: 0;
+}
+:root[data-shell] .channels .glass {
+  border-radius: 0;
+  background: none;
+  box-shadow: 0 0 0 1px var(--shell-line);
+}
+:root[data-shell] .channels .glass::after,
+:root[data-shell] .channels .glass::before {
+  display: none;
+}
+:root[data-shell] .channels .channel:is(:hover, :focus-visible) .glass {
+  box-shadow: 0 0 0 1px var(--shell-hover);
+}
+:root[data-shell] .channels .channel {
+  box-shadow: none;
+}
+:root[data-shell] .channels .channel:is(:hover, :focus-visible) {
+  box-shadow: none;
+}

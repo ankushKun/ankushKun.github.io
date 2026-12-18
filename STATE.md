@@ -12,7 +12,7 @@ Branch `landing-redesign`. Checkpoint commit `2ae8ac7` (landing page at `/`, pla
 ## Phases
 
 - [x] A. Shared shell: extract the landing page's wallpaper, title, type and spacing into components; render every non-plaza page through it instead of the TV frame (Frame.astro); the landing page renders through Base too, so music, search, analytics and the router work on `/`.
-- [ ] B. Restyle each page type in the shell: Page (panel, menu, bare), Entry (blog, project, timeline), apps, games, 404.
+- [x] B. Restyle each page type in the shell: Page (panel, menu, bare), Entry (blog, project, timeline), apps, games, 404.
 - [ ] C. Plaza blocks: only the six above, no feature slot.
 - [ ] D. Plaza crowd and bubbles from the guestbook: signers' Miis walk the plaza, their messages are the bubbles (DJ's now-playing and announcements stay).
 - [ ] E. Signing flow: make a Mii (editor on top of rig.ts), nickname, message, optional email, text, links; stored on the GUN relay as today.
