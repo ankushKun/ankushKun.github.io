@@ -1,0 +1,44 @@
+---
+// Text toggles over a Rows list: picking one shows only the rows it matches (their data-filters), and
+// headings with nothing left under them go too. "all" shows everything.
+interface Props {
+  items: { id: string; label: string }[];
+  /** The Rows list's id. */
+  target: string;
+  label: string;
+}
+
+const { items, target, label } = Astro.props;
+---
+
+<div class="filters" role="toolbar" aria-label={label} data-filter-target={target}>
+  <button type="button" class="filter" data-filter="all" aria-pressed="true">all</button>
+  {
+    items.map((f) => (
+      <button type="button" class="filter" data-filter={f.id} aria-pressed="false">
+        {f.label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest<HTMLButtonElement>('.filters .filter');
+    if (!button) return;
+    const bar = button.closest<HTMLElement>('.filters')!;
+    const list = document.getElementById(bar.dataset.filterTarget ?? '');
+    if (!list) return;
+    const picked = button.dataset.filter ?? 'all';
+    for (const b of bar.querySelectorAll('.filter')) b.setAttribute('aria-pressed', String(b === button));
+    for (const group of list.querySelectorAll<HTMLElement>('[data-row-group]')) {
+      let shown = 0;
+      for (const li of group.querySelectorAll<HTMLElement>('li')) {
+        const show = picked === 'all' || (li.dataset.filters ?? '').split(' ').includes(picked);
+        li.hidden = !show;
+        if (show) shown++;
+      }
+      group.hidden = shown === 0;
+    }
+  });
+</script>

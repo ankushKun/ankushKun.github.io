@@ -1,11 +1,23 @@
 ---
 import Page from '../../layouts/Page.astro';
-import Timeline from '../../components/Timeline.astro';
-import { getTimeline } from '../../lib/content';
+import Filters from '../../components/shell/Filters.astro';
+import Rows from '../../components/shell/Rows.astro';
+import { byYear, getTimeline, isoDate, urlOf } from '../../lib/content';
+import { timelineKinds, timelineLabel } from '../../lib/filters';
+import { TIMELINE_KINDS } from '../../lib/timeline';
 
 const items = await getTimeline();
+const day = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const groups = byYear(items).map(([year, list]) => ({
+  heading: String(year),
+  rows: list.map((e) => ({ href: urlOf(e), tag: timelineLabel(e), title: e.data.title, meta: day(e.data.date), iso: isoDate(e.data.date), filters: timelineKinds(e) })),
+}));
+const kinds = Object.entries(TIMELINE_KINDS).map(([id, k]) => ({ id, label: k.label.toLowerCase() }));
 ---
 
 <Page id="timeline" pageType="CollectionPage" layout="menu">
-  <Timeline {items} />
+  <div class="list-tools">
+    <Filters items={kinds} target="timeline-list" label="Filter the timeline" />
+  </div>
+  <Rows {groups} id="timeline-list" />
 </Page>

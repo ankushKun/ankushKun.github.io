@@ -1,16 +1,14 @@
 ---
-// A page whose title, description and text come from src/content/pages/<id>.md, on the TV's
-// column. `panel` pages (the default) set their text under the title with anything in the default
-// slot after it; `menu` pages (section lists) put the text under the title as a short intro and
-// their list below; `bare` pages lay out everything under the title themselves. `centered` keeps
+// A page whose title, description and text come from src/content/pages/<id>.md, in the wallpaper
+// shell's column. `panel` pages (the default) set their text under the title with anything in the
+// default slot after it; `menu` pages (section lists) put the text under the title as a short intro
+// and their list below; `bare` pages lay out everything under the title themselves. `centered` keeps
 // the title and everything under it on one reading measure in the middle of the column.
 import { render } from 'astro:content';
 import Base from './Base.astro';
-import Tile from '../components/ui/Tile.astro';
 import { formatDate, getPage, isoDate, pagePath } from '../lib/content';
 import { ogPathForPage } from '../lib/og';
 import { PERSON_ID, breadcrumbs, webPage } from '../lib/schema';
-import { tileFor } from '../lib/tiles';
 
 interface Props {
   id: string;
@@ -31,7 +29,6 @@ const path = pagePath(Astro.url);
 const aboutYou = ['ProfilePage', 'AboutPage', 'ContactPage'].includes(pageType) ? { mainEntity: { '@id': PERSON_ID } } : {};
 const crumbs = path === '/' ? [] : [breadcrumbs([{ name: title, path }])];
 const hasText = Boolean(page.body?.trim());
-const hasTile = Boolean(tileFor(path));
 ---
 
 <Base
@@ -44,24 +41,19 @@ const hasTile = Boolean(tileFor(path));
   schema={[webPage(pageType, path, title, description, aboutYou), ...crumbs, ...schema]}
 >
   <Measure {...centered ? { class: 'measure' } : {}}>
-    <header class="head">
-      <div class="head-bar">
-        {hasTile && <Tile {path} size={58} class="head-tile" />}
-        <div class="head-copy">
-          <h1>{title}</h1>
-          {
-            layout === 'menu' && hasText && (
-              <div class="intro">
-                <Content />
-              </div>
-            )
-          }
-        </div>
-      </div>
+    <header class="page-head">
+      <h2 class="page-title light">{title}</h2>
+      {
+        layout === 'menu' && hasText && (
+          <div class="page-intro light">
+            <Content />
+          </div>
+        )
+      }
     </header>
     {
       layout === 'panel' && hasText && (
-        <div class="prose">
+        <div class="prose page-prose">
           <Content />
         </div>
       )
@@ -69,7 +61,7 @@ const hasTile = Boolean(tileFor(path));
     <slot />
     {
       layout === 'panel' && updated && (
-        <p class="updated">
+        <p class="updated light">
           Updated <time datetime={isoDate(updated)}>{formatDate(updated, 'long')}</time>
         </p>
       )
@@ -89,7 +81,7 @@ const hasTile = Boolean(tileFor(path));
 
   .updated {
     margin-top: 2.5rem;
-    color: var(--color-ink-soft);
-    font-size: 0.8125rem;
+    font-size: 13px;
+    opacity: 0.6;
   }
 </style>

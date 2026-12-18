@@ -1,0 +1,44 @@
+---
+// A list in the home page's Recent Activity style: rows of a small tag, the title and a date on the
+// right, optionally under headings (a year). `filters` on a row are the ids the Filters above it match.
+import { NEW_TAB, extAttrs } from '../../lib/external';
+
+export interface Row {
+  href: string;
+  tag?: string;
+  title: string;
+  meta?: string;
+  /** Machine-readable date for `meta`, when it is one. */
+  iso?: string;
+  filters?: string[];
+}
+
+interface Props {
+  groups: { heading?: string; rows: Row[] }[];
+  /** The list Filters.astro filters (its `target`). */
+  id?: string;
+}
+
+const { groups, id } = Astro.props;
+---
+
+<div class="rows-list" id={id}>
+  {
+    groups.map((g) => (
+      <section data-row-group>
+        {g.heading && <h3 class="rows-heading light">{g.heading}</h3>}
+        <ol class="rows">
+          {g.rows.map((r) => (
+            <li data-filters={r.filters?.join(' ')}>
+              <a href={r.href} {...extAttrs(r.href)} aria-label={extAttrs(r.href).target ? `${r.title} ${NEW_TAB}` : undefined}>
+                {r.tag && <span class="rows-tag light">{r.tag}</span>}
+                <span class="rows-title light">{r.title}</span>
+                {r.meta && (r.iso ? <time class="rows-meta light" datetime={r.iso}>{r.meta}</time> : <span class="rows-meta light">{r.meta}</span>)}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</div>
