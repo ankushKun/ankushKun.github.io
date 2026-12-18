@@ -5,10 +5,8 @@
 // (Base.astro) so agents find them. The site is GitHub Pages only, which can't set response
 // headers or answer by Accept, so the twins are plain files: the spec's header and negotiation
 // checks are out of reach here by design.
-import { APPS } from '../data/apps';
 import { resume } from '../data/resume';
 import { HEADLINE } from '../data/profile';
-import { getGames } from './games';
 import { SECTION_PATH, absUrl, getAllEntries, getEntries, getPage, getTimeline, isoDate, urlOf, type Entry, type Section } from './content';
 import { AUTHOR, BOOKING_URL, SITE, SOCIALS } from '../site';
 
@@ -96,8 +94,7 @@ async function homeTwin() {
       linkTo('Projects', '/projects/', 'things he has built'),
       linkTo('Timeline', '/timeline/', 'wins, launches, projects and milestones by date'),
       linkTo('Resume', '/resume/', 'experience, education and skills'),
-      linkTo('Apps', '/apps/', 'a live chat, Paint, a Guestbook, a Terminal with a real Linux, and more'),
-      linkTo('Games', '/games/', 'his game jam entries and classics that play in the browser'),
+      linkTo('Mii plaza', '/plaza/', 'a Wii U style plaza with a guestbook, a live chat, Paint and a few games'),
       linkTo('Contact', '/contact/', 'how to reach him'),
     ])}`,
     `## Latest posts\n\n${await latest('blog', 5)}`,
@@ -112,15 +109,6 @@ async function resumeTwin() {
   const education = `## Education\n\n${list(resume.education.map((e) => `${e.degree} in ${e.field}, ${e.school}${e.start ? ` (${e.start.slice(0, 4)} to ${e.end?.slice(0, 4) ?? 'now'})` : ''}`))}`;
   const skills = `## Skills\n\n${list(resume.skills.map((s) => `${s.label}: ${s.items.join(', ')}`))}`;
   return page(p.data.title, p.data.description, resume.summary, experience(), projects, education, skills, `The resume as a PDF: ${absUrl(resume.pdf)}`);
-}
-
-async function appsTwin() {
-  return pageTwin('apps', `## Apps\n\n${list(APPS.filter((a) => a.href && !a.soon).map((a) => linkTo(a.label, a.href!, a.description)))}`);
-}
-
-async function gamesTwin() {
-  const games = await getGames();
-  return pageTwin('games', `## Games\n\n${list(games.map((g) => linkTo(g.label ?? g.id, `/games/${g.id}/`, g.description)))}`);
 }
 
 /** Every twin, by the path of the page it's a twin of, as a function that writes it. */
@@ -143,8 +131,6 @@ export async function twins(): Promise<Map<string, () => Promise<string>>> {
     ['/privacy/', () => pageTwin('privacy')],
     ['/credits/', () => pageTwin('credits')],
     ['/newsletter/', () => pageTwin('newsletter')],
-    ['/apps/', appsTwin],
-    ['/games/', gamesTwin],
   ]);
   for (const s of Object.keys(SECTION_PATH) as Section[]) map.set(SECTION_PATH[s], () => sectionTwin(s));
   for (const e of await getAllEntries()) map.set(urlOf(e), async () => entryTwin(e));

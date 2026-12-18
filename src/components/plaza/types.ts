@@ -96,8 +96,9 @@ export interface PlazaMii extends MiiLook {
 
 export interface PlazaData {
   cubes: PlazaCube[];
-  /** The slot each block takes on a wide screen (a phone puts block `i` in slot `i`). */
+  /** The place each block takes on a wide screen, and on a tall one (plaza/layout.ts). */
   wide: number[];
+  tall: number[];
   posts: PlazaPost[];
   /** What your own Mii may open with; one is picked on each visit and said before anything else. */
   welcome: PlazaPost[];

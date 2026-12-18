@@ -1,7 +1,7 @@
 // Build-time data for the home page plaza: cubes from the site nav, speech bubbles from every entry.
 import type { PlazaCube, PlazaData, PlazaMii, PlazaPost } from '../components/plaza/types';
 import { getImage } from 'astro:assets';
-import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, LOOKS, ME, POLKA, TETORIS, WELCOME, WIDE_SWAPS } from '../data/plaza';
+import { BACKUP, BOOMBOX, CROWD, CUBES, DJ, FEATURED, HERO, LOOKS, ME, POLKA, SLOTS, TETORIS, WELCOME } from '../data/plaza';
 import { existsSync } from 'node:fs';
 import { GAMES } from '../data/games';
 import { gameArt } from './games';
@@ -13,14 +13,24 @@ import { timelineKindMeta } from './timeline';
 
 export async function getPlazaData(): Promise<PlazaData> {
   const links = [...NAV, ...FOOTER_NAV];
-  const sections: PlazaCube[] = Object.entries(CUBES).flatMap(([href, style]) => {
-    const label = style.label ?? links.find((l) => l.href === href)?.label;
-    if (!label) return [];
-    // Painted title art lives in public/plaza/icons/, named after the href.
-    const slug = href.replace(/^\/|\/$/g, '').replace(/[/#]+/g, '-');
-    const art = existsSync(`public/plaza/icons/${slug}.webp`) ? `/plaza/icons/${slug}.webp` : undefined;
-    return [{ ...style, label, href, art }];
-  });
+  const projects = await getEntries('projects');
+  const sections: PlazaCube[] = (
+    await Promise.all(
+      Object.entries(CUBES).map(async ([href, { art: file, ...style }]): Promise<PlazaCube[]> => {
+        const label = style.label ?? links.find((l) => l.href === href)?.label;
+        if (!label) return [];
+        // Painted title art lives in public/plaza/icons/, named after the href or given by `art`; a
+        // game's block shows the game's own art, or its project's cover.
+        const slug = file ?? `${href.replace(/^\/|\/$/g, '').replace(/[/#]+/g, '-')}.webp`;
+        if (existsSync(`public/plaza/icons/${slug}`)) return [{ ...style, label, href, art: `/plaza/icons/${slug}` }];
+        const game = href.match(/^\/games\/([^/]+)\/$/)?.[1];
+        const project = game ? GAMES.find((g) => g.id === game)?.project : undefined;
+        const cover = game ? (gameArt(game) ?? projects.find((p) => p.id === project)?.data.cover) : undefined;
+        if (cover) return [{ ...style, label, href, art: (await getImage({ src: cover, width: 512, height: 512, fit: 'cover', format: 'webp', quality: 80 })).src }];
+        return [{ ...style, label, href }];
+      }),
+    )
+  ).flat();
 
   // What the feature slots turn through: the site's real things, as the bubbles are. Entries with
   // cover art, square-cropped; other people's games (yours are projects already); apps with block
@@ -47,13 +57,9 @@ export async function getPlazaData(): Promise<PlazaData> {
   // Without JavaScript the slots show the first few; the plaza swaps in a random pick on each visit.
   const cubes: PlazaCube[] = [...featured.slice(0, FEATURED), ...sections];
   const cubeOf = (href: string) => cubes.findIndex((c) => !c.feature && c.href === href);
-  // Which slot each block takes on a wide screen: its own, unless WIDE_SWAPS trades it.
-  const wide = cubes.map((_, i) => i);
-  for (const [a, b] of WIDE_SWAPS) {
-    const i = cubeOf(a);
-    const j = cubeOf(b);
-    if (i >= 0 && j >= 0) [wide[i], wide[j]] = [wide[j], wide[i]];
-  }
+  // Which place each block takes, on a wide screen and a tall one (SLOTS).
+  const wide = cubes.map((_, i) => SLOTS.wide[i] ?? i);
+  const tall = cubes.map((_, i) => SLOTS.tall[i] ?? i);
 
   // Bubbles: every entry on the site (posts, projects, the timeline), each said by someone near its
   // section's block, in a new order on every visit (bubbles.ts).
@@ -74,7 +80,7 @@ export async function getPlazaData(): Promise<PlazaData> {
   ).flat();
 
   // Your own Mii opens with a welcome, one of WELCOME picked on each visit, from the About block.
-  const aboutCube = cubeOf('/about/');
+  const aboutCube = cubeOf('/');
   const me = AUTHOR.name.split(' ')[0];
   const welcome: PlazaPost[] =
     aboutCube < 0
@@ -97,5 +103,5 @@ export async function getPlazaData(): Promise<PlazaData> {
 
   const backup = await Promise.all(BACKUP.map(async ({ from, ...made }) => ({ ...made, code: await resolveMii(from, made.name) })));
 
-  return { cubes, wide, posts, welcome, hero, pool, dj, backup, polka: POLKA, tetoris: TETORIS, boombox: BOOMBOX, crowd: CROWD, featured };
+  return { cubes, wide, tall, posts, welcome, hero, pool, dj, backup, polka: POLKA, tetoris: TETORIS, boombox: BOOMBOX, crowd: CROWD, featured };
 }

@@ -385,7 +385,7 @@ export function createShell(screen: Screen, root: Dir, me: Fs['me']) {
     },
     clear: { run: () => screen.clear() },
     linux: { help: 'boot a real one', run: () => screen.linux() },
-    exit: { run: () => screen.go('/apps/') },
+    exit: { run: () => screen.go('/plaza/') },
     man: {
       run([cmd]) {
         if (!cmd) return err('What manual page do you want?');

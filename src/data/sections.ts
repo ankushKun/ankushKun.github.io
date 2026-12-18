@@ -3,6 +3,16 @@
 import type { CubeStyle } from '../components/plaza/types';
 
 export const TILES: Record<string, CubeStyle> = {
+  // The site's sections, once the plaza's blocks (the plaza now has its own, src/data/plaza.ts).
+  '/games/': { label: 'Games', icon: 'gamepad', colors: ['#ff6464', '#cf2238'] },
+  '/apps/chat/': { label: 'Chat', icon: 'chat', colors: ['#62c4ff', '#2380dc'] },
+  '/apps/music/': { label: 'Music', icon: 'music', colors: ['#ff8fc4', '#dd3f85'] },
+  '/timeline/': { label: 'Timeline', icon: 'flag', colors: ['#5fd16f', '#1f9457'] },
+  '/blogs/': { label: 'Blog', icon: 'pencil', colors: ['#ff9d52', '#ee4a4f'] },
+  '/about/': { label: 'About', icon: 'smile', colors: ['#ffd23f', '#f29a12'] },
+  '/resume/': { label: 'Resume', icon: 'doc', colors: ['#9fb0c8', '#526984'] },
+  '/projects/': { label: 'Projects', icon: 'code', colors: ['#45d3c6', '#1c6fd0'] },
+  '/apps/': { label: 'Apps', icon: 'apps', colors: ['#b184ff', '#6a3fd6'] },
   '/contact/': { icon: 'envelope', colors: ['#62c4ff', '#2380dc'] },
   '/newsletter/': { icon: 'envelope', colors: ['#ffb35c', '#ea6a2a'] },
   '/privacy/': { icon: 'doc', colors: ['#9fb0c8', '#526984'] },

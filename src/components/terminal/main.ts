@@ -279,7 +279,7 @@ export function mount(root: HTMLElement): () => void {
     track('terminal_powered_off');
     linux?.stop();
     linux = null;
-    void navigate('/apps/');
+    void navigate('/plaza/');
   }
 
   // The button shuts it down as `poweroff` does, so the shutdown is seen; a Linux still booting, or

@@ -22,7 +22,7 @@ export interface Dir {
 
 export type Node = File | Dir;
 
-const DIR_URLS: Record<string, string> = { blog: '/blogs/', projects: '/projects/', timeline: '/timeline/', apps: '/apps/', games: '/games/' };
+const DIR_URLS: Record<string, string> = { blog: '/blogs/', projects: '/projects/', timeline: '/timeline/' };
 
 /** Files that are only here, for whoever looks. */
 const EXTRAS: { path: string; text: string; hidden?: boolean }[] = [

@@ -46,8 +46,6 @@ export async function GET() {
     ['blog', '/blogs/'],
     ['projects', '/projects/'],
     ['timeline', '/timeline/'],
-    ['apps', '/apps/'],
-    ['games', '/games/'],
     ['about', '/about/'],
     ['resume', '/resume/'],
     ['contact', '/contact/'],

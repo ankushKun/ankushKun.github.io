@@ -59,7 +59,6 @@ export const NAV = [
   { label: 'Projects', href: '/projects/' },
   { label: 'Timeline', href: '/timeline/' },
   { label: 'About', href: '/about/' },
-  { label: 'Apps', href: '/apps/' },
 ];
 
 /** The landing page's links: the site's pages, then the profiles from SOCIALS it lists, in this order. */
@@ -67,8 +66,6 @@ export const LANDING_NAV = [
   { label: 'Blog', href: '/blogs/' },
   { label: 'Projects', href: '/projects/' },
   { label: 'Timeline', href: '/timeline/' },
-  { label: 'Apps', href: '/apps/' },
-  { label: 'Games', href: '/games/' },
   { label: 'Resume', href: '/resume/' },
 ];
 export const LANDING_SOCIALS = ['X', 'GitHub', 'YouTube', 'Reddit', 'Instagram', 'LinkedIn', 'Discord'];
@@ -82,7 +79,6 @@ export const LANDING_SOCIAL_LABELS: Record<string, string> = { X: 'Twitter' };
 export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [
   ...NAV.filter((l) => l.href === '/about/'),
   ...NAV.filter((l) => l.href !== '/about/'),
-  { label: 'Games', href: '/games/', wide: true },
 ];
 
 /**
@@ -118,7 +114,6 @@ export const FOOTER_NAV = [
   { label: 'Blog', href: '/blogs/' },
   { label: 'Projects', href: '/projects/' },
   { label: 'Timeline', href: '/timeline/' },
-  { label: 'Apps', href: '/apps/' },
   { label: 'Support', href: '/about/#support' },
   { label: 'Privacy', href: '/privacy/' },
   { label: 'Credits', href: '/credits/' },

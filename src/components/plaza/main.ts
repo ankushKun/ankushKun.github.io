@@ -339,7 +339,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
 
   // Camera ---------------------------------------------------------------------------------------
 
-  let layout: Layout = makeLayout(w / h, data.cubes.length, data.wide);
+  let layout: Layout = makeLayout(w / h, data.cubes.length, data.wide, data.tall);
   const now = blankView();
   const landing = blankView();
   /** The hold on the middle group after landing, where the pull back starts from. */
@@ -413,7 +413,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   let built = false;
 
   function arrange(moveCrowd: boolean) {
-    layout = makeLayout(w / h, data.cubes.length, data.wide);
+    layout = makeLayout(w / h, data.cubes.length, data.wide, data.tall);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     applyView(camera, layout.views[1]);
@@ -1404,7 +1404,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     const nw = root.clientWidth;
     const nh = root.clientHeight;
     if (!nw || !nh || (nw === w && nh === h)) return;
-    const flipped = makeLayout(nw / nh, data.cubes.length, data.wide).tall !== layout.tall;
+    const flipped = makeLayout(nw / nh, data.cubes.length, data.wide, data.tall).tall !== layout.tall;
     w = nw;
     h = nh;
     renderer.setSize(w, h, false);

@@ -2,32 +2,28 @@
 import type { CubeStyle, MiiLook } from '../components/plaza/types';
 
 /**
- * The plaza's blocks, in slot order: back row (4), the two sides, then the front row (whose middle
- * two are the most prominent). The first FEATURED slots show random blog posts and projects, a new
- * pick on each visit; the rest are one block per link here, keyed by href. Labels come from NAV
- * and FOOTER_NAV in src/site.ts, or `label` for links that are not in either. Art for each lives
- * in public/plaza/icons/, named after the href (e.g. `/apps/chat/` is `apps-chat.webp`). An app's block
- * links to the app itself, or to its placeholder until it is built.
+ * The plaza's blocks, in order: the plaza is an extra now (the guestbook's home), so it links only to the
+ * live things to do here and back to the site. Labels are `label`; art lives in public/plaza/icons/,
+ * named after the href (`/apps/chat/` is `apps-chat.webp`), or is the game's own art for a game, and
+ * `art` names a file there for any other. No slot turns through random picks.
  */
-export const FEATURED = 1;
+export const FEATURED = 0;
 
-export const CUBES: Record<string, CubeStyle> = {
-  '/games/': { label: 'Games', icon: 'gamepad', colors: ['#ff6464', '#cf2238'] },
-  '/apps/chat/': { label: 'IRC Chat', icon: 'chat', colors: ['#62c4ff', '#2380dc'] },
+export const CUBES: Record<string, CubeStyle & { art?: string }> = {
+  '/apps/chat/': { label: 'Chat', icon: 'chat', colors: ['#62c4ff', '#2380dc'] },
+  '/apps/paint/': { label: 'Paint', icon: 'pencil', colors: ['#ff9d52', '#ee4a4f'] },
+  '/games/quake3/': { label: 'Quake III Arena', icon: 'gamepad', colors: ['#ff6464', '#cf2238'] },
+  '/games/last-cat-standing/': { label: 'Last Cat Standing', icon: 'gamepad', colors: ['#ffd23f', '#f29a12'] },
+  '/': { label: 'Home', icon: 'smile', colors: ['#5fd16f', '#1f9457'], art: 'about.webp' },
   '/apps/music/': { label: 'Music', icon: 'music', colors: ['#ff8fc4', '#dd3f85'] },
-  '/timeline/': { icon: 'flag', colors: ['#5fd16f', '#1f9457'] },
-  '/blogs/': { icon: 'pencil', colors: ['#ff9d52', '#ee4a4f'] },
-  '/about/': { icon: 'smile', colors: ['#ffd23f', '#f29a12'] },
-  '/resume/': { label: 'Resume', icon: 'doc', colors: ['#9fb0c8', '#526984'] },
-  '/projects/': { icon: 'code', colors: ['#45d3c6', '#1c6fd0'] },
-  '/apps/': { icon: 'apps', colors: ['#b184ff', '#6a3fd6'] },
 };
 
-/** Blocks that trade places on a wide screen, by href. A phone keeps the order of CUBES. */
-export const WIDE_SWAPS: [string, string][] = [
-  ['/games/', '/apps/music/'],
-  ['/blogs/', '/resume/'],
-];
+/**
+ * Which of the layout's ten places (plaza/layout.ts) each block takes, in CUBES order. Wide: the back
+ * corners, the two sides, and the two front middle places, which are the most prominent. Tall: the
+ * top corners, the two middle rows, and the bottom corners. Music stays front right, where the DJ is.
+ */
+export const SLOTS = { wide: [0, 3, 4, 5, 7, 8], tall: [0, 2, 3, 4, 7, 9] };
 
 /**
  * Miis are Wii U / 3DS Mii data. Drop Mii QR code images (from a 3DS, a Wii U, Miitomo or any site

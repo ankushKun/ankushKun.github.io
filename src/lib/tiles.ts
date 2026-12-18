@@ -4,7 +4,6 @@
 import { existsSync } from 'node:fs';
 import { channelSvg, iconSvg } from '../components/plaza/glyphs';
 import type { CubeStyle } from '../components/plaza/types';
-import { CUBES, FEATURED } from '../data/plaza';
 import { TILES } from '../data/sections';
 import { FOOTER_NAV, NAV } from '../site';
 import type { Entry } from './content';
@@ -23,11 +22,9 @@ export const ICONS = 'public/plaza/icons';
 const slugOf = (href: string) => href.replace(/^\/|\/$/g, '').replace(/[/#]+/g, '-');
 
 /** Styles for every section with a tile, keyed by its path. */
-const STYLES: Record<string, CubeStyle & { index: number }> = Object.fromEntries([
-  // On the plaza a drawn block's backdrop pattern follows its slot, so tiles use the same one.
-  ...Object.entries(CUBES).map(([href, s], i) => [href, { ...s, index: FEATURED + i }]),
-  ...Object.entries(TILES).map(([href, s], i) => [href, { ...s, index: i }]),
-]);
+const STYLES: Record<string, CubeStyle & { index: number }> = Object.fromEntries(
+  Object.entries(TILES).map(([href, s], i) => [href, { ...s, index: i }]),
+);
 
 /** The tile for any path on the site, by its section. */
 export function tileFor(path: string): Tile | undefined {

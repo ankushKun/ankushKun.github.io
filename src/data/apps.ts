@@ -27,7 +27,6 @@ export const APPS: App[] = [
     description: 'Inspect any Wii U / 3DS Mii in 3D, decode QR codes, or shuffle the plaza crowd.',
     href: '/mii/',
   },
-  { id: 'games', label: 'Games', description: 'My game jam entries and classics like DOOM and Quake III Arena, playing right on the TV.', href: '/games/' },
   { id: 'music', label: 'Music', description: 'An iTunes-style player for the game soundtracks and songs I work to, playing on across the site.', href: '/apps/music/' },
   { id: 'paint', label: 'Paint', description: 'One shared canvas a day that everyone draws on at once, with a prompt and a replay.', href: '/apps/paint/' },
   { id: 'guestbook', label: 'Guestbook', description: 'Pin a Swapnote-style note for the next visitor, drawn or written and signed with your Mii.', href: '/apps/guestbook/' },
