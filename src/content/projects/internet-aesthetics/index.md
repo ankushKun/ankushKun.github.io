@@ -19,7 +19,6 @@ links:
     url: "https://github.com/ankushKun/internetaesthetics.com"
   - label: "Discord"
     url: "https://discord.gg/EUjPc9M7Nq"
-related: ["/blogs/internet-aesthetics"]
 faq:
   - q: "Does Internet Aesthetics cost anything?"
     a: "No. The site, the JSON API and the MCP server are free, with no key, no sign-in and no ads. Sponsors pay for the hosting and research."
@@ -43,4 +42,4 @@ Agents get the same entries in forms they can read directly. The MCP server expo
 ## Identify and build rules
 The identify page guesses a picture's style straight in your browser. My first color-based matcher guessed right 1.3% of the time (random chance is 0.6%), so I switched to MobileCLIP-S0 (21 MB, small enough to fit under Cloudflare Workers' 25 MiB asset limit) running through Transformers.js and ONNX Runtime Web. It now hits 30% top-1 accuracy on 1,267 tagged images it never saw.
 
-The site is Astro served by a Cloudflare Worker, with compare pages for styles people mix up, a separate assets repo so the main one stays light to clone, and a build checker that blocks deploys if any page misses alt text, uses an unlisted image host or slips in an em dash. Code is MIT, written entries are CC BY 4.0, and the full build story is in [I catalogued 168 internet aesthetics for AI agents](/blogs/internet-aesthetics/).
+The site is Astro served by a Cloudflare Worker, with compare pages for styles people mix up, a separate assets repo so the main one stays light to clone, and a build checker that blocks deploys if any page misses alt text, uses an unlisted image host or slips in an em dash. Code is MIT, written entries are CC BY 4.0.

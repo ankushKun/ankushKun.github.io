@@ -7,7 +7,7 @@ tags: ["construct", "ai-agents", "product-hunt"]
 links:
   - label: "NepoNet on Product Hunt"
     url: "https://www.producthunt.com/products/nepo-network"
-related: ["/projects/neponet", "/blogs/where-to-promote-product-hunt-launch"]
+related: ["/projects/neponet"]
 launch:
   name: "NepoNet"
   url: "https://www.producthunt.com/products/nepo-network"
@@ -19,4 +19,4 @@ launch:
 
 Less than a month after Construct's launch I was back on Product Hunt, this time with [NepoNet](/projects/neponet/). Every intro that helped Construct's launch came through a friend of a friend, and finding those chains by hand took weeks, so I built a tool to automate it.
 
-Vibhansh Alok designed it and I built it. The remote MCP server and bring-your-own-AI plans landed in the days before launch, and the day after, I moved the API onto a dedicated server because the follow graph outgrew its Durable Object. If you're planning a launch of your own, here is [how to promote a Product Hunt launch](/blogs/where-to-promote-product-hunt-launch/).
+Vibhansh Alok designed it and I built it. The remote MCP server and bring-your-own-AI plans landed in the days before launch, and the day after, I moved the API onto a dedicated server because the follow graph outgrew its Durable Object.

@@ -13,7 +13,7 @@ links:
     url: "https://github.com/ankushKun/3dsDL"
 cover: ./cover.jpg
 coverAlt: "3dsDL SD card download banner"
-related: ["/blogs/nintendo-3ds-homebrew", "/projects/3dsfm"]
+related: ["/projects/3dsfm"]
 ---
 
 I picked up a New 3DS in Thailand to play the Pokemon games I missed, and it turned into my favorite thing to carry around. The one part I hated was getting files onto it. Every homebrew guide starts with the same chore: power off the console, pop the SD card out, hunt down a reader.
@@ -28,4 +28,4 @@ Writing a downloader for a 2011 handheld has a few constraints you never think a
 
 To avoid debugging network code by swapping SD cards all afternoon, the download engine runs integration tests against local HTTP, HTTPS and NTP servers, and both the `.3dsx` and `.cia` (with a 3D HOME Menu banner and animated icon) build reproducibly in Docker through GitHub Actions.
 
-It's at version 0.3.1, tested on a New 3DS. The same toolchain went on to power [3dsFM](/projects/3dsfm/), and the whole hardware debugging log is in [What I learned writing two Nintendo 3DS apps in 2026](/blogs/nintendo-3ds-homebrew/). GPLv3, like the project it grew from.
+It's at version 0.3.1, tested on a New 3DS. The same toolchain went on to power [3dsFM](/projects/3dsfm/). GPLv3, like the project it grew from.

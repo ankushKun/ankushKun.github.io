@@ -56,7 +56,7 @@ export const resume: {
       highlights: [
         '**Built the agent platform**: a runtime on Cloudflare Workers and Durable Objects, a React desktop to watch agents work live, MCP apps, long-term memory, and sandboxed tools.',
         'Migrated from a container-per-user VPS to Workers, Durable Objects, Containers, R2, and D1 in **~10 days**.',
-        'Shipped the Jev decision model into agent memory **5 days after release** (1 call instead of up to 3 LLM-judge calls) and **first-authored** a [1,053-call model-swap study](/blogs/clef-vs-jev-benchmark/).',
+        'Shipped the Jev decision model into agent memory **5 days after release** (1 call instead of up to 3 LLM-judge calls) and **first-authored** a 1,053-call model-swap study.',
         'Open-sourced [CWAB](https://github.com/construct-computer/cloud-workspace-agent-benchmark), an agent benchmark vs OpenClaw and Hermes, and [Foxwatch](https://github.com/hypervoid-inc/foxwatch), Construct\'s status monitor.',
       ],
     },

@@ -13,7 +13,7 @@ links:
     url: "https://github.com/ankushKun/sh23ds"
 cover: ./cover.jpg
 coverAlt: "sh23ds banner showing Silent Hill 2 running natively on the Nintendo 3DS"
-related: ["/blogs/silent-hill-2-3ds-port", "/blogs/nintendo-3ds-homebrew", "/projects/3dsfm", "/projects/3dsdl"]
+related: ["/projects/3dsfm", "/projects/3dsdl"]
 faq:
   - q: "Where do I get the game files?"
     a: "From your own copy of the PC game, *Silent Hill 2: Director's Cut*. sh23ds doesn't host, link to or share game files, and the repository refuses commits that contain any."
@@ -30,8 +30,6 @@ faq:
 After writing [3dsDL](/projects/3dsdl/) and [3dsFM](/projects/3dsfm/) for my New 3DS, I wanted to see whether the same console could hold a whole game from 2001. My initial research plan estimated 12 to 24 months part-time to reverse-engineer Silent Hill 2; with Ghidra, the REA MCP server and Claude Code agents translating functions with every PC address cited in a comment, version 0.1.0 ran from the restroom mirror to all six endings between October 16 and October 18, 2026.
 
 It is not an emulator and not the 2024 remake. Every system (camera, room lighting, fog, enemies, events and cutscenes) is native C on the 3DS's ARM11 CPU and PICA200 GPU. All 17 areas, every puzzle and boss, all 128 in-engine cutscenes and movies, the six endings, New Game+ and Born From a Wish are in. You bring your own PC Director's Cut files: a packer converts them in your browser (using Pyodide, ffmpeg.wasm and WebAssembly texture encoders, uploading nothing) or with Docker, and the app installs from a QR code in FBI.
-
-The full reverse-engineering log (6,620 functions, SecuROM import recovery, PS2 debug symbols and the hardware bugs Azahar never caught) is in [Porting Silent Hill 2 to the Nintendo 3DS](/blogs/silent-hill-2-3ds-port/).
 
 ![The restroom from the start of the game on the top screen, with the play page on the touch screen: the map of the Observation Deck with James' position, his condition as a heartbeat line, and his healing items](./play-page.jpg "The play page on the touch screen: the map with James' position, his condition, the weapon in hand and the healing items as quick slots.")
 
