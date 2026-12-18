@@ -1,0 +1,196 @@
+/* The landing page's look, shared by every page but the plaza (Base.astro sets data-shell on <html>):
+   the wallpaper's tokens and colors, the type, plain links, the pixel title's colors, the shuffle button
+   and the light-blend text. Everything is scoped to :root[data-shell], so the plaza keeps its own. */
+
+:root[data-shell] {
+  color-scheme: dark;
+}
+
+:root[data-shell] {
+  /* The page's spacing, the same everywhere: inside a panel and between things within a column,
+     between panels and columns, and around the page. */
+  --pad: 16px;
+  --gap: 24px;
+  --edge: 48px;
+  /* How bright the picture is kept, so what's in front of it stands out. */
+  --dim: 0.27;
+  /* The title's colors until a wallpaper gives its own (Wall.art, below). */
+  --art-0: #ffffff;
+  --art-1: #c4d3e2;
+  --art-2: #8a9db3;
+  --art-3: #56687e;
+  min-height: 100%;
+  background: #000;
+}
+/* The pin, softened by --soft (set by how far it is stretched past its own pixels) under a fine
+   grain, so a small picture reads as film rather than as blur. */
+:root[data-shell] .wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+/* Every wallpaper reaches the same way past the edges (enough for the strongest blur, 4px), so one
+   never frames a little closer than the one before it. */
+:root[data-shell] .wallpaper > * {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  object-fit: cover;
+  filter: blur(var(--soft, 0px)) brightness(var(--dim));
+}
+:root[data-shell] .wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+}
+:root[data-shell] body {
+  margin: 0;
+  font: 400 17px/1.65 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+:root[data-shell] a {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.25em;
+}
+:root[data-shell] a:hover {
+  text-decoration: underline;
+}
+:root[data-shell] h1.title {
+  padding: var(--edge) var(--pad) 0;
+}
+/* The art in one layer of flat colors: white letters, their drips stepping from pink to purple.
+   Nothing is see-through and nothing overlaps. Light wallpapers turn the letters to dark ink. */
+:root[data-shell] .title {
+  display: grid;
+  box-sizing: border-box;
+  /* The art 882px wide (the center column, reaching into each side one), plus the h1's padding; or
+     smaller, as a page's header (--title-width). */
+  width: min(calc(var(--title-width, 882px) + var(--pad) * 2), 100%);
+  margin: 0 auto;
+}
+:root[data-shell][data-tone='light'] {
+  --art-0: #1a1c2c;
+  --art-1: #3a4658;
+  --art-2: #6b7a8f;
+  --art-3: #9aa8b8;
+}
+:root[data-shell] .title path {
+  transition: fill 0.6s ease;
+}
+:root[data-shell] .title svg {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Another wallpaper, top right. It turns half a turn with each press. */
+:root[data-shell] .shuffle {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  padding: 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+:root[data-shell] .shuffle svg {
+  display: block;
+  rotate: var(--turn, 0deg);
+  transition: rotate 0.5s ease;
+}
+:root[data-shell] .shuffle:hover,
+:root[data-shell] .shuffle:focus-visible {
+  color: #ffcd75;
+  opacity: 1;
+  mix-blend-mode: normal;
+  outline: none;
+}
+:root[data-shell][data-tone='light'] .shuffle:hover,
+:root[data-shell][data-tone='light'] .shuffle:focus-visible {
+  color: #b13e53;
+}
+:root[data-shell] .light {
+  color: #fff;
+  opacity: 0.8;
+  mix-blend-mode: plus-lighter;
+}
+:root[data-shell][data-tone='light'] .light {
+  color: #000;
+  opacity: 0.7;
+  mix-blend-mode: multiply;
+}
+
+
+/* Every page but the home page and the plaza: the small title, the nav under it, one column, the socials. */
+:root[data-shell] .shell-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  padding: 0 var(--pad);
+}
+:root[data-shell] .shell-head h1.title {
+  width: min(calc(var(--title-width) + var(--pad) * 2), 100%);
+}
+:root[data-shell] .shell-nav,
+:root[data-shell] .shell-socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px var(--gap);
+}
+:root[data-shell] .shell-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 15px;
+  text-decoration: none;
+}
+:root[data-shell] .shell-nav img,
+:root[data-shell] .shell-socials img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+:root[data-shell] .shell-nav a:hover span,
+:root[data-shell] .shell-nav a:focus-visible span,
+:root[data-shell] .shell-nav a[aria-current] span {
+  color: #ffcd75;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+:root[data-shell] .shell-main {
+  box-sizing: border-box;
+  width: min(calc(882px * 0.9 + var(--pad) * 2), 100%);
+  margin: 0 auto;
+  padding: var(--edge) var(--pad);
+}
+:root[data-shell] .shell-app {
+  width: min(1200px, 100%);
+}
+:root[data-shell] .shell-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pad);
+  padding: 0 var(--pad) var(--edge);
+  font-size: 13px;
+}
+:root[data-shell] .shell-foot a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 960px) {
+  :root[data-shell] body {
+    font-size: 15px;
+  }
+  :root[data-shell] .shell-head {
+    padding-top: 12px;
+  }
+}

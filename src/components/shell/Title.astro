@@ -1,0 +1,44 @@
+---
+// The pixel title (ANKUSH KUN), drawn from block characters as exact squares (src/lib/ascii.ts) in the
+// wallpaper's colors (--art-0 to --art-3, set by Wallpaper.astro). Full size on the home page; smaller,
+// and a link home, at the top of every other page.
+import { asciiShapes } from '../../lib/ascii';
+import { SITE } from '../../site';
+
+interface Props {
+  /** Link it to the home page, as the header of every other page. */
+  href?: string;
+  /** Its width in px at most. */
+  width?: number;
+}
+
+const { href, width } = Astro.props;
+const ART = ` ▄▄▄       ███▄    █  ██ ▄█▀ █    ██   ██████  ██░ ██     ██ ▄█▀ █    ██  ███▄    █ 
+▒████▄     ██ ▀█   █  ██▄█▒  ██  ▓██▒▒██    ▒ ▓██░ ██▒    ██▄█▒  ██  ▓██▒ ██ ▀█   █ 
+▒██  ▀█▄  ▓██  ▀█ ██▒▓███▄░ ▓██  ▒██░░ ▓██▄   ▒██▀▀██░   ▓███▄░ ▓██  ▒██░▓██  ▀█ ██▒
+░██▄▄▄▄██ ▓██▒  ▐███▒▓██ █▄ ▓▓█  ░██░  ▒   ██▒░▓█ ░██    ▓██ █▄ ▓▓█  ░██░▓██▒  ▐███▒
+ ▓█   ▓██▒▒██░   ▓██░▒██▒ █▄▒▒█████▓ ▒██████▒▒░▓█▒░██▓   ▒██▒ █▄▒▒█████▓ ▒██░   ▓██░
+ ▒▒   ▓▒█░░ ▒░   ▒ ▒ ▒ ▒▒ ▓▒░▒▓▒ ▒ ▒ ▒ ▒▓▒ ▒ ░ ▒ ░░▒░▒   ▒ ▒▒ ▓▒░▒▓▒ ▒ ▒ ░ ▒░   ▒ ▒ 
+  ▒   ▒▒ ░░ ░░   ░ ▒░░ ░▒ ▒░░░▒░ ░ ░ ░ ░▒  ░ ░ ▒ ░▒░ ░   ░ ░▒ ▒░░░▒░ ░ ░ ░ ░░   ░ ▒░
+  ░   ▒      ░   ░ ░ ░ ░░ ░  ░░░ ░ ░ ░  ░  ░   ░  ░░ ░   ░ ░░ ░  ░░░ ░ ░    ░   ░ ░ 
+      ░  ░         ░ ░  ░      ░           ░   ░  ░  ░   ░  ░      ░              ░`;
+const art = asciiShapes(ART);
+const Tag = href ? 'a' : 'div';
+---
+
+<h1 class="title" style={width ? `--title-width: ${width}px` : undefined}>
+  <Tag class="title-art" href={href} role="img" aria-label={SITE.title}>
+    <svg viewBox={`0 0 ${art.width} ${art.height}`} shape-rendering="crispEdges" aria-hidden="true">
+      {art.paths.map((p) => <path d={p.d} fill={`var(--art-${p.level})`} />)}
+    </svg>
+  </Tag>
+</h1>
+
+<style is:global>
+  :root[data-shell] .title-art {
+    display: block;
+  }
+  :root[data-shell] a.title-art:hover {
+    filter: brightness(1.15);
+  }
+</style>

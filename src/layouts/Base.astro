@@ -1,11 +1,11 @@
 ---
-// Page shell: every meta tag, Open Graph, JSON-LD, and the screen every page sits on. The home page
-// is the plaza and nothing else. Every other page is shown on the TV (Frame.astro): one column to
-// read down the middle of the screen, the site's other pages in its footer. Every page change, to
-// and from the plaza too, happens in place through Astro's router (src/scripts/motion.ts), so the
-// site is one document for the whole visit and the radio (src/scripts/music/) never stops. Once
-// the plaza has run it is kept, asleep, while you are on the TV: every other page holds a place for
-// it (transition:persist).
+// Page shell: every meta tag, Open Graph, JSON-LD, and what every page sits on. The plaza is the page
+// itself (fullscreen). Every other page sits on the wallpaper (shell/Wallpaper.astro, styles/shell.css):
+// the home page brings its own layout; the rest get the small pixel title and the nav at the top, their
+// column, and the socials at the foot. Every page change happens in place through Astro's router
+// (src/scripts/motion.ts), so the site is one document for the whole visit and the radio
+// (src/scripts/music/) never stops. Once the plaza has run it is kept, asleep, while you are elsewhere:
+// every other page holds a place for it (transition:persist).
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
@@ -15,14 +15,13 @@ import '@fontsource/m-plus-1p/latin-500.css';
 import '@fontsource/m-plus-1p/latin-700.css';
 import '@fontsource/m-plus-1p/latin-800.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
-import { AUTHOR, FOOTER_NAV, SITE } from '../site';
+import { AUTHOR, SITE } from '../site';
 import { absUrl, pagePath } from '../lib/content';
 import { OG_HEIGHT, OG_WIDTH, ogAlt, ogPathForPage } from '../lib/og';
 import { person, website } from '../lib/schema';
 import { tileFor } from '../lib/tiles';
 import { hasTwin, twinOf } from '../lib/twins';
 import { getUpdates } from '../lib/updates';
-import Frame from '../components/ui/Frame.astro';
 import ThemeToggle from '../components/ui/ThemeToggle.astro';
 import Plaza from '../components/plaza/Plaza.astro';
 import Lobby from '../components/plaza/Lobby.astro';
@@ -31,6 +30,10 @@ import MusicWidget from '../components/music/Widget.astro';
 import Search from '../components/search/Search.astro';
 import Messages from '../components/launch/Messages.astro';
 import '../styles/global.css';
+import '../styles/shell.css';
+import Wallpaper from '../components/shell/Wallpaper.astro';
+import Title from '../components/shell/Title.astro';
+import { LANDING_NAV, LANDING_SOCIAL_LABELS, LANDING_SOCIALS, SOCIALS } from '../site';
 
 interface Props {
   title: string;
@@ -53,8 +56,10 @@ interface Props {
   modified?: Date;
   schema?: Record<string, unknown>[];
   noindex?: boolean;
-  /** The home page: the plaza is the page, with no TV around it. */
+  /** The plaza: it is the page, with nothing around it. */
   fullscreen?: boolean;
+  /** The home page: the wallpaper and nothing else; the page brings its own title and layout. */
+  home?: boolean;
   /** An app: it fills the TV's whole screen instead of the reading column, with no footer. */
   app?: boolean;
   /**
@@ -81,13 +86,14 @@ const {
   schema = [],
   noindex = false,
   fullscreen: fullscreenProp = false,
+  home = false,
   app = false,
   embed = false,
 } = Astro.props;
 const fullscreen = fullscreenProp || embed;
 
 const path = pagePath(Astro.url);
-const isHome = path === '/plaza/';
+const isHome = path === '/' || path === '/plaza/';
 const fullTitle = isHome ? SITE.title : `${title} | ${SITE.title}`;
 // The page's Markdown twin, for AI agents to read (src/lib/twins.ts), when it has one.
 const twin = !embed && (await hasTwin(path)) ? absUrl(twinOf(path)) : null;
@@ -114,12 +120,13 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [website(), person(
 const colors = tileFor(path)?.colors;
 const accent = colors ? `--c1:${colors[0]};--c2:${colors[1]}` : undefined;
 const year = new Date().getFullYear();
+const shellSocials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((x) => x.platform === name)).map((x) => ({ ...x, label: LANDING_SOCIAL_LABELS[x.platform] ?? x.platform }));
 // What's new since a visitor was last here is worked out in the browser (src/scripts/updates/), from this hash.
 const updates = embed ? undefined : (await getUpdates()).hash;
 ---
 
 <!doctype html>
-<html lang={SITE.lang} data-home={fullscreen ? '' : undefined} data-embed={embed ? '' : undefined} data-updates={updates}>
+<html lang={SITE.lang} data-home={fullscreen ? '' : undefined} data-shell={fullscreen ? undefined : ''} data-embed={embed ? '' : undefined} data-updates={updates}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -253,32 +260,40 @@ const updates = embed ? undefined : (await getUpdates()).hash;
           <a class="skip-link b-btn" href="#main">
             Skip to content
           </a>
-          <Frame />
-          <ThemeToggle />
+          <Wallpaper />
           <MusicWidget />
           <section class="plaza" data-plaza transition:persist="plaza" />
-          {app ? (
-            <main id="main" class="col col-app">
-              <slot />
-            </main>
+          {home ? (
+            <slot />
           ) : (
-            <main id="main" class="col">
-              <div class="col-body">
-                <slot />
-              </div>
-              <footer class="site-foot">
-                <nav aria-label="Pages">
-                  {FOOTER_NAV.map((l) => (
-                    <a href={l.href}>
-                      {l.label}
+            <>
+              <header class="shell-head">
+                <Title href="/" width={440} />
+                <nav class="shell-nav" aria-label="Pages">
+                  {LANDING_NAV.map((l) => (
+                    <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>
+                      <img src={`/links/${l.label.toLowerCase()}.png`} alt="" width="24" height="24" />
+                      <span class="light">{l.label}</span>
                     </a>
                   ))}
                 </nav>
-                <span>
-                  &copy; {year} {AUTHOR.name}
+              </header>
+              <main id="main" class:list={['shell-main', app && 'shell-app']}>
+                <slot />
+              </main>
+              <footer class="shell-foot">
+                <nav class="shell-socials" aria-label="Elsewhere">
+                  {shellSocials.map((s) => (
+                    <a href={s.url} rel="me" aria-label={s.label} title={s.label}>
+                      <img src={`/links/${s.label.toLowerCase()}.png`} alt="" width="24" height="24" />
+                    </a>
+                  ))}
+                </nav>
+                <span class="light">
+                  &copy; {year} {AUTHOR.name} · <a href="/plaza/">mii plaza</a>
                 </span>
               </footer>
-            </main>
+            </>
           )}
         </>
       )

@@ -1,0 +1,252 @@
+---
+// The wallpaper behind every page but the plaza: a pin from the Pinterest board (BACKGROUND_BOARD in
+// src/site.ts), in the board's order, dimmed by --dim, with a button in the top right corner for the next
+// one. It is kept across page changes (transition:persist), and its colors (the page, the browser bar,
+// the title's --art-*) are set again after each one, as the router resets <html>.
+import { ArrowReloadHorizontalIcon } from '@hugeicons/core-free-icons';
+import HugeIcon from '../ui/HugeIcon.astro';
+---
+
+<div class="wallpaper" transition:persist="wallpaper"></div>
+<button class="shuffle light" type="button" aria-label="Another wallpaper" transition:persist="shuffle">
+  <HugeIcon icon={ArrowReloadHorizontalIcon} />
+</button>
+<script is:inline>
+  // Before anything is drawn: the wallpaper this load shows was picked last time (see below), so the
+  // page and the browser's own bar (theme-color) take its color at once, not when the picture lands.
+  // Only on a page's first load; after a page change the script below keeps the colors.
+  if (!window.__wallpaper) {
+    window.__wallpaper = true;
+    try {
+      var saved = JSON.parse(localStorage.getItem('wallpapers'));
+      var wall = saved.walls.find(function (w) {
+        return w.id === saved.next && w.id !== saved.last && w.color;
+      });
+      if (wall) {
+        document.documentElement.style.backgroundColor = wall.color;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = wall.color;
+        document.documentElement.dataset.tone = wall.light ? 'light' : 'dark';
+        wall.art.forEach(function (c, i) {
+          document.documentElement.style.setProperty('--art-' + i, c);
+        });
+      }
+    } catch (e) {}
+  }
+</script>
+
+<script>
+  import { BACKGROUND_BOARD } from '../../site';
+
+  // The wallpaper: the board's pins in the board's own order, one after another and round again.
+  // Pinterest turns an uploaded GIF into a video, which only the pin's details list, so an animated
+  // pin plays that (unless motion is turned down). A still one is shown at its original size, whose
+  // extension the API doesn't give, so it is found once and kept. Its pixels can't be read across sites,
+  // so whether it is light comes from the color Pinterest gives each pin, dimmed.
+  //
+  // Pinterest's files stay in the browser's cache for a year, but its API answers aren't cached at all,
+  // so the board is kept here (KEY) once worked out: a refresh shows a wallpaper straight away, then
+  // checks the board again for next time and fetches the next wallpaper ahead.
+      type Pin = {
+    id: string;
+    dominant_color?: string;
+    images: Record<string, { url: string }>;
+    videos?: { video_list?: Record<string, { url: string }> } | null;
+  };
+  type Wall = { id: string; base: string; ext?: string; video?: string; color: string; light: boolean; art: string[] };
+  type Media = { el: HTMLImageElement | HTMLVideoElement; width: number; height: number };
+  const API = 'https://widgets.pinterest.com/v3/pidgets';
+  const KEY = 'wallpapers';
+  const EXTS = ['gif', 'jpg', 'png', 'webp'];
+  const html = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dim = Number(getComputedStyle(html).getPropertyValue('--dim'));
+  /** The pin after `id` in the board's order, back to the first after the last (or if `id` is gone). */
+  const after = (id?: string) => walls[(walls.findIndex((w) => w.id === id) + 1) % walls.length];
+
+  const load = (src: string) =>
+    new Promise<Media>((ok, fail) => {
+      const img = Object.assign(new Image(), { alt: '' });
+      img.onload = () => ok({ el: img, width: img.naturalWidth, height: img.naturalHeight });
+      img.onerror = fail;
+      img.src = src;
+    });
+
+  const play = (src: string) =>
+    new Promise<Media>((ok, fail) => {
+      const video = Object.assign(document.createElement('video'), { muted: true, loop: true, autoplay: true, playsInline: true });
+      video.onloadeddata = () => ok({ el: video, width: video.videoWidth, height: video.videoHeight });
+      video.onerror = fail;
+      video.src = src;
+    });
+
+  function toWall(pin: Pin): Wall {
+    const [r, g, b] = (pin.dominant_color?.match(/\w\w/g) ?? []).map((h) => parseInt(h, 16));
+    const light = (0.299 * r + 0.587 * g + 0.114 * b) * dim > 150;
+    return {
+      id: pin.id,
+      base: pin.images['564x'].url.replace('/564x/', '/originals/').replace(/\.\w+$/, ''),
+      video: Object.values(pin.videos?.video_list ?? {}).find((v) => v.url.endsWith('.mp4'))?.url,
+      // Its main color as dimmed on screen, for the page and the browser bar while it loads.
+      color: `rgb(${[r, g, b].map((c) => Math.round((c || 0) * dim)).join(' ')})`,
+      light,
+      art: artColors(r || 0, g || 0, b || 0, light),
+    };
+  }
+
+  /** Hue and saturation (0 to 100) of a color. */
+  function hueOf(r: number, g: number, b: number) {
+    const [R, G, B] = [r / 255, g / 255, b / 255];
+    const max = Math.max(R, G, B);
+    const min = Math.min(R, G, B);
+    const d = max - min;
+    const l = (max + min) / 2;
+    if (!d) return [0, 0];
+    const s = d / (1 - Math.abs(2 * l - 1));
+    const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+    return [Math.round((h * 60 + 360) % 360), Math.round(s * 100)];
+  }
+
+  /**
+   * The title's four colors, from the wallpaper's own: letters close to white (dark ink on a light
+   * wallpaper) with a touch of its hue, and the drips stepping through that hue, so the art matches
+   * whatever is behind it. Grey wallpapers still get a little color.
+   */
+  function artColors(r: number, g: number, b: number, light: boolean) {
+    const [h, sat] = hueOf(r, g, b);
+    const s = Math.round(Math.min(Math.max(sat * 1.2, 30), 80));
+    return light
+      ? [`hsl(${h} 30% 12%)`, `hsl(${h} ${s}% 30%)`, `hsl(${h} ${s}% 42%)`, `hsl(${h} ${s}% 56%)`]
+      : [`hsl(${h} 40% 97%)`, `hsl(${h} ${s}% 82%)`, `hsl(${h} ${s}% 66%)`, `hsl(${h} ${s}% 50%)`];
+  }
+
+  /** The board as it is now: what's already known is kept, and new pins are asked about in one go. */
+  async function fetchBoard(known: Wall[]) {
+    const pins: Pin[] = (await (await fetch(`${API}/boards/${BACKGROUND_BOARD}/pins/`)).json()).data.pins;
+    const walls = new Map(known.map((w) => [w.id, w]));
+    const fresh = pins.filter((p) => !walls.has(p.id));
+    if (fresh.length) {
+      const info: Pin[] = (await (await fetch(`${API}/pins/info/?pin_ids=${fresh.map((p) => p.id).join(',')}`)).json()).data ?? [];
+      const byId = new Map(info.map((p) => [p.id, p]));
+      for (const p of fresh) walls.set(p.id, toWall(byId.get(p.id) ?? p));
+    }
+    return pins.flatMap((p) => walls.get(p.id) ?? []);
+  }
+
+  async function open(wall: Wall) {
+    if (wall.video && !calm) {
+      try {
+        return await play(wall.video);
+      } catch {}
+    }
+    if (wall.ext) return load(`${wall.base}.${wall.ext}`);
+    // Every extension at once; a gif wins over a still of the same pin.
+    const tries = await Promise.allSettled(EXTS.map((ext) => load(`${wall.base}.${ext}`)));
+    const i = tries.findIndex((t) => t.status === 'fulfilled');
+    if (i < 0) throw new Error(`No picture for pin ${wall.id}`);
+    wall.ext = EXTS[i];
+    return (tries[i] as PromiseFulfilledResult<Media>).value;
+  }
+
+  function show({ el, width, height }: Media) {
+    // Screen pixels per picture pixel once it covers the window: past 1.25 it starts to look soft.
+    const stretch = Math.max(innerWidth / width, innerHeight / height) * devicePixelRatio;
+    // Each picture keeps its own, so the one fading out doesn't change as the next comes in.
+    el.style.setProperty('--soft', `${Math.min(Math.max(stretch - 1.25, 0) * 1.2, 4)}px`);
+    const bg = document.querySelector('.wallpaper');
+    if (!bg) return;
+    const old = [...bg.children];
+    bg.append(el);
+    // A wallpaper after the first fades in over the one before, which goes once it's covered.
+    if (calm || !old.length) return old.forEach((o) => o.remove());
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease' }).finished.then(() => old.forEach((o) => o.remove()));
+  }
+
+  function read(): { walls: Wall[]; next?: string; last?: string } {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? '');
+      // Saved before walls had their colors, or under another --dim: worked out again.
+      const walls = Array.isArray(saved.walls) && saved.dim === dim ? saved.walls.filter((w: Wall) => w.color && w.art) : [];
+      return { walls, next: saved.next, last: saved.last };
+    } catch {
+      return { walls: [] };
+    }
+  }
+
+  function save(walls: Wall[], next: string, last?: string) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ walls, next, last, dim }));
+    } catch {}
+  }
+
+  let walls: Wall[] = [];
+  /** On screen now, and the one a reload or the shuffle button shows next: never the same. */
+  let current: Wall | undefined;
+  let next: Wall | undefined;
+  const warn = (err: unknown) => console.warn('Background failed', err);
+
+  async function display(wall: Wall) {
+    current = wall;
+    paint(wall);
+    const media = await open(wall);
+    // Pressed again while this one loaded: the newer one shows instead.
+    if (current === wall) show(media);
+  }
+
+  /** Lines up the one after the one on screen, keeps that for a reload, and fetches it ahead. */
+  function queue() {
+    next = after(current?.id);
+    if (!next) return;
+    save(walls, next.id, current?.id);
+    // Fetched ahead so it shows at once; a video is left until then, being large.
+    const ahead = next;
+    if (!ahead.video || calm) open(ahead).then(() => next === ahead && save(walls, ahead.id, current?.id), () => {});
+  }
+
+  function shuffle() {
+    const wall = next ?? after(current?.id);
+    if (!wall) return;
+    display(wall).catch(warn);
+    queue();
+  }
+
+  async function main() {
+    const saved = read();
+    const first = saved.walls.length ? null : await fetchBoard([]);
+    walls = first ?? saved.walls;
+    // The one lined up last time, or if it's gone, the one after the last shown (the first, at first).
+    const wall = walls.find((w) => w.id === saved.next) ?? after(saved.last);
+    if (wall) await display(wall).catch(warn);
+    queue();
+    if (first) return;
+    // Then the board again, quietly, in case pins came, went or moved, and the next one with it.
+    walls = await fetchBoard(walls);
+    queue();
+  }
+
+
+  /** The colors of the wallpaper on screen, on the page and the browser bar: again after every page change. */
+  function paint(wall: Wall) {
+    html.dataset.tone = wall.light ? 'light' : 'dark';
+    html.style.backgroundColor = wall.color;
+    wall.art.forEach((c, i) => html.style.setProperty(`--art-${i}`, c));
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = wall.color;
+  }
+
+  document.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest<HTMLButtonElement>('.shuffle');
+    if (!button) return;
+    if (!calm) button.style.setProperty('--turn', `${(Number(button.dataset.turns ?? 0) + 1) * 180}deg`);
+    button.dataset.turns = String(Number(button.dataset.turns ?? 0) + 1);
+    shuffle();
+  });
+  document.addEventListener('astro:after-swap', () => current && paint(current));
+  // Back from a page without it (the plaza): an empty wallpaper shows the one that was on screen.
+  document.addEventListener('astro:page-load', () => {
+    const bg = document.querySelector('.wallpaper');
+    if (bg && !bg.children.length && current) open(current).then(show, warn);
+  });
+
+  main().catch(warn);
+</script>
