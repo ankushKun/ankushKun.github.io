@@ -11,79 +11,17 @@
 // outer edge, so each column's icons line up: a section's plaza block art, a project's own icon, a
 // platform's mark. On a phone they become rows of tabs, each icon over a short caption, in one grid
 // of five so the icons line up down the rows too.
-import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
-import HugeIcon from '../ui/HugeIcon.astro';
 import LinkBadge from '../ui/LinkBadge.astro';
 import { extAttrs, NEW_TAB } from '../../lib/external';
 import { resolveLink } from '../../lib/links';
-import { LOBBY_BUILT, LOBBY_NAV, SITE, SUPPORT } from '../../site';
+import { SITE, SUPPORT } from '../../site';
 
-/** A section's plaza block art, named after its path: /blogs/ is blogs.webp, as a small copy (art/lobby/). */
-const nav = LOBBY_NAV.map((l) => ({ ...l, icon: `/art/lobby/${l.href.replace(/\//g, '')}.webp` }));
-/** Icons kept in public/lobby/ have small copies too; the rest (favicons) are small already. */
-const built = LOBBY_BUILT.map((l) => ({ ...l, icon: l.icon.replace(/^\/lobby\/([\w-]+)\.\w+$/, '/art/lobby/$1.webp') }));
 const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform).badge }));
 ---
 
 <main id="main" class="lobby" data-lobby style={`--pins: ${support.length}`}>
   <img class="lobby-me" src="/mii/me.webp" alt="" width="256" height="256" decoding="async" />
-  <div class="lobby-sides">
-    <div class="lobby-menu">
-      <h1>{SITE.title}</h1>
-      <nav aria-label="Menu">
-        <ul>
-          {
-            nav.map((l) => (
-              <li class:list={[l.wide && 'is-wide']}>
-                <a href={l.href} data-sfx>
-                  <img class="lobby-icon" src={l.icon} alt="" width="48" height="48" decoding="async" />
-                  <span class="lobby-label">{l.label}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </div>
-    <div class="lobby-menu is-built">
-      <nav aria-label="Things I've built">
-        <ul>
-          {
-            built.map((l) => (
-              <li class:list={[l.wide && 'is-wide']}>
-                <a href={l.href} {...extAttrs(l.href)} aria-label={`${l.label} ${NEW_TAB}`} data-sfx>
-                  <img class="lobby-icon" src={l.icon} alt="" width="48" height="48" decoding="async" />
-                  <span class="lobby-label">
-                    <span class="is-full">{l.label}</span>
-                    <span class="is-short">{l.short}</span>
-                  </span>
-                  <HugeIcon icon={ArrowUpRight01Icon} size={12} strokeWidth={2.2} class="lobby-out" />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-      <nav class="lobby-tabs" aria-label="Support">
-        <ul class="lobby-support">
-          {
-            support.map((s) => (
-              <li>
-                <a href={s.url} {...extAttrs(s.url)} aria-label={`${s.platform} ${NEW_TAB}`} data-sfx>
-                  <LinkBadge badge={s.badge} />
-                  <span class="lobby-label">
-                    <span class="is-full">{s.platform}</span>
-                    <span class="is-short">{s.short}</span>
-                  </span>
-                  <HugeIcon icon={ArrowUpRight01Icon} size={12} strokeWidth={2.2} class="lobby-out" />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-    </div>
-  </div>
+  <h1 class="sr-only">{SITE.title}</h1>
   <nav class="lobby-pinned" aria-label="Support">
     <ul>
       {

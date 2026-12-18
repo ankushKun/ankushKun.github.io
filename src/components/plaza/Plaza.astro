@@ -3,11 +3,7 @@
 // WebGL or JavaScript it is only its haze, under the lobby's links (Lobby.astro).
 import '@fontsource/m-plus-1p/latin-500.css';
 import '@fontsource/m-plus-1p/latin-700.css';
-import LinkBadge from '../ui/LinkBadge.astro';
-import { extAttrs, NEW_TAB } from '../../lib/external';
-import { resolveLink } from '../../lib/links';
 import { getPlazaData } from '../../lib/plaza';
-import { SOCIALS } from '../../site';
 
 const data = await getPlazaData();
 const later = [
@@ -15,11 +11,6 @@ const later = [
   ...data.cubes.flatMap((c) => (c.art && !c.feature ? [[c.art, 'image']] : [])),
 ];
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
-const CORNER_SOCIALS = ['GitHub', 'X', 'YouTube', 'Instagram', 'LinkedIn', 'Discord', 'Reddit'];
-const socials = CORNER_SOCIALS.flatMap((name) => {
-  const s = SOCIALS.find((item) => item.platform === name);
-  return s ? [{ ...s, badge: resolveLink(s.url, s.platform).badge }] : [];
-});
 ---
 
 <link rel="preload" href="/fonts/monocraft-latin.otf" as="font" type="font/otf" crossorigin="anonymous" />
@@ -72,18 +63,6 @@ const socials = CORNER_SOCIALS.flatMap((name) => {
   </svg>
   <div class="plaza-who" aria-hidden="true"></div>
   <div class="plaza-corner">
-    {
-      socials.length > 0 && (
-        <nav class="plaza-socials" aria-label="Socials">
-          {socials.map((s) => (
-            <a class="plaza-social" href={s.url} {...extAttrs(s.url)} aria-label={`${s.platform} ${NEW_TAB}`} data-sfx>
-              <LinkBadge badge={s.badge} />
-              <span class="plaza-social-tag">{s.platform}</span>
-            </a>
-          ))}
-        </nav>
-      )
-    }
     <output class="plaza-fps" aria-hidden="true" hidden><span data-fps-val></span><small>FPS</small></output>
   </div>
   <button type="button" class="plaza-start" aria-label="Start">
