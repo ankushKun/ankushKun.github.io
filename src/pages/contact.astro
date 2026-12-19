@@ -1,77 +1,56 @@
 ---
+// Contact, set as type on the wallpaper like About: the intro (content/pages/contact.md), a word on email,
+// the ways to reach me, my socials, and my 88x31 button to link here with.
 import Page from '../layouts/Page.astro';
-import MenuButton from '../components/ui/MenuButton.astro';
-import Friends from '../components/Friends.astro';
-import { AUTHOR, BADGE_HTML, BOOKING_URL, SITE } from '../site';
+import Links from '../components/shell/Links.astro';
+import Badge88 from '../components/shell/Badge88.astro';
+import type { PixelName } from '../icons';
+import { AUTHOR, BOOKING_URL, LANDING_SOCIAL_LABELS, SOCIALS } from '../site';
+
+const reach: { label: string; url: string; icon: PixelName }[] = [
+  { label: 'Write a letter', url: `mailto:${AUTHOR.email}`, icon: 'letter' },
+  { label: 'Book a call', url: BOOKING_URL, icon: 'calendar' },
+  { label: 'Say hi in #general', url: '/apps/chat/', icon: 'chat' },
+];
+const socials = SOCIALS.map((s) => ({ label: LANDING_SOCIAL_LABELS[s.platform] ?? s.platform, url: s.url }));
 ---
 
 <Page id="contact" pageType="ContactPage">
-  <aside class="mii-note greet">
-    <img src="/mii/me-happy.webp" alt="" width="112" height="112" decoding="async" />
-    <div class="bubble">
-      <strong>I read every email myself.</strong> Usually faster than DMs, especially for Construct Computer or 3DS bugs.
-    </div>
-  </aside>
+  <div class="contact">
+    <p class="contact-note light"><strong>I read every email myself.</strong> Usually faster than DMs, especially for Construct Computer or 3DS bugs.</p>
 
-  <div class="mail">
-    <MenuButton href={`mailto:${AUTHOR.email}`} label="Write a letter" />
-    <MenuButton href={BOOKING_URL} label="Book a call" />
-    <MenuButton href="/apps/chat/" label="Say hi in #general" />
-  </div>
+    <section aria-labelledby="reach">
+      <h3 class="rows-heading light" id="reach">Reach me</h3>
+      <Links links={reach} />
+    </section>
 
-  <h2 class="panel-head">Friends</h2>
-  <Friends />
+    <section aria-labelledby="socials">
+      <h3 class="rows-heading light" id="socials">Socials</h3>
+      <Links links={socials} />
+    </section>
 
-  <h2 class="panel-head link-head">Link to me</h2>
-  <div class="badge88" data-snippet={BADGE_HTML}>
-    <img src="/88x31.gif" width="88" height="31" alt={`${SITE.title} 88x31 button`} />
-    <MenuButton label="Copy the HTML" icon="file" />
+    <section aria-labelledby="link-to-me">
+      <h3 class="rows-heading light" id="link-to-me">Link to me</h3>
+      <div class="contact-badge">
+        <Badge88 />
+      </div>
+    </section>
   </div>
 </Page>
 
-<script>
-  function wireBadge() {
-    const box = document.querySelector<HTMLElement>('[data-snippet]');
-    const button = box?.querySelector('button');
-    if (!box || !button || box.dataset.wired) return;
-    box.dataset.wired = '1';
-    button.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(box.dataset.snippet ?? '');
-      const label = button.querySelector('.label');
-      if (label) label.textContent = 'Copied';
-    });
-  }
-  document.addEventListener('astro:page-load', wireBadge);
-</script>
-
 <style>
-  .greet {
-    margin-top: 1.75rem;
+  .contact {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--gap) * 1.5);
+    margin-top: var(--gap);
   }
-
-  .link-head {
-    margin-top: 2.5rem;
+  .contact-note {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
   }
-
-  .badge88 {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    align-items: center;
-    gap: 10px;
-  }
-
-  .badge88 img {
-    width: 176px;
-    height: 62px;
-    image-rendering: -moz-crisp-edges;
-    image-rendering: crisp-edges;
-    image-rendering: pixelated;
-  }
-
-  .mail {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-    margin: 1.5rem 0 2.5rem;
+  .contact-badge {
+    max-width: 260px;
   }
 </style>
