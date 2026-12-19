@@ -106,7 +106,7 @@ async function load() {
       maskAllInputs: true,
       captureCanvas: { recordCanvas: true, canvasFps: 2, canvasQuality: '0.4' },
     },
-    // The standalone sites under ankush.one (3dsDL, sh23ds, mixtunes) send to the same project and
+    // The standalone sites under ankushkun.com (3dsDL, sh23ds, mixtunes) send to the same project and
     // tag their events with `site`. Tagged per event rather than with register(), which would save
     // it in the storage this origin shares and follow the visitor onto those sites. `surface` tells
     // the plaza framed on another site (the X player) apart from visits to the site itself.

@@ -1,6 +1,6 @@
 ---
 title: Privacy
-description: "What ankush.one collects when you visit: PostHog analytics and session recordings, what stays in your browser, the live apps, and third-party embeds."
+description: "What ankushkun.com collects when you visit: PostHog analytics and session recordings, what stays in your browser, the live apps, and third-party embeds."
 updated: 2026-11-28
 ---
 
@@ -35,7 +35,7 @@ A small number of individual project and blog pages embed external content:
 
 ## Standalone project pages
 
-Standalone web apps and project microsites hosted separately under `ankush.one` (such as `/3dsDL/`, `/3dsFM/`, `/sh23ds/`, `/newtab-mii-plaza/`, `/mixtunes/`, and `/animedoro-timer/`) are built and maintained in their own repositories and may have their own storage or analytics settings.
+Standalone web apps and project microsites hosted separately under `ankushkun.com` (such as `/3dsDL/`, `/3dsFM/`, `/sh23ds/`, `/newtab-mii-plaza/`, `/mixtunes/`, and `/animedoro-timer/`) are built and maintained in their own repositories and may have their own storage or analytics settings.
 
 ## Analytics
 

@@ -9,7 +9,7 @@ cover: ./cover.jpg
 coverAlt: "Animedoro timer graphic: study for 40 minutes, then watch one episode"
 links:
   - label: "Animedoro Timer"
-    url: "https://ankush.one/animedoro-timer/"
+    url: "https://ankushkun.com/animedoro-timer/"
   - label: "GitHub"
     url: "https://github.com/ankushKun/animedoro-timer"
 ---

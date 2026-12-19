@@ -8,7 +8,7 @@ export function homeFiles(nick: string): Record<string, string> {
   return {
     '.motd': `
   .--------------------------------.
-  |  ankush.one                    |
+  |  ankushkun.com                    |
   |  Linux 5.6, BusyBox, 64 MB     |
   |  running in your browser tab   |
   '--------------------------------'
@@ -92,7 +92,7 @@ rm -rf node_modules && pnpm install
 
 int main(void) {
     /* There is no compiler in here. This file is just for looking at. */
-    puts("hello from ankush.one");
+    puts("hello from ankushkun.com");
     return 0;
 }
 `,

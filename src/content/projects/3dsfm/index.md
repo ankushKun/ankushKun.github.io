@@ -7,7 +7,7 @@ status: active
 stack: ["C++17", "libctru", "Citro2D", "Citro3D", "NDSP"]
 links:
   - label: "3dsFM"
-    url: "https://ankush.one/3dsFM/"
+    url: "https://ankushkun.com/3dsFM/"
   - label: "GitHub"
     url: "https://github.com/ankushKun/3dsFM"
 cover: ./cover.jpg

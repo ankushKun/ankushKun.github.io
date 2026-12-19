@@ -10,9 +10,9 @@ status: active
 stack: ["Astro", "TypeScript", "Cloudflare Workers", "MCP", "Transformers.js", "MobileCLIP"]
 links:
   - label: "Browse styles"
-    url: "https://internetaesthetics.com/?utm_source=ankush.one&utm_medium=referral&utm_campaign=project"
+    url: "https://internetaesthetics.com/?utm_source=ankushkun.com&utm_medium=referral&utm_campaign=project"
   - label: "Set up your agent"
-    url: "https://internetaesthetics.com/agents/?utm_source=ankush.one&utm_medium=referral&utm_campaign=project"
+    url: "https://internetaesthetics.com/agents/?utm_source=ankushkun.com&utm_medium=referral&utm_campaign=project"
   - label: "MCP endpoint"
     url: "https://internetaesthetics.com/mcp"
   - label: "GitHub"

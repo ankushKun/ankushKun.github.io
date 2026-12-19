@@ -1,5 +1,5 @@
 // The site's small API (src/index.js): the chat's GIF search and the latest post on X, at api.ankush.one
-// and its workers.dev address. Nothing of it sits on ankush.one itself, which is GitHub Pages.
+// and its workers.dev address. Nothing of it sits on ankushkun.com itself, which is GitHub Pages.
 // Deploy from this folder with the Cloudflare CLI: `pnpm run deploy` (cf deploy --profile ankush).
 // The Worker keeps its first name, ankush-gif-proxy, so its workers.dev address and secret stay put.
 import { bindings, defineConfig } from 'cf/config';

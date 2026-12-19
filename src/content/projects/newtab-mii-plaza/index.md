@@ -10,13 +10,13 @@ status: active
 stack: ["TypeScript", "WXT", "Three.js", "WebGL", "FFL.js", "Chrome Extension", "Firefox Add-on"]
 links:
   - label: "New Tab Mii Plaza"
-    url: "https://ankush.one/newtab-mii-plaza/"
+    url: "https://ankushkun.com/newtab-mii-plaza/"
   - label: "Chrome Web Store"
     url: "https://chromewebstore.google.com/detail/iomoadjdgikohalaohjpabppalbomibk"
   - label: "GitHub"
     url: "https://github.com/ankushKun/newtab-mii-plaza"
   - label: "Support"
-    url: "https://ankush.one/newtab-mii-plaza/support/"
+    url: "https://ankushkun.com/newtab-mii-plaza/support/"
 faq:
   - q: "Which browsers does New Tab Mii Plaza work in?"
     a: "Chrome and browsers built on it, like Edge, Brave, Opera and Vivaldi, install it from the Chrome Web Store. Firefox 140 or newer is supported too and installs from the project page while the Firefox Add-ons listing is in review. Safari and phones aren't supported."

@@ -1,5 +1,5 @@
 // The site's small API, at api.ankush.one (and its workers.dev address). Nothing of it sits on
-// ankush.one itself, which is GitHub Pages.
+// the site itself, which is GitHub Pages.
 //
 // /gif/search, /gif/trending: the chat's GIF search (src/components/chat/gifs.ts), forwarded to Klipy's
 // v2 API with the key added here, so it never reaches the page. Browsers on other sites get a 403.
@@ -11,7 +11,8 @@
 // Cloudflare location (browsers are told ten minutes), and the newest good list is kept for a month,
 // served when every source is down. Open to any origin: it's public.
 
-const SITE = 'https://ankush.one';
+// ankush.one now redirects to ankushkun.com; it stays here for tabs opened before the move.
+const SITES = ['https://ankushkun.com', 'https://ankush.one'];
 const KLIPY = 'https://api.klipy.com/v2';
 // Only the copies gifs.ts reads, which keeps each page of results small.
 const FORMATS = 'tinygif,nanogif,mediumgif,gif,mp4,loopedmp4';
@@ -31,13 +32,15 @@ const MONTH = 30 * 24 * HOUR;
 const FRESH = 'https://api.ankush.one/x/recent';
 const LAST_GOOD = 'https://api.ankush.one/x/recent/last-good';
 
-const cors = { 'Access-Control-Allow-Origin': SITE, 'Access-Control-Allow-Methods': 'GET', Vary: 'Origin' };
+const corsFor = (site) => ({ 'Access-Control-Allow-Origin': site, 'Access-Control-Allow-Methods': 'GET', Vary: 'Origin' });
 const open = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET' };
 
-const fromSite = (req) => {
+/** The site a request comes from, or undefined for any other page. */
+const siteOf = (req) => {
   const origin = req.headers.get('Origin');
-  if (origin) return origin === SITE;
-  return (req.headers.get('Referer') ?? '').startsWith(`${SITE}/`);
+  if (origin) return SITES.find((site) => site === origin);
+  const referer = req.headers.get('Referer') ?? '';
+  return SITES.find((site) => referer.startsWith(`${site}/`));
 };
 
 const json = (body, maxAge, status = 200) =>
@@ -58,7 +61,7 @@ function shape(post) {
 
 /** The newest original posts from FxTwitter's timeline; throws if it fails or comes back empty. */
 async function fromTimeline() {
-  const res = await fetch(`https://api.fxtwitter.com/2/profile/${HANDLE}/statuses`, { headers: { 'User-Agent': 'ankush.one' } });
+  const res = await fetch(`https://api.fxtwitter.com/2/profile/${HANDLE}/statuses`, { headers: { 'User-Agent': 'ankushkun.com' } });
   if (!res.ok) throw new Error(`FxTwitter answered ${res.status}`);
   const posts = (await res.json()).results ?? [];
   if (!posts.length) throw new Error('FxTwitter gave no posts');
@@ -170,7 +173,9 @@ export default {
 
     const route = ROUTES[url.pathname];
     if (!route) return new Response('Not found', { status: 404 });
-    if (!fromSite(req)) return new Response('Forbidden', { status: 403 });
+    const site = siteOf(req);
+    if (!site) return new Response('Forbidden', { status: 403 });
+    const cors = corsFor(site);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Max-Age': '86400' } });
     if (req.method !== 'GET') return new Response('Method not allowed', { status: 405, headers: cors });
 

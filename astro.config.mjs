@@ -6,7 +6,7 @@ import { externalLinks } from './src/lib/external-links.ts';
 import { GIF_PROXY } from './src/site.ts';
 
 export default defineConfig({
-  site: 'https://ankush.one',
+  site: 'https://ankushkun.com',
   // Links out of the site open in a new tab (src/lib/external.ts).
   markdown: { processor: satteri({ hastPlugins: [externalLinks] }) },
   // Pages load ahead on hover, so moving between them starts the moment you click.
@@ -182,14 +182,14 @@ export default defineConfig({
     // The repo is public, so shipping maps costs nothing and lets errors and devtools point at source.
     build: { sourcemap: true },
     server: {
-      // The chat's GIF search in dev: the GIF proxy only answers ankush.one, so the dev server
-      // asks it as ankush.one (GIF_PROXY in src/site.ts, src/components/chat/gifs.ts).
+      // The chat's GIF search in dev: the GIF proxy only answers ankushkun.com, so the dev server
+      // asks it as ankushkun.com (GIF_PROXY in src/site.ts, src/components/chat/gifs.ts).
       proxy: {
         '/__gif': {
           target: GIF_PROXY,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/__gif/, '/gif'),
-          headers: { Origin: 'https://ankush.one', Referer: 'https://ankush.one/apps/chat/' },
+          headers: { Origin: 'https://ankushkun.com', Referer: 'https://ankushkun.com/apps/chat/' },
         },
       },
     },
