@@ -1,7 +1,18 @@
 ---
+// The 404 page, in the shell like every other page. It reads the address it was sent to as words, asks the
+// site's AI Search (SEARCH_API) for pages like them, offers the closest known page as "did you mean", and
+// lets you search for something else; the browser side is scripts/not-found.ts. The newest entries are
+// under it for when search finds nothing, can't be reached, or JavaScript is off.
 import Base from '../layouts/Base.astro';
-import BackButton from '../components/ui/BackButton.astro';
-import { CASED_SITES } from '../site';
+import Rows from '../components/shell/Rows.astro';
+import { CASED_SITES, SEARCH_API } from '../site';
+import { formatDate, getAllEntries, isoDate, urlOf, type Section } from '../lib/content';
+
+const TAG: Record<Section, string> = { blog: 'blog', projects: 'project', timeline: 'timeline' };
+const recent = (await getAllEntries())
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5)
+  .map((e) => ({ href: urlOf(e), tag: TAG[e.collection], title: e.data.title, meta: formatDate(e.data.date), iso: isoDate(e.data.date) }));
 ---
 
 <Base title="Page not found" description="This page does not exist." noindex>
@@ -17,99 +28,108 @@ import { CASED_SITES } from '../site';
       if (to !== path) location.replace(to + location.search + location.hash);
     </script>
   </Fragment>
-  <div class="lost" data-not-found>
-    <div class="say">
-      <span class="tag">404</span>
-      <h1>Nothing at this URL</h1>
+
+  <div class="lost" data-not-found data-search={SEARCH_API}>
+    <header class="page-head">
+      <h2 class="page-title light">Page not found</h2>
+      <p class="page-intro light">
+        Nothing lives at <code data-lost-path>this address</code>.<span data-lost-suggest hidden></span>
+      </p>
+    </header>
+
+    <form class="lost-form" role="search" data-lost-form hidden>
+      <input type="search" name="q" aria-label="Search the site" placeholder="search the site" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+      <button type="submit">search</button>
+    </form>
+
+    <section class="lost-found" aria-live="polite" data-lost-found hidden>
+      <h3 class="rows-heading light">Maybe one of these</h3>
+      <ol class="rows" data-lost-list></ol>
+    </section>
+
+    <div data-lost-recent>
+      <Rows groups={[{ heading: 'Recent', rows: recent }]} />
     </div>
-    <img src="/mii/me-lost.webp" alt="" width="360" height="470" class="mii" />
-    <BackButton href="/plaza/" label="Plaza" />
   </div>
 </Base>
 
+<script>
+  import '../scripts/not-found';
+</script>
+
 <style>
   .lost {
-    display: grid;
-    justify-items: center;
-    gap: 10px;
-    padding-top: 6vh;
-    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .page-head {
+    margin-bottom: 0;
+  }
+  code {
+    font: 0.95em 'JetBrains Mono', ui-monospace, monospace;
+    overflow-wrap: anywhere;
+  }
+  .page-intro :global(a) {
+    color: var(--shell-hover);
   }
 
-  /* A speech bubble over the lost Mii's head. */
-  .say {
-    position: relative;
-    padding: 20px 30px;
-    border-radius: 24px;
-    background: var(--color-raise);
-    box-shadow:
-      var(--rim),
-      0 10px 24px -12px light-dark(rgb(30 50 60 / 0.4), rgb(0 0 0 / 0.6));
-    /* Out of its tail, above the lost Mii. */
-    transform-origin: 50% calc(100% + 9px);
-    animation: say 0.5s var(--ease-spring) 0.15s both;
+  /* One field and its button, square and outlined like the shell's other furniture. */
+  .lost-form {
+    display: flex;
+  }
+  .lost-form input,
+  .lost-form button {
+    height: 40px;
+    border: 1px solid var(--shell-line);
+    background: rgb(0 0 0 / 0.3);
+    color: var(--color-ink);
+    font: 14px 'JetBrains Mono', ui-monospace, monospace;
+  }
+  .lost-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 12px;
+    border-right: 0;
+    border-radius: 0;
+  }
+  .lost-form input::placeholder {
+    color: var(--ink-soft);
+  }
+  .lost-form input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .lost-form input:focus-visible {
+    outline-offset: -1px;
+  }
+  .lost-form button {
+    padding: 0 16px;
+  }
+  .lost-form button:is(:hover, :focus-visible) {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--shell-hover);
   }
 
-  .say::after {
-    content: '';
-    position: absolute;
-    bottom: -9px;
-    left: 50%;
-    width: 18px;
-    height: 18px;
-    border-radius: 0 0 4px;
-    background: inherit;
-    box-shadow: 1px 1px 0 light-dark(rgb(55 70 78 / 0.2), rgb(0 0 0 / 0.6));
-    translate: -50% 0;
-    rotate: 45deg;
+  /* While search answers: dim bars where its rows will be. */
+  .lost-found :global(.rows-wait) {
+    height: 1em;
+    margin: 0.45em 0;
+    background: rgb(255 255 255 / 0.08);
+    animation: wait 1.2s ease-in-out infinite alternate;
   }
-
-  .tag {
-    position: absolute;
-    top: -11px;
-    left: 20px;
-    padding: 0 0.85em;
-    border-radius: 99px;
-    background: var(--color-tag);
-    color: #fff;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1.85;
+  .lost-found :global(.rows-wait:nth-child(2n)) {
+    width: 78%;
   }
-
-  h1 {
-    font-size: 1.5rem;
-    font-weight: 800;
+  .lost-found :global(.rows-none) {
+    color: var(--ink-soft);
   }
-
-  .mii {
-    width: min(200px, 26vh, 50vw);
-    height: auto;
-    margin: 4px 0 10px;
-    filter: drop-shadow(0 18px 10px rgb(30 50 60 / 0.18));
-    animation: wobble 3.2s ease-in-out infinite;
-    transform-origin: 50% 100%;
-  }
-
-  @keyframes say {
-    from {
-      opacity: 0;
-      scale: 0.82;
+  @keyframes wait {
+    to {
+      opacity: 0.4;
     }
   }
-
-  @keyframes wobble {
-    25% {
-      rotate: -3deg;
-    }
-    75% {
-      rotate: 3deg;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .mii,
-    .say {
+    .lost-found :global(.rows-wait) {
       animation: none;
     }
   }

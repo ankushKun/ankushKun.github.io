@@ -140,9 +140,11 @@ export const GIF_PROXY = 'https://api.ankushkun.com';
 
 /**
  * Search for agents: the API's /.well-known/search, which answers `?q=` with Markdown results from the site's
- * Cloudflare AI Search index. Every page names it in the agent:* meta tags, and llms.txt lists it.
+ * Cloudflare AI Search index (or JSON with `&format=json`, for the 404 page). Every page names it in the
+ * agent:* meta tags, and llms.txt lists it.
  */
-export const AGENT_SEARCH = `${GIF_PROXY}/.well-known/search?q={query}`;
+export const SEARCH_API = `${GIF_PROXY}/.well-known/search`;
+export const AGENT_SEARCH = `${SEARCH_API}?q={query}`;
 
 /**
  * PostHog analytics (src/scripts/analytics.ts): the EU project's key, the first-party proxy that

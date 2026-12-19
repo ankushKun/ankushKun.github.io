@@ -197,52 +197,65 @@ async function recent(ctx) {
 // the right page first or second for nine, where the reranker buried exact titles.
 const SEARCH_RESULTS = 8;
 const SEARCH_CACHE = 600;
-const SEARCH_VERSION = 2;
+const SEARCH_VERSION = 3;
 
 async function search(url, env, ctx) {
   const q = (url.searchParams.get('q') ?? '').trim().replace(/\s+/g, ' ').slice(0, 300);
-  const md = (text, status = 200, maxAge = SEARCH_CACHE) =>
-    new Response(text, {
+  // Markdown for agents; `format=json` gives the site's own pages (the 404's suggestions) the same results as data.
+  const asJson = url.searchParams.get('format') === 'json';
+  const reply = (body, status = 200, maxAge = SEARCH_CACHE) =>
+    new Response(asJson ? JSON.stringify(body) : body, {
       status,
-      headers: { ...open, 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': `public, max-age=${maxAge}`, 'X-Robots-Tag': 'noindex' },
+      headers: {
+        ...open,
+        'Content-Type': asJson ? 'application/json' : 'text/markdown; charset=utf-8',
+        'Cache-Control': `public, max-age=${maxAge}`,
+        'X-Robots-Tag': 'noindex',
+      },
     });
-  if (!q) return md('# Search ankushkun.com\n\nAdd `?q=` with keywords or a question, for example `?q=3ds homebrew`.\n', 400, 0);
+  if (!q) return reply(asJson ? { error: 'Missing q' } : '# Search ankushkun.com\n\nAdd `?q=` with keywords or a question, for example `?q=3ds homebrew`.\n', 400, 0);
   // Bump SEARCH_VERSION when the search options change, so no answer from the old ones is served.
-  const key = `https://api.ankushkun.com/.well-known/search?v=${SEARCH_VERSION}&q=${encodeURIComponent(q.toLowerCase())}`;
+  const key = `https://api.ankushkun.com/.well-known/search?v=${SEARCH_VERSION}${asJson ? '&format=json' : ''}&q=${encodeURIComponent(q.toLowerCase())}`;
   const hit = await caches.default.match(key);
   if (hit) return hit;
   let chunks;
   try {
     ({ chunks } = await env.SEARCH.search({ query: q, ai_search_options: { retrieval: { max_num_results: 20 }, query_rewrite: { enabled: false }, reranking: { enabled: false } } }));
   } catch {
-    return md('# Search is unavailable\n\nTry again in a minute, or read https://ankushkun.com/llms.txt.\n', 503, 0);
+    return reply(asJson ? { error: 'Search is unavailable' } : '# Search is unavailable\n\nTry again in a minute, or read https://ankushkun.com/llms.txt.\n', 503, 0);
   }
   const best = new Map();
   for (const c of chunks) if (!best.has(c.item.key) || best.get(c.item.key).score < c.score) best.set(c.item.key, c);
-  const pages = [...best.values()].sort((a, b) => b.score - a.score).slice(0, SEARCH_RESULTS);
-  const body = pages.length
-    ? pages
-        .map(({ item, text }) => {
-          const meta = item.metadata ?? {};
-          // Images say nothing to an agent, and a relative link only works on its own page.
-          const excerpt = text
-            .replace(/^---[\s\S]*?---\s*/, '')
-            .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-            .replace(/\]\(([^)\s]+)\)/g, (all, href) => {
-              try {
-                return `](${new URL(href, item.key).href})`;
-              } catch {
-                return all;
-              }
-            })
-            .trim()
-            .slice(0, 700);
-          const title = String(meta.title || item.key).replace(/&(amp|lt|gt|quot|#39);/g, (e, n) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[n]);
-          return `## [${title}](${item.key})\n\n${meta.description ? `${meta.description}\n\n` : ''}${excerpt}\n`;
+  const pages = [...best.values()]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, SEARCH_RESULTS)
+    .map(({ item, text, score }) => {
+      const meta = item.metadata ?? {};
+      // Images say nothing to an agent, and a relative link only works on its own page.
+      const excerpt = text
+        .replace(/^---[\s\S]*?---\s*/, '')
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+        .replace(/\]\(([^)\s]+)\)/g, (all, href) => {
+          try {
+            return `](${new URL(href, item.key).href})`;
+          } catch {
+            return all;
+          }
         })
-        .join('\n')
-    : 'Nothing on the site matches. Try other words, or read https://ankushkun.com/llms.txt.\n';
-  const res = md(`# Search results for "${q.replace(/"/g, "'")}" on ankushkun.com\n\n${body}`);
+        .trim()
+        .slice(0, 700);
+      const title = String(meta.title || item.key).replace(/&(amp|lt|gt|quot|#39);/g, (e, n) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[n]);
+      return { url: item.key, title, description: meta.description ?? '', excerpt, score: Math.round(score * 1000) / 1000 };
+    });
+  const res = asJson
+    ? reply({ query: q, results: pages })
+    : reply(
+        `# Search results for "${q.replace(/"/g, "'")}" on ankushkun.com\n\n${
+          pages.length
+            ? pages.map((p) => `## [${p.title}](${p.url})\n\n${p.description ? `${p.description}\n\n` : ''}${p.excerpt}\n`).join('\n')
+            : 'Nothing on the site matches. Try other words, or read https://ankushkun.com/llms.txt.\n'
+        }`,
+      );
   ctx.waitUntil(caches.default.put(key, res.clone()));
   return res;
 }
