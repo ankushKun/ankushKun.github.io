@@ -14,31 +14,51 @@
   --edge: 48px;
   /* How bright the picture is kept, so what's in front of it stands out. */
   --dim: 0.27;
+  /* Text on the wallpaper, strong to faint. Strength is set by color, never opacity: with plus-lighter
+     (multiply on a light wallpaper) the letters add light to the picture instead of letting it show
+     through them, so its lines never cut across words. */
+  --ink: #ececec;
+  --ink-mid: #b8b8b8;
+  --ink-soft: #8a8a8a;
   /* The title's colors until a wallpaper gives its own (Wall.art, below). */
   --art-0: #ffffff;
   --art-1: #c4d3e2;
   --art-2: #8a9db3;
   --art-3: #56687e;
+  --art-4: #3a4a5e;
   min-height: 100%;
   background: #000;
 }
+/* The wallpaper fills the whole window: no strip kept for a scrollbar (global.css keeps one for the TV),
+   and no scrollbar drawn over it. The page still scrolls by wheel, touch and keyboard. */
+:root[data-shell] {
+  scrollbar-gutter: auto;
+  scrollbar-width: none;
+}
+:root[data-shell]::-webkit-scrollbar {
+  display: none;
+}
 /* The pin, softened by --soft (set by how far it is stretched past its own pixels) under a fine
-   grain, so a small picture reads as film rather than as blur. */
+   grain, so a small picture reads as film rather than as blur. A busy one (--busy, 0 to 1, from
+   src/lib/wallpapers.ts) is softened and dimmed a little more, so its lines don't fight the text. */
 :root[data-shell] .wallpaper {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
 }
-/* Every wallpaper reaches the same way past the edges (enough for the strongest blur, 4px), so one
+/* Every wallpaper reaches the same way past the edges (enough for the strongest blur, 7px), so one
    never frames a little closer than the one before it. */
 :root[data-shell] .wallpaper > * {
   position: absolute;
-  inset: -12px;
-  width: calc(100% + 24px);
-  height: calc(100% + 24px);
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  /* Past the base styles' cap at the container's width, which left the reach short on the right. */
+  max-width: none;
+  max-height: none;
   object-fit: cover;
-  filter: blur(var(--soft, 0px)) brightness(var(--dim));
+  filter: blur(calc(var(--soft, 0px) + var(--busy, 0) * 3px)) brightness(calc(var(--dim) * (1 - var(--busy, 0) * 0.25)));
 }
 :root[data-shell] .wallpaper::after {
   content: '';
@@ -74,10 +94,14 @@
   margin: 0 auto;
 }
 :root[data-shell][data-tone='light'] {
+  --ink: #1c1c1c;
+  --ink-mid: #4a4a4a;
+  --ink-soft: #707070;
   --art-0: #1a1c2c;
   --art-1: #3a4658;
   --art-2: #6b7a8f;
   --art-3: #9aa8b8;
+  --art-4: #b8c6d6;
 }
 :root[data-shell] .title path {
   transition: fill 0.6s ease;
@@ -116,13 +140,10 @@
   color: #b13e53;
 }
 :root[data-shell] .light {
-  color: #fff;
-  opacity: 0.8;
+  color: var(--ink);
   mix-blend-mode: plus-lighter;
 }
 :root[data-shell][data-tone='light'] .light {
-  color: #000;
-  opacity: 0.7;
   mix-blend-mode: multiply;
 }
 
@@ -144,6 +165,11 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px var(--gap);
+}
+/* A page that lists the socials itself (a section headed #socials: About, Contact) doesn't repeat them
+   in the footer. */
+:root[data-shell]:has(#socials) .shell-socials {
+  display: none;
 }
 :root[data-shell] .shell-nav a {
   display: flex;
@@ -444,9 +470,8 @@
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--ink-soft);
   font: 13px 'JetBrains Mono', ui-monospace, monospace;
-  opacity: 0.6;
   cursor: pointer;
 }
 :root[data-shell] .filter::before {
@@ -495,7 +520,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   font: 13px 'JetBrains Mono', ui-monospace, monospace;
-  opacity: 0.6;
+  color: var(--ink-soft);
 }
 :root[data-shell] .rows-title {
   overflow: hidden;
@@ -506,7 +531,7 @@
   margin-left: auto;
   padding-left: 0.9rem;
   font: 13px 'JetBrains Mono', ui-monospace, monospace;
-  opacity: 0.6;
+  color: var(--ink-soft);
 }
 :root[data-shell] .rows a:is(:hover, :focus-visible) .rows-title {
   color: var(--shell-hover);

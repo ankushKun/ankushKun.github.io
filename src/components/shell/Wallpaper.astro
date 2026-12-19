@@ -1,14 +1,18 @@
 ---
 // The wallpaper behind every page but the plaza: a pin from the Pinterest board (BACKGROUND_BOARD in
-// src/site.ts), in the board's order, dimmed by --dim, with a button in the top right corner for the next
-// one. It is kept across page changes (transition:persist), and its colors (the page, the browser bar,
-// the title's --art-*) are set again after each one, as the router resets <html>.
+// src/site.ts), in the board's order, dimmed by --dim, the next one every minute or with the button in the
+// top right corner. It is kept across page changes (transition:persist), and its colors (the page, the
+// browser bar, the title's --art-*) are set again after each one, as the router resets <html>. How busy
+// each pin is and its color come from the build (src/lib/wallpapers.ts).
 import Icon from '../ui/Icon.astro';
+import { wallpaperLooks } from '../../lib/wallpapers';
+
+const looks = await wallpaperLooks();
 ---
 
-<div class="wallpaper" transition:persist="wallpaper"></div>
+<div class="wallpaper" data-looks={JSON.stringify(looks)} transition:persist="wallpaper"></div>
 <button class="shuffle light" type="button" aria-label="Another wallpaper" transition:persist="shuffle">
-  <Icon name="arrow-reload-horizontal" />
+  <Icon name="arrow-reload-horizontal" size={18} />
 </button>
 <script is:inline>
   // Before anything is drawn: the wallpaper this load shows was picked last time (see below), so the
@@ -36,6 +40,7 @@ import Icon from '../ui/Icon.astro';
 
 <script>
   import { BACKGROUND_BOARD } from '../../site';
+  import type { WallLook } from '../../lib/wallpapers';
 
   // The wallpaper: the board's pins in the board's own order, one after another and round again.
   // Pinterest turns an uploaded GIF into a video, which only the pin's details list, so an animated
@@ -55,11 +60,15 @@ import Icon from '../ui/Icon.astro';
   type Wall = { id: string; base: string; ext?: string; video?: string; color: string; light: boolean; art: string[] };
   type Media = { el: HTMLImageElement | HTMLVideoElement; width: number; height: number };
   const API = 'https://widgets.pinterest.com/v3/pidgets';
+  /** How often the next wallpaper comes on its own (not with motion turned down). */
+  const EVERY = 60_000;
   const KEY = 'wallpapers';
   const EXTS = ['gif', 'jpg', 'png', 'webp'];
   const html = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dim = Number(getComputedStyle(html).getPropertyValue('--dim'));
+  /** Each pin's look as the build saw it (src/lib/wallpapers.ts): how busy, and its color. */
+  const looks: Record<string, WallLook> = JSON.parse(document.querySelector<HTMLElement>('.wallpaper')?.dataset.looks || '{}');
   /** The pin after `id` in the board's order, back to the first after the last (or if `id` is gone). */
   const after = (id?: string) => walls[(walls.findIndex((w) => w.id === id) + 1) % walls.length];
 
@@ -89,8 +98,15 @@ import Icon from '../ui/Icon.astro';
       // Its main color as dimmed on screen, for the page and the browser bar while it loads.
       color: `rgb(${[r, g, b].map((c) => Math.round((c || 0) * dim)).join(' ')})`,
       light,
-      art: artColors(r || 0, g || 0, b || 0, light),
+      art: artOf(pin.id, r || 0, g || 0, b || 0, light),
     };
+  }
+
+  /** The title's colors for a pin: from its own color as the build read it, else Pinterest's dominant one. */
+  function artOf(id: string, r: number, g: number, b: number, light: boolean) {
+    const look = looks[id];
+    const [h, sat] = look ? [look.hue, look.sat] : hueOf(r, g, b);
+    return artColors(h, sat, light);
   }
 
   /** Hue and saturation (0 to 100) of a color. */
@@ -101,7 +117,7 @@ import Icon from '../ui/Icon.astro';
     const d = max - min;
     const l = (max + min) / 2;
     if (!d) return [0, 0];
-    const s = d / (1 - Math.abs(2 * l - 1));
+    const s = d / (1 - Math.abs(2 * l - 1) || 1);
     const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
     return [Math.round((h * 60 + 360) % 360), Math.round(s * 100)];
   }
@@ -109,14 +125,45 @@ import Icon from '../ui/Icon.astro';
   /**
    * The title's four colors, from the wallpaper's own: letters close to white (dark ink on a light
    * wallpaper) with a touch of its hue, and the drips stepping through that hue, so the art matches
-   * whatever is behind it. Grey wallpapers still get a little color.
+   * whatever is behind it. A grey wallpaper (under 10% saturation) gets grey art: its hue is only noise,
+   * and black's is 0, which would make it red.
    */
-  function artColors(r: number, g: number, b: number, light: boolean) {
-    const [h, sat] = hueOf(r, g, b);
-    const s = Math.round(Math.min(Math.max(sat * 1.2, 30), 80));
-    return light
-      ? [`hsl(${h} 30% 12%)`, `hsl(${h} ${s}% 30%)`, `hsl(${h} ${s}% 42%)`, `hsl(${h} ${s}% 56%)`]
-      : [`hsl(${h} 40% 97%)`, `hsl(${h} ${s}% 82%)`, `hsl(${h} ${s}% 66%)`, `hsl(${h} ${s}% 50%)`];
+  function artColors(h: number, sat: number, light: boolean) {
+    const s = sat < 10 ? 0 : Math.round(Math.min(Math.max(sat * 1.2, 30), 80));
+    const ink: [number, number, number] = light ? [h, s ? 30 : 0, 12] : [h, s ? 40 : 0, 97];
+    const art = light
+      ? [`hsl(${h} ${s}% 30%)`, `hsl(${h} ${s}% 42%)`, `hsl(${h} ${s}% 56%)`]
+      : [`hsl(${h} ${s}% 82%)`, `hsl(${h} ${s}% 66%)`, `hsl(${h} ${s}% 50%)`];
+    return [`hsl(${ink[0]} ${ink[1]}% ${ink[2]}%)`, ...art, marker(h, s, ink, light)];
+  }
+
+  /** A color's relative luminance (WCAG), from hue, saturation and lightness. */
+  function luminance(h: number, s: number, l: number) {
+    const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+    const f = (n: number) => {
+      const k = (n + h / 30) % 12;
+      const c = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * f(0) + 0.7152 * f(8) + 0.0722 * f(4);
+  }
+
+  /**
+   * The highlighter's color (--art-4): the wallpaper's hue, as vivid as it allows, as light as it can be on
+   * a dark wallpaper (as dark as it can be on a light one) while the highlighted words, in the title's ink,
+   * stand out on it by a contrast of at least 5.5 to 1, past what's needed so the picture showing through the
+   * page's blend doesn't take it under. Green and yellow come out much darker than blue, being brighter.
+   */
+  function marker(h: number, s: number, ink: [number, number, number], light: boolean) {
+    const sat = s ? Math.max(s, 55) : 0;
+    const text = luminance(...ink);
+    const contrast = (l: number) => {
+      const m = luminance(h, sat, l);
+      return (Math.max(text, m) + 0.05) / (Math.min(text, m) + 0.05);
+    };
+    let l = light ? 55 : 50;
+    while (contrast(l) < 5.5 && l > 8 && l < 95) l += light ? 1 : -1;
+    return `hsl(${h} ${sat}% ${l}%)`;
   }
 
   /** The board as it is now: what's already known is kept, and new pins are asked about in one go. */
@@ -147,13 +194,14 @@ import Icon from '../ui/Icon.astro';
     return (tries[i] as PromiseFulfilledResult<Media>).value;
   }
 
-  function show({ el, width, height }: Media) {
+  function show({ el, width, height }: Media, wall: Wall) {
+    const bg = document.querySelector<HTMLElement>('.wallpaper');
+    if (!bg) return;
     // Screen pixels per picture pixel once it covers the window: past 1.25 it starts to look soft.
     const stretch = Math.max(innerWidth / width, innerHeight / height) * devicePixelRatio;
     // Each picture keeps its own, so the one fading out doesn't change as the next comes in.
     el.style.setProperty('--soft', `${Math.min(Math.max(stretch - 1.25, 0) * 1.2, 4)}px`);
-    const bg = document.querySelector('.wallpaper');
-    if (!bg) return;
+    el.style.setProperty('--busy', String(looks[wall.id]?.busy ?? 0));
     const old = [...bg.children];
     bg.append(el);
     // A wallpaper after the first fades in over the one before, which goes once it's covered.
@@ -165,7 +213,7 @@ import Icon from '../ui/Icon.astro';
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? '');
       // Saved before walls had their colors, or under another --dim: worked out again.
-      const walls = Array.isArray(saved.walls) && saved.dim === dim ? saved.walls.filter((w: Wall) => w.color && w.art) : [];
+      const walls = Array.isArray(saved.walls) && saved.dim === dim ? saved.walls.filter((w: Wall) => w.color && w.art?.length === 5) : [];
       return { walls, next: saved.next, last: saved.last };
     } catch {
       return { walls: [] };
@@ -189,7 +237,7 @@ import Icon from '../ui/Icon.astro';
     paint(wall);
     const media = await open(wall);
     // Pressed again while this one loaded: the newer one shows instead.
-    if (current === wall) show(media);
+    if (current === wall) show(media, wall);
   }
 
   /** Lines up the one after the one on screen, keeps that for a reload, and fetches it ahead. */
@@ -207,16 +255,29 @@ import Icon from '../ui/Icon.astro';
     if (!wall) return;
     display(wall).catch(warn);
     queue();
+    cycle();
+  }
+
+  /** The next wallpaper a minute after this one (a press of the button starts the minute again), while the
+      tab is in view and the page has one. Not with motion turned down. */
+  let timer = 0;
+  function cycle() {
+    clearTimeout(timer);
+    if (calm) return;
+    timer = window.setTimeout(() => (document.hidden || !document.querySelector('.wallpaper') ? cycle() : shuffle()), EVERY);
   }
 
   async function main() {
     const saved = read();
     const first = saved.walls.length ? null : await fetchBoard([]);
     walls = first ?? saved.walls;
+    // Kept from an earlier visit: their title colors again, from what this build read of each.
+    for (const w of walls) if (looks[w.id]) w.art = artColors(looks[w.id].hue, looks[w.id].sat, w.light);
     // The one lined up last time, or if it's gone, the one after the last shown (the first, at first).
     const wall = walls.find((w) => w.id === saved.next) ?? after(saved.last);
     if (wall) await display(wall).catch(warn);
     queue();
+    cycle();
     if (first) return;
     // Then the board again, quietly, in case pins came, went or moved, and the next one with it.
     walls = await fetchBoard(walls);
@@ -246,7 +307,8 @@ import Icon from '../ui/Icon.astro';
   // Back from a page without it (the plaza): an empty wallpaper shows the one that was on screen.
   document.addEventListener('astro:page-load', () => {
     const bg = document.querySelector('.wallpaper');
-    if (bg && !bg.children.length && current) open(current).then(show, warn);
+    const wall = current;
+    if (bg && !bg.children.length && wall) open(wall).then((media) => show(media, wall), warn);
   });
 
   main().catch(warn);
