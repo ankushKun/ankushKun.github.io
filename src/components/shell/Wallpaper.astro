@@ -1,6 +1,6 @@
 ---
 // The wallpaper behind every page but the plaza: a pin from the Pinterest board (BACKGROUND_BOARD in
-// src/site.ts), in the board's order, dimmed by --dim, the next one every minute or with the button in the
+// src/site.ts), in an order shuffled on each load, dimmed by --dim, the next one every minute or with the button in the
 // top right corner. It is kept across page changes (transition:persist), and its colors (the page, the
 // browser bar, the title's --art-*) are set again after each one, as the router resets <html>. How busy
 // each pin is and its color come from the build (src/lib/wallpapers.ts).
@@ -42,7 +42,7 @@ const looks = await wallpaperLooks();
   import { BACKGROUND_BOARD } from '../../site';
   import type { WallLook } from '../../lib/wallpapers';
 
-  // The wallpaper: the board's pins in the board's own order, one after another and round again.
+  // The wallpaper: the board's pins in an order shuffled on each load, one after another and round again.
   // Pinterest turns an uploaded GIF into a video, which only the pin's details list, so an animated
   // pin plays that (unless motion is turned down). A still one is shown at its original size, whose
   // extension the API doesn't give, so it is found once and kept. Its pixels can't be read across sites,
@@ -69,8 +69,23 @@ const looks = await wallpaperLooks();
   const dim = Number(getComputedStyle(html).getPropertyValue('--dim'));
   /** Each pin's look as the build saw it (src/lib/wallpapers.ts): how busy, and its color. */
   const looks: Record<string, WallLook> = JSON.parse(document.querySelector<HTMLElement>('.wallpaper')?.dataset.looks || '{}');
-  /** The pin after `id` in the board's order, back to the first after the last (or if `id` is gone). */
-  const after = (id?: string) => walls[(walls.findIndex((w) => w.id === id) + 1) % walls.length];
+  /** This load's order of the pins (by id), shuffled, so no two loads go round the same way. */
+  let order: string[] = [];
+  /** Shuffles the order again, with `keep` (on screen, then lined up) first, as they are. */
+  function reorder(...keep: (string | undefined)[]) {
+    const ids = walls.map((w) => w.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    const first = keep.filter((id): id is string => !!id && ids.includes(id));
+    order = [...new Set([...first, ...ids])];
+  }
+  /** The pin after `id` in this load's order, back to the first after the last (or if `id` is gone). */
+  const after = (id?: string) => {
+    const at = (order.indexOf(id ?? '') + 1) % order.length;
+    return walls.find((w) => w.id === order[at]);
+  };
 
   const load = (src: string) =>
     new Promise<Media>((ok, fail) => {
@@ -273,14 +288,18 @@ const looks = await wallpaperLooks();
     walls = first ?? saved.walls;
     // Kept from an earlier visit: their title colors again, from what this build read of each.
     for (const w of walls) if (looks[w.id]) w.art = artColors(looks[w.id].hue, looks[w.id].sat, w.light);
-    // The one lined up last time, or if it's gone, the one after the last shown (the first, at first).
-    const wall = walls.find((w) => w.id === saved.next) ?? after(saved.last);
+    // The one lined up last time (its colors are already on, see above), or if it's gone, any but the
+    // last shown; then the rest in a new order.
+    const others = walls.filter((w) => w.id !== saved.last);
+    const wall = walls.find((w) => w.id === saved.next) ?? others[Math.floor(Math.random() * others.length)] ?? walls[0];
+    reorder(wall?.id);
     if (wall) await display(wall).catch(warn);
     queue();
     cycle();
     if (first) return;
     // Then the board again, quietly, in case pins came, went or moved, and the next one with it.
     walls = await fetchBoard(walls);
+    reorder(current?.id, next?.id);
     queue();
   }
 
