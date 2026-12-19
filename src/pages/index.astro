@@ -21,9 +21,9 @@ import { resume } from '../data/resume';
 import type { PixelName } from '../icons';
 import portrait from '../assets/home/portrait.png';
 import Title from '../components/shell/Title.astro';
-import { formatDate, getAllEntries, getPage, isoDate, urlOf, type Section } from '../lib/content';
+import { formatDate, getAllEntries, getPage, isoDate, SECTION_PATH, urlOf, type Section } from '../lib/content';
 import { extAttrs, isExternal, NEW_TAB } from '../lib/external';
-import { AUTHOR, BOOKING_URL, BUTTONS_88, MY_BUTTONS_88, LANDING_NAV, LANDING_SOCIAL_LABELS, LANDING_SOCIALS, SOCIALS, SUPPORT } from '../site';
+import { AUTHOR, BACKGROUND_BOARD, BOOKING_URL, BUTTONS_88, MY_BUTTONS_88, LANDING_NAV, LANDING_SOCIAL_LABELS, LANDING_SOCIALS, SOCIALS, SUPPORT } from '../site';
 
 
 // The about line (src/content/pages/landing.md), its Markdown links and formatting (**bold**, *italic*,
@@ -34,6 +34,7 @@ const landing = await getPage('landing');
 const description = landing.data.description;
 const firstParagraph = (landing.body ?? '').trim().split(/\n\s*\n/)[0];
 const highlights = landing.data.highlights ?? [];
+const WALLPAPERS_URL = `https://www.pinterest.com/${BACKGROUND_BOARD}/`;
 const out = (href: string) => (isExternal(href) ? ' target="_blank" rel="noopener"' : '');
 const about = markHighlights(
   marks(escape(firstParagraph).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => `<a href="${href}"${out(href)}>${text}</a>`)),
@@ -111,16 +112,12 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         text-align: right;
       }
       /* The others here (components/live/cursors.ts): a pixel arrow each in their color, over the page and
-         under nothing that takes a click, with their name if they've joined the live apps; how many in the
-         bottom left corner, which turns them off. */
+         under nothing that takes a click, with their name if they've joined the live apps. */
       .cursors {
         position: absolute;
         inset: 0;
         z-index: 5;
         pointer-events: none;
-      }
-      [data-cursors-off] .cursors {
-        display: none;
       }
       .cursor {
         position: absolute;
@@ -145,36 +142,20 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         font: 10px/1.2 'JetBrains Mono', ui-monospace, monospace;
         white-space: nowrap;
       }
-      .presence {
+      /* The Pinterest board the wallpapers come from, in the bottom left corner. */
+      .wallpapers {
         position: fixed;
         left: 12px;
         bottom: 10px;
         z-index: 6;
-        display: flex;
-        align-items: center;
-        gap: 6px;
         padding: 4px;
-        border: 0;
-        background: none;
         font: 11px 'JetBrains Mono', ui-monospace, monospace;
-        cursor: pointer;
+        text-decoration: none;
       }
-      .presence::before {
-        content: '';
-        width: 6px;
-        height: 6px;
-        background: #6ee27a;
-      }
-      [data-cursors-off] .presence::before {
-        background: var(--ink-soft);
-      }
-      .presence:is(:hover, :focus-visible) {
+      .wallpapers:is(:hover, :focus-visible) {
         color: var(--shell-hover);
         mix-blend-mode: normal;
         outline: none;
-      }
-      .presence[hidden] {
-        display: none;
       }
       /* The latest post on X: its words, its picture, what it quotes, and when, all one link to it. */
       .tweet-post {
@@ -512,7 +493,8 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         line-height: 1.55;
         color: var(--ink-mid);
       }
-      .work-more {
+      .work-more,
+      .recent-more {
         display: inline-block;
         margin-top: 12px;
         font: 13px 'JetBrains Mono', ui-monospace, monospace;
@@ -926,61 +908,33 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
           </ul>
         </div>
       </aside>
-      <button class="presence light" type="button" data-presence aria-pressed="true" hidden></button>
+      <a class="wallpapers light" href={WALLPAPERS_URL} {...extAttrs(WALLPAPERS_URL)}>
+        wallpapers<span class="sr-only">{NEW_TAB}</span>
+      </a>
       <script>
-        // Who else is here: their cursors over the page and how many, live over the relay
-        // (components/live/cursors.ts). The relay's library loads only once the page is idle or the mouse
-        // moves, never in the way of the page itself. The button turns the cursors off, and remembers.
-        const OFF = 'cursors_off';
-        const isOff = () => {
-          try {
-            return localStorage.getItem(OFF) === '1';
-          } catch {
-            return false;
-          }
-        };
+        // Who else is here: their cursors over the page, live over the relay (components/live/cursors.ts).
+        // The relay's library loads only once the page is idle or the mouse moves, never in the way of the
+        // page itself.
         let running: AbortController | null = null;
         document.addEventListener('astro:page-load', () => {
           running?.abort();
           running = null;
           const box = document.querySelector<HTMLElement>('main.layout');
-          const button = document.querySelector<HTMLButtonElement>('[data-presence]');
-          if (!box || !button) return;
+          if (!box) return;
           const ctl = (running = new AbortController());
           const { signal } = ctl;
-          let count = 1;
-          const label = () => {
-            const off = isOff();
-            document.documentElement.toggleAttribute('data-cursors-off', off);
-            button.setAttribute('aria-pressed', String(!off));
-            button.textContent = off ? 'cursors off' : count > 1 ? `${count} here now` : 'just you here';
-            button.title = off ? 'Show the others here' : 'Hide the others here';
-          };
-          button.addEventListener(
-            'click',
-            () => {
-              try {
-                localStorage.setItem(OFF, isOff() ? '0' : '1');
-              } catch {}
-              label();
-            },
-            { signal },
-          );
           let begun = false;
           const begin = () => {
             if (begun || signal.aborted) return;
             begun = true;
             import('../components/live/cursors').then(({ startCursors }) => {
               if (signal.aborted) return;
-              button.hidden = false;
-              label();
-              startCursors('landing', box, signal, (n) => ((count = n), label()), isOff);
+              startCursors('landing', box, signal, () => {}, () => false);
             }, () => {});
           };
           addEventListener('pointermove', begin, { once: true, signal });
           const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500));
           setTimeout(() => idle(begin), 2500);
-          signal.addEventListener('abort', () => document.documentElement.removeAttribute('data-cursors-off'));
         });
       </script>
 
@@ -1310,7 +1264,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
           // the banner, and on a phone, where they come between, the socials, ways to reach me and support. A
           // job's row as a whole moves only for the body over its years and logo (`lead`); over its words, its
           // title and summary make room themselves.
-          const rows = [...document.querySelectorAll<HTMLElement>('.recent h2, .recent li, .story h2, .work h2, .work li, .work .job, .work-more, .banner, .layout .socials, .reach, .support')];
+          const rows = [...document.querySelectorAll<HTMLElement>('.recent h2, .recent li, .recent-more, .story h2, .work h2, .work li, .work .job, .work-more, .banner, .layout .socials, .reach, .support')];
           const lead = (el: HTMLElement) => (el.matches('.work li') ? el.querySelector<HTMLElement>('.job') : null);
           const banner = document.querySelector<HTMLElement>('.banner');
 
@@ -1588,6 +1542,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
             ))
           }
         </ol>
+        <a href={SECTION_PATH.timeline} class="recent-more light">view all →</a>
       </section>
 
       <section class="more sec" id="more" data-highlights>
