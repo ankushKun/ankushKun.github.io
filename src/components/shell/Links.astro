@@ -1,25 +1,33 @@
 ---
-// Links in the home page's links column style: a pixel icon (public/links/) for a known platform, the
-// label, and an arrow for one that opens another site.
+// Links in the home page's links column style: a pixel icon (src/icons/) for a known platform or the one
+// a link names, the label, and an arrow for one that opens another site.
 import { NEW_TAB, extAttrs, isExternal } from '../../lib/external';
+import type { PixelName } from '../../icons';
+import Icon from '../ui/Icon.astro';
 
 interface Props {
-  links: { label: string; url: string }[];
+  links: { label: string; url: string; icon?: PixelName }[];
 }
 
-const HOSTS: [RegExp, string][] = [
-  [/(^|\.)github\.com$/, 'github'],
-  [/(^|\.)(youtube\.com|youtu\.be)$/, 'youtube'],
-  [/(^|\.)(x\.com|twitter\.com)$/, 'twitter'],
-  [/(^|\.)linkedin\.com$/, 'linkedin'],
-  [/(^|\.)reddit\.com$/, 'reddit'],
-  [/(^|\.)instagram\.com$/, 'instagram'],
-  [/(^|\.)(discord\.gg|discord\.com)$/, 'discord'],
+// Matched against the host and path, first match wins.
+const HOSTS: [RegExp, PixelName][] = [
+  [/(^|\.)github\.com\/sponsors\//, 'github-sponsors'],
+  [/(^|\.)github\.com\//, 'github'],
+  [/(^|\.)(youtube\.com|youtu\.be)\//, 'youtube'],
+  [/(^|\.)(x\.com|twitter\.com)\//, 'twitter'],
+  [/(^|\.)linkedin\.com\//, 'linkedin'],
+  [/(^|\.)reddit\.com\//, 'reddit'],
+  [/(^|\.)instagram\.com\//, 'instagram'],
+  [/(^|\.)(discord\.gg|discord\.com)\//, 'discord'],
+  [/(^|\.)(t\.me|telegram\.me)\//, 'telegram'],
+  [/(^|\.)medium\.com\//, 'medium'],
+  [/(^|\.)ko-fi\.com\//, 'ko-fi'],
+  [/(^|\.)buymeacoffee\.com\//, 'buy-me-a-coffee'],
 ];
 const iconOf = (url: string) => {
   if (!isExternal(url)) return undefined;
-  const host = new URL(url).hostname;
-  return HOSTS.find(([re]) => re.test(host))?.[1];
+  const { hostname, pathname } = new URL(url);
+  return HOSTS.find(([re]) => re.test(hostname + pathname))?.[1];
 };
 const { links } = Astro.props;
 ---
@@ -27,12 +35,12 @@ const { links } = Astro.props;
 <ul class="shell-links">
   {
     links.map((l) => {
-      const icon = iconOf(l.url);
+      const icon = l.icon ?? iconOf(l.url);
       const out = isExternal(l.url);
       return (
         <li>
           <a href={l.url} {...extAttrs(l.url)}>
-            {icon ? <img src={`/links/${icon}.png`} alt="" width="24" height="24" /> : <span class="shell-links-dot" aria-hidden="true" />}
+            {icon ? <Icon name={icon} size={24} /> : <span class="shell-links-dot" aria-hidden="true" />}
             <span class="light">{l.label}</span>
             {out && <span class="shell-links-out light" aria-hidden="true">↗</span>}
             {out && <span class="sr-only">{NEW_TAB}</span>}

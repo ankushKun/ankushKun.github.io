@@ -1,6 +1,7 @@
 import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { PIXEL, type PixelName } from './icons/pixel';
 
 /**
  * Every entry is a folder: src/content/<collection>/<slug>/index.md with its images beside it.
@@ -86,9 +87,9 @@ const pages = defineCollection({
       description: z.string().max(200),
       updated: z.coerce.date().optional(),
       cover: image().optional(),
-      /** Phrases of the text to highlight (the landing page), each with a card on hover: its pixel icon (public/highlights/), a title, a line, and where it goes. */
+      /** Phrases of the text to highlight (the landing page), each with a card on hover: its pixel icon (a name in src/icons/pixel.ts), a title, a line, and where it goes. */
       highlights: z
-        .array(z.object({ text: z.string(), icon: z.string(), title: z.string(), line: z.string(), href: z.string().optional() }))
+        .array(z.object({ text: z.string(), icon: z.enum(Object.keys(PIXEL) as [PixelName, ...PixelName[]]), title: z.string(), line: z.string(), href: z.string().optional() }))
         .optional(),
     }),
 });

@@ -3,8 +3,7 @@
 // bar, dark by night and paper by day. Where Linux can't run, a lighter shell over the site
 // (shell.ts). Without JavaScript it shows the site's folders as links. On a phone, a row of
 // keys a phone keyboard lacks sits over the keyboard.
-import { ArrowDown01Icon, ArrowUp01Icon, PowerIcon } from '@hugeicons/core-free-icons';
-import HugeIcon from '../ui/HugeIcon.astro';
+import Icon from '../ui/Icon.astro';
 import AppBar from '../ui/AppBar.astro';
 import './terminal.css';
 
@@ -23,7 +22,7 @@ const FILES = [
 <div class="tm live-app" data-terminal>
   <AppBar path="/apps/terminal/" title="Terminal">
     <button slot="end" type="button" class="tm-power" data-power hidden aria-label="Power off" data-sfx="back">
-      <HugeIcon icon={PowerIcon} size={18} strokeWidth={2.2} />
+      <Icon name="power" size={18} strokeWidth={2.2} />
       Power off
     </button>
   </AppBar>
@@ -55,8 +54,8 @@ const FILES = [
 
   <div class="tm-keys" role="toolbar" aria-label="Keys" data-keys>
     <button type="button" data-key="Tab">Tab</button>
-    <button type="button" data-key="ArrowUp" aria-label="Earlier command"><HugeIcon icon={ArrowUp01Icon} size={16} strokeWidth={2.4} /></button>
-    <button type="button" data-key="ArrowDown" aria-label="Later command"><HugeIcon icon={ArrowDown01Icon} size={16} strokeWidth={2.4} /></button>
+    <button type="button" data-key="ArrowUp" aria-label="Earlier command"><Icon name="arrow-up" size={16} strokeWidth={2.4} /></button>
+    <button type="button" data-key="ArrowDown" aria-label="Later command"><Icon name="arrow-down" size={16} strokeWidth={2.4} /></button>
     <button type="button" data-type="ls">ls</button>
     <button type="button" data-type="cd ..">cd ..</button>
     <button type="button" data-type="help">help</button>

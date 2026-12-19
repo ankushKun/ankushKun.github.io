@@ -1,8 +1,7 @@
 ---
 // Back to where a page sits: to an entry's section (its tile beside the name), or from the 404 to the
 // plaza (a house). It is made like the link buttons. B on a keyboard presses it (data-back).
-import { ArrowLeft01Icon, Home01Icon } from '@hugeicons/core-free-icons';
-import HugeIcon from './HugeIcon.astro';
+import Icon from './Icon.astro';
 import Tile from './Tile.astro';
 import { tileFor } from '../../lib/tiles';
 
@@ -18,13 +17,13 @@ const art = tile ? tileFor(tile) : undefined;
 ---
 
 <a {href} class="back-btn" data-back data-sfx="back">
-  <HugeIcon icon={ArrowLeft01Icon} size={14} strokeWidth={2.6} class="chev" />
+  <Icon name="arrow-left" size={14} strokeWidth={2.6} class="chev" />
   {
     art ? (
       <Tile path={tile!} size={28} />
     ) : (
       <span class="back-home" aria-hidden="true">
-        <HugeIcon icon={Home01Icon} size={16} strokeWidth={2} />
+        <Icon name="home" size={16} strokeWidth={2} />
       </span>
     )
   }

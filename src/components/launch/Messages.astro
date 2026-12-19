@@ -7,9 +7,8 @@
 // day after. It persists across pages, like the TV.
 // The same corner carries your one-time announcement (lib/announcement.ts, scripts/announcement.ts): its icon, or your
 // Mii, and its words, pressing them goes where it points. It shows once per visitor and only when no launch is up.
-import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { siProducthunt } from 'simple-icons';
-import HugeIcon from '../ui/HugeIcon.astro';
+import Icon from '../ui/Icon.astro';
 import MenuButton from '../ui/MenuButton.astro';
 import { AUTHOR } from '../../site';
 import { getLaunches } from '../../lib/launch-entries';
@@ -33,7 +32,7 @@ const day = new Intl.DateTimeFormat('en-US', { day: 'numeric', timeZone: 'Americ
         <aside class="msg-card" data-ann-card hidden aria-label={`News from ${me}`}>
           <span class="msg-tag">{me}</span>
           <button type="button" class="msg-card-x" data-ann-dismiss aria-label="Close" data-sfx="back">
-            <HugeIcon icon={Cancel01Icon} size={16} strokeWidth={2.2} />
+            <Icon name="cancel" size={16} strokeWidth={2.2} />
           </button>
           <a class="msg-card-body" href={announcement.url} data-ann-go data-sfx {...away}>
             <span class="msg-card-logo">
@@ -46,7 +45,7 @@ const day = new Intl.DateTimeFormat('en-US', { day: 'numeric', timeZone: 'Americ
       <aside class="msg-card" data-msg-card hidden aria-label={`News from ${me}`}>
         <span class="msg-tag">{me}</span>
         <button type="button" class="msg-card-x" data-msg-dismiss aria-label="Close" data-sfx="back">
-          <HugeIcon icon={Cancel01Icon} size={16} strokeWidth={2.2} />
+          <Icon name="cancel" size={16} strokeWidth={2.2} />
         </button>
         <button type="button" class="msg-card-body" data-msg-more data-sfx>
           {launches.map((launch) => (
@@ -85,7 +84,7 @@ const day = new Intl.DateTimeFormat('en-US', { day: 'numeric', timeZone: 'Americ
             <strong>{me}</strong>
           </span>
           <button type="button" class="msg-x" data-msg-close aria-label="Close" data-sfx="back">
-            <HugeIcon icon={Cancel01Icon} size={20} strokeWidth={2.1} />
+            <Icon name="cancel" size={20} strokeWidth={2.1} />
           </button>
         </header>
         {launches.map((launch) => (

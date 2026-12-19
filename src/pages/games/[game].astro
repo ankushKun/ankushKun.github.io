@@ -4,9 +4,8 @@
 // it and leave the site's (B to go back, M to mute) alone. A game with no `play` can't run in a
 // browser: its page offers its links.
 import type { GetStaticPaths } from 'astro';
-import { PowerIcon } from '@hugeicons/core-free-icons';
 import AppCover from '../../components/AppCover.astro';
-import HugeIcon from '../../components/ui/HugeIcon.astro';
+import Icon from '../../components/ui/Icon.astro';
 import { getGames, type ResolvedGame } from '../../lib/games';
 
 export const getStaticPaths = (async () => (await getGames()).map((game) => ({ params: { game: game.id }, props: { game } }))) satisfies GetStaticPaths;
@@ -50,7 +49,7 @@ const external = game.play && !game.play.startsWith('/');
   {
     game.play && !game.newTab && (
       <button type="button" class="tv-btn tv-stop" aria-label="Stop playing" data-game-stop data-sfx="back" popover="manual">
-        <HugeIcon icon={PowerIcon} strokeWidth={1.9} />
+        <Icon name="power" strokeWidth={1.9} />
       </button>
     )
   }

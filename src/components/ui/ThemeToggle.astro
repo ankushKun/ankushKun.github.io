@@ -3,13 +3,12 @@
 // casing's top right corner, past the curve of the screen; on a phone, at the top next to the
 // plaza button. The moon while it is light, the sun while it is dark (src/scripts/theme.ts does
 // the switching).
-import { Moon02Icon, Sun03Icon } from '@hugeicons/core-free-icons';
-import HugeIcon from './HugeIcon.astro';
+import Icon from './Icon.astro';
 ---
 
 <button type="button" class="theme-toggle" aria-label="Dark mode" aria-pressed="false" data-theme-toggle transition:persist="theme-toggle">
-  <HugeIcon icon={Moon02Icon} size={22} strokeWidth={1.8} class="moon" />
-  <HugeIcon icon={Sun03Icon} size={22} strokeWidth={1.8} class="sun" />
+  <Icon name="moon" size={22} strokeWidth={1.8} class="moon" />
+  <Icon name="sun" size={22} strokeWidth={1.8} class="sun" />
 </button>
 
 <style is:global>

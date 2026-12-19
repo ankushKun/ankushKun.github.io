@@ -5,21 +5,20 @@
 // (transition:persist), like the light switch. On the plaza it sits left of the light switch; on
 // the TV, in the casing's top left corner, mirroring it (on a phone, at the top beside it).
 // src/scripts/music/widget.ts runs it.
-import { MusicNote01Icon, NextIcon, PauseIcon, PlayIcon, PreviousIcon, VolumeHighIcon, VolumeMute02Icon, ArrowRight01Icon } from '@hugeicons/core-free-icons';
-import HugeIcon from '../ui/HugeIcon.astro';
+import Icon from '../ui/Icon.astro';
 import { MUSIC } from '../../data/music';
 ---
 
 <div class="music" data-music-widget transition:persist="music" hidden>
   <button type="button" class="music-btn" popovertarget="music-pop" aria-label="Music" data-sfx>
-    <HugeIcon icon={MusicNote01Icon} size={20} strokeWidth={1.8} class="music-note" />
+    <Icon name="music-note" size={20} strokeWidth={1.8} class="music-note" />
     <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>
   <p class="music-now" aria-hidden="true"><span class="music-now-clip"><span class="music-now-text"></span></span></p>
   <div id="music-pop" class="music-pop" popover aria-label="Music">
     <div class="music-head">
       <span class="music-art">
-        <HugeIcon icon={MusicNote01Icon} size={22} strokeWidth={1.8} />
+        <Icon name="music-note" size={22} strokeWidth={1.8} />
         <img alt="" width="56" height="56" decoding="async" hidden />
       </span>
       <span class="music-meta">
@@ -34,24 +33,24 @@ import { MUSIC } from '../../data/music';
     </div>
     <div class="music-row">
       <div class="music-transport">
-        <button type="button" class="music-key" data-prev aria-label="Previous"><HugeIcon icon={PreviousIcon} size={18} strokeWidth={2} /></button>
+        <button type="button" class="music-key" data-prev aria-label="Previous"><Icon name="previous" size={18} strokeWidth={2} /></button>
         <button type="button" class="music-key music-play" data-play aria-label="Play">
-          <HugeIcon icon={PlayIcon} size={22} strokeWidth={2} class="i-play" />
-          <HugeIcon icon={PauseIcon} size={22} strokeWidth={2} class="i-pause" />
+          <Icon name="play" size={22} strokeWidth={2} class="i-play" />
+          <Icon name="pause" size={22} strokeWidth={2} class="i-pause" />
         </button>
-        <button type="button" class="music-key" data-next aria-label="Next"><HugeIcon icon={NextIcon} size={18} strokeWidth={2} /></button>
+        <button type="button" class="music-key" data-next aria-label="Next"><Icon name="next" size={18} strokeWidth={2} /></button>
       </div>
       <label class="music-vol">
         <button type="button" class="music-mute" data-mute aria-label="Mute">
-          <HugeIcon icon={VolumeHighIcon} size={16} strokeWidth={2} class="i-on" />
-          <HugeIcon icon={VolumeMute02Icon} size={16} strokeWidth={2} class="i-off" />
+          <Icon name="volume-high" size={16} strokeWidth={2} class="i-on" />
+          <Icon name="volume-mute" size={16} strokeWidth={2} class="i-off" />
         </button>
         <input type="range" class="music-range" data-volume min="0" max="100" step="1" value="25" aria-label="Volume" />
       </label>
     </div>
     <a href="/apps/music/" class="music-open" data-sfx>
       Open Music
-      <HugeIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.4} />
+      <Icon name="arrow-right" size={14} strokeWidth={2.4} />
     </a>
   </div>
 </div>

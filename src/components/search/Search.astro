@@ -3,14 +3,13 @@
 // Ctrl or Cmd K anywhere, and Ctrl or Cmd F too on the plaza, where the browser has nothing to find.
 // It is kept from page to page (transition:persist) and run by search.ts; what it searches is
 // /search.json, fetched the first time it opens.
-import { Search01Icon } from '@hugeicons/core-free-icons';
-import HugeIcon from '../ui/HugeIcon.astro';
+import Icon from '../ui/Icon.astro';
 import './search.css';
 ---
 
 <dialog class="search" data-search aria-label="Search the site" transition:persist="search">
   <label class="search-field">
-    <HugeIcon icon={Search01Icon} size={22} strokeWidth={2.2} />
+    <Icon name="search" size={22} strokeWidth={2.2} />
     <input
       type="text"
       role="combobox"

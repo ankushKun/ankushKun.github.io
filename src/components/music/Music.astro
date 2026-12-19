@@ -4,20 +4,7 @@
 // search on the right; Cover Flow under it; the songs; a status line. It fills the TV's whole screen
 // and is a view of the site's radio (src/scripts/music/engine.ts), so music started here keeps
 // playing everywhere else. src/scripts/music/app.ts runs it. Without JavaScript the songs still list.
-import {
-  MusicNote01Icon,
-  NextIcon,
-  PauseIcon,
-  PlayIcon,
-  PreviousIcon,
-  RepeatIcon,
-  RepeatOne01Icon,
-  Search01Icon,
-  ShuffleIcon,
-  VolumeHighIcon,
-  VolumeLowIcon,
-} from '@hugeicons/core-free-icons';
-import HugeIcon from '../ui/HugeIcon.astro';
+import Icon from '../ui/Icon.astro';
 import { MUSIC, clock } from '../../data/music';
 import './music.css';
 
@@ -29,22 +16,22 @@ const hours = (total / 3600).toFixed(1);
 <div class="mu" data-music-app>
   <header class="mu-bar">
     <div class="mu-transport">
-      <button type="button" class="mu-key" data-prev aria-label="Previous" data-sfx><HugeIcon icon={PreviousIcon} size={20} strokeWidth={2} /></button>
+      <button type="button" class="mu-key" data-prev aria-label="Previous" data-sfx><Icon name="previous" size={20} strokeWidth={2} /></button>
       <button type="button" class="mu-key mu-play" data-play aria-label="Play" data-sfx>
-        <HugeIcon icon={PlayIcon} size={24} strokeWidth={2} class="i-play" />
-        <HugeIcon icon={PauseIcon} size={24} strokeWidth={2} class="i-pause" />
+        <Icon name="play" size={24} strokeWidth={2} class="i-play" />
+        <Icon name="pause" size={24} strokeWidth={2} class="i-pause" />
       </button>
-      <button type="button" class="mu-key" data-next aria-label="Next" data-sfx><HugeIcon icon={NextIcon} size={20} strokeWidth={2} /></button>
+      <button type="button" class="mu-key" data-next aria-label="Next" data-sfx><Icon name="next" size={20} strokeWidth={2} /></button>
       <label class="mu-vol">
-        <HugeIcon icon={VolumeLowIcon} size={15} strokeWidth={2} />
+        <Icon name="volume-low" size={15} strokeWidth={2} />
         <input type="range" class="music-range" data-volume min="0" max="100" step="1" value="25" aria-label="Volume" />
-        <HugeIcon icon={VolumeHighIcon} size={15} strokeWidth={2} />
+        <Icon name="volume-high" size={15} strokeWidth={2} />
       </label>
     </div>
 
     <div class="mu-lcd" aria-live="polite">
       <span class="mu-lcd-art">
-        <HugeIcon icon={MusicNote01Icon} size={22} strokeWidth={1.8} />
+        <Icon name="music-note" size={22} strokeWidth={1.8} />
         <img alt="" width="52" height="52" decoding="async" hidden />
       </span>
       <div class="mu-lcd-main">
@@ -53,10 +40,10 @@ const hours = (total / 3600).toFixed(1);
             <span class="mu-lcd-title">{MUSIC.title}</span>
             <span class="mu-lcd-artist">{tracks.length} songs</span>
           </span>
-          <button type="button" class="mu-toggle" data-shuffle aria-label="Shuffle" aria-pressed="true"><HugeIcon icon={ShuffleIcon} size={15} strokeWidth={2} /></button>
+          <button type="button" class="mu-toggle" data-shuffle aria-label="Shuffle" aria-pressed="true"><Icon name="shuffle" size={15} strokeWidth={2} /></button>
           <button type="button" class="mu-toggle" data-repeat aria-label="Repeat all" aria-pressed="true">
-            <HugeIcon icon={RepeatIcon} size={15} strokeWidth={2} class="i-all" />
-            <HugeIcon icon={RepeatOne01Icon} size={15} strokeWidth={2} class="i-one" />
+            <Icon name="repeat" size={15} strokeWidth={2} class="i-all" />
+            <Icon name="repeat-one" size={15} strokeWidth={2} class="i-one" />
           </button>
         </div>
         <div class="mu-lcd-scrub">
@@ -68,7 +55,7 @@ const hours = (total / 3600).toFixed(1);
     </div>
 
     <label class="mu-search">
-      <HugeIcon icon={Search01Icon} size={15} strokeWidth={2} />
+      <Icon name="search" size={15} strokeWidth={2} />
       <input type="search" data-filter placeholder="Search" aria-label="Search songs" autocomplete="off" spellcheck="false" />
     </label>
   </header>

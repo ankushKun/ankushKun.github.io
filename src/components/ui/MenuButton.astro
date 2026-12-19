@@ -2,8 +2,7 @@
 // A link button: the destination's badge, its name, and what pressing it does at the end (an arrow
 // opens a new tab, a chevron stays on the site, a down arrow downloads). links.ts works all of it out
 // from `href`; `tile` (a page's path) or `icon` pick the badge instead. Without `href` it is a button.
-import { ArrowRight01Icon, ArrowUpRight01Icon, Download04Icon } from '@hugeicons/core-free-icons';
-import HugeIcon from './HugeIcon.astro';
+import Icon from './Icon.astro';
 import LinkBadge from './LinkBadge.astro';
 import { NEW_TAB } from '../../lib/external';
 import { resolveLink, type Glyph } from '../../lib/links';
@@ -25,7 +24,7 @@ const { href, label, icon, tile, rel, download, id, class: className } = Astro.p
 const link = resolveLink(href, label, { download, glyph: icon, tile });
 const external = link.kind === 'external';
 const rels = [...(rel?.split(/\s+/).filter(Boolean) ?? []), ...(external ? ['noopener'] : [])];
-const END = { external: ArrowUpRight01Icon, internal: ArrowRight01Icon, download: Download04Icon, action: undefined }[link.kind];
+const END = ({ external: 'arrow-up-right', internal: 'arrow-right', download: 'download', action: undefined } as const)[link.kind];
 const Tag = href ? 'a' : 'button';
 ---
 
@@ -42,5 +41,5 @@ const Tag = href ? 'a' : 'button';
   <LinkBadge badge={link.badge} />
   <span class="label">{link.label}</span>
   {external && <span class="sr-only">{NEW_TAB}</span>}
-  {END && <HugeIcon icon={END} size={16} strokeWidth={2.2} class={`end is-${link.kind}`} />}
+  {END && <Icon name={END} size={16} strokeWidth={2.2} class={`end is-${link.kind}`} />}
 </Tag>

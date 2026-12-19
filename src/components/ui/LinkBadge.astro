@@ -2,8 +2,8 @@
 // The badge at the start of a link button (links.ts decides which): a platform's mark in white on
 // its color, a site's own icon (filling the badge, or on a white tile when it has see-through
 // corners), a section's tile in its glass frame, or a glyph.
-import { Analytics01Icon, Download04Icon, File02Icon, Globe02Icon, Mail01Icon, PrinterIcon, RssIcon } from '@hugeicons/core-free-icons';
-import HugeIcon from './HugeIcon.astro';
+import Icon from './Icon.astro';
+import type { IconName } from '../../icons';
 import type { Badge, Glyph } from '../../lib/links';
 
 interface Props {
@@ -11,14 +11,14 @@ interface Props {
 }
 
 const GLYPHS = {
-  mail: Mail01Icon,
-  rss: RssIcon,
-  globe: Globe02Icon,
-  download: Download04Icon,
-  file: File02Icon,
-  print: PrinterIcon,
-  chart: Analytics01Icon,
-} satisfies Record<Glyph, unknown>;
+  mail: 'mail',
+  rss: 'rss',
+  globe: 'globe',
+  download: 'download',
+  file: 'file',
+  print: 'printer',
+  chart: 'analytics',
+} satisfies Record<Glyph, IconName>;
 
 const { badge } = Astro.props;
 ---
@@ -44,7 +44,7 @@ const { badge } = Astro.props;
     </span>
   ) : (
     <span class="link-badge" style={`--badge-bg:${badge.bg}`} aria-hidden="true">
-      <HugeIcon icon={GLYPHS[badge.glyph]} size={18} strokeWidth={2} />
+      <Icon name={GLYPHS[badge.glyph]} size={18} strokeWidth={2} />
     </span>
   )
 }

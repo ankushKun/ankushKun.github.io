@@ -3,8 +3,7 @@
 // its writer's Mii. The notes live only on the relay: main.ts fills
 // the board from it and runs the sheet you sign in.
 // Signing asks for your name and the live apps' agreement first (the gate, in the sheet).
-import { Add01Icon, Cancel01Icon, Delete02Icon, EraserIcon, HighlighterIcon, PencilEdit02Icon, Pin02Icon, UndoIcon } from '@hugeicons/core-free-icons';
-import HugeIcon from '../ui/HugeIcon.astro';
+import Icon from '../ui/Icon.astro';
 import AppBar from '../ui/AppBar.astro';
 import Gate from '../live/Gate.astro';
 import { INKS, MAX_BLURB, MAX_FROM, PAPERS } from './entry';
@@ -30,7 +29,7 @@ const PAPER_NAMES: Record<(typeof PAPERS)[number], string> = {
   </section>
 
   <button type="button" class="gb-sign" data-sign hidden data-sfx>
-    <HugeIcon icon={PencilEdit02Icon} size={26} strokeWidth={2} />
+    <Icon name="pencil-edit" size={26} strokeWidth={2} />
     <span data-sign-label>Sign</span>
   </button>
 
@@ -65,12 +64,12 @@ const PAPER_NAMES: Record<(typeof PAPERS)[number], string> = {
 
         <div class="gb-draw">
           <div class="gb-row" role="toolbar" aria-label="Pen">
-            <button type="button" class="gb-tool" data-tool="pen" aria-pressed="true" aria-label="Pen"><HugeIcon icon={PencilEdit02Icon} size={22} strokeWidth={1.9} /></button>
-            <button type="button" class="gb-tool" data-tool="thick" aria-pressed="false" aria-label="Marker"><HugeIcon icon={HighlighterIcon} size={22} strokeWidth={1.9} /></button>
-            <button type="button" class="gb-tool" data-tool="eraser" aria-pressed="false" aria-label="Eraser"><HugeIcon icon={EraserIcon} size={22} strokeWidth={1.9} /></button>
+            <button type="button" class="gb-tool" data-tool="pen" aria-pressed="true" aria-label="Pen"><Icon name="pencil-edit" size={22} strokeWidth={1.9} /></button>
+            <button type="button" class="gb-tool" data-tool="thick" aria-pressed="false" aria-label="Marker"><Icon name="highlighter" size={22} strokeWidth={1.9} /></button>
+            <button type="button" class="gb-tool" data-tool="eraser" aria-pressed="false" aria-label="Eraser"><Icon name="eraser" size={22} strokeWidth={1.9} /></button>
             <span class="gb-gap"></span>
-            <button type="button" class="gb-tool" data-undo aria-label="Undo"><HugeIcon icon={UndoIcon} size={21} strokeWidth={1.9} /></button>
-            <button type="button" class="gb-tool" data-clear aria-label="Clear the drawing"><HugeIcon icon={Delete02Icon} size={21} strokeWidth={1.9} /></button>
+            <button type="button" class="gb-tool" data-undo aria-label="Undo"><Icon name="undo" size={21} strokeWidth={1.9} /></button>
+            <button type="button" class="gb-tool" data-clear aria-label="Clear the drawing"><Icon name="delete" size={21} strokeWidth={1.9} /></button>
           </div>
           <div class="gb-row" role="radiogroup" aria-label="Ink">
             {INKS.map((ink, i) => <button type="button" role="radio" class="gb-ink" style={`--ink:${ink.color}`} data-ink={ink.color} aria-checked={i === 0 ? 'true' : 'false'} aria-label={ink.name} />)}
@@ -92,7 +91,7 @@ const PAPER_NAMES: Record<(typeof PAPERS)[number], string> = {
           <legend>Links</legend>
           <ul class="gb-link-list" data-link-list></ul>
           <div class="gb-link gb-link-add" data-link-add>
-            <span class="gb-badge is-add" aria-hidden="true"><HugeIcon icon={Add01Icon} size={14} strokeWidth={2.4} /></span>
+            <span class="gb-badge is-add" aria-hidden="true"><Icon name="add" size={14} strokeWidth={2.4} /></span>
             <input data-link-input placeholder="Handle, email or address" aria-label="Add a link" enterkeyhint="done" autocapitalize="off" spellcheck="false" />
           </div>
           <div class="gb-handle" data-handle role="group" aria-label="Which one is it?" hidden>
@@ -113,9 +112,9 @@ const PAPER_NAMES: Record<(typeof PAPERS)[number], string> = {
         <p class="gb-error" data-error role="alert" hidden></p>
 
         <div class="gb-actions">
-          <button type="button" class="gb-remove" data-remove hidden aria-label="Take your note down" title="Take your note down"><HugeIcon icon={Cancel01Icon} size={20} strokeWidth={2.2} /></button>
+          <button type="button" class="gb-remove" data-remove hidden aria-label="Take your note down" title="Take your note down"><Icon name="cancel" size={20} strokeWidth={2.2} /></button>
           <button type="submit" class="gb-pin" data-pin data-sfx>
-            <HugeIcon icon={Pin02Icon} size={22} strokeWidth={2} />
+            <Icon name="pin" size={22} strokeWidth={2} />
             <span data-pin-label>Pin it</span>
           </button>
         </div>

@@ -3,8 +3,7 @@
 // one), the name you go by and the agreement. Name, Mii and agreement are shared by every live app
 // (store.ts), so someone who has agreed once and kept a name walks straight in next time. The app
 // places it over its content, runs it with gate.ts and draws your Mii on its `data-face="me"`.
-import { Login03Icon, ShuffleIcon, Tick02Icon } from '@hugeicons/core-free-icons';
-import HugeIcon from '../ui/HugeIcon.astro';
+import Icon from '../ui/Icon.astro';
 import { MAX_NICK } from './store';
 import './gate.css';
 
@@ -21,7 +20,7 @@ const { action, class: className } = Astro.props;
   <form class="gate-form" autocomplete="off">
     <button type="button" class="gate-mii" data-gate-mii aria-label="New Mii" data-sfx>
       <span class="face" data-face="me"><img alt="" /></span>
-      <span class="gate-dice" aria-hidden="true"><HugeIcon icon={ShuffleIcon} size={20} strokeWidth={2.2} /></span>
+      <span class="gate-dice" aria-hidden="true"><Icon name="shuffle" size={20} strokeWidth={2.2} /></span>
     </button>
     <label class="gate-name">
       <span class="sr-only">Nickname</span>
@@ -30,11 +29,11 @@ const { action, class: className } = Astro.props;
     <p class="gate-error" id="gate-error" data-gate-error role="alert" hidden></p>
     <label class="gate-agree">
       <input type="checkbox" class="sr-only" data-gate-agree />
-      <span class="gate-box" aria-hidden="true"><HugeIcon icon={Tick02Icon} size={18} strokeWidth={3} /></span>
+      <span class="gate-box" aria-hidden="true"><Icon name="tick" size={18} strokeWidth={3} /></span>
       <span>I understand that what visitors post here isn't checked first and may include swearing or NSFW material, and that my name and posts are public.</span>
     </label>
     <button type="submit" class="gate-go" data-gate-go data-sfx disabled>
-      <HugeIcon icon={Login03Icon} size={26} strokeWidth={2} />
+      <Icon name="login" size={26} strokeWidth={2} />
       {action}
     </button>
   </form>
