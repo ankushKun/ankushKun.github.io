@@ -1,0 +1,13 @@
+{
+  "name": "ankush-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "cf deploy --profile ankush",
+    "dev": "cf dev --profile ankush"
+  },
+  "devDependencies": {
+    "cf": "^1.0.0",
+    "wrangler": "^4.172.1"
+  }
+}
