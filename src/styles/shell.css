@@ -172,9 +172,6 @@
   margin: 0 auto;
   padding: var(--edge) var(--pad);
 }
-:root[data-shell] .shell-app {
-  width: min(1200px, 100%);
-}
 :root[data-shell] .shell-foot {
   display: flex;
   flex-direction: column;
@@ -308,6 +305,13 @@
 }
 :root[data-shell] .prose :where(img, video, pre, iframe) {
   border-radius: 0;
+}
+:root[data-shell] .prose a:not(.hl, :has(> .hl)) {
+  font-weight: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
 }
 :root[data-shell] .prose a:hover {
   color: var(--shell-hover);

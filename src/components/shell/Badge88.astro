@@ -1,0 +1,79 @@
+---
+// My 88x31 button beside a button the same size that copies the HTML for it, for others to put it on
+// their sites (home page, Contact).
+import Icon from '../ui/Icon.astro';
+import { BADGE_HTML, SITE } from '../../site';
+---
+
+<div class="b88-get">
+  <img src="/88x31.gif" alt={SITE.title} width="88" height="31" />
+  <button type="button" class="b88-copy" data-code={BADGE_HTML} title={BADGE_HTML}>
+    <span class="b88-copy-label">copy my 88x31 button</span>
+    <Icon name="copy" size={12} class="b88-copy-idle" />
+    <Icon name="copy-check" size={12} class="b88-copy-done" />
+  </button>
+</div>
+
+<script>
+  // Copies the HTML, and says so for a moment. Wired on every page visit that has it.
+  document.addEventListener('astro:page-load', () => {
+    for (const copy of document.querySelectorAll<HTMLButtonElement>('.b88-copy:not([data-wired])')) {
+      copy.dataset.wired = '';
+      const label = copy.querySelector('.b88-copy-label')!;
+      copy.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(copy.dataset.code ?? '');
+        copy.dataset.done = '';
+        label.textContent = 'copied!';
+        setTimeout(() => {
+          delete copy.dataset.done;
+          label.textContent = 'copy my 88x31 button';
+        }, 1600);
+      });
+    }
+  });
+</script>
+
+<style>
+  .b88-get {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 4px;
+  }
+  .b88-get img {
+    display: block;
+    width: 88px;
+    height: 31px;
+    image-rendering: pixelated;
+  }
+  .b88-copy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-sizing: border-box;
+    height: 31px;
+    padding: 0 6px;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    background: none;
+    color: #fff;
+    font: 9.5px/1.15 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    text-align: left;
+    cursor: pointer;
+  }
+  .b88-copy :global(svg) {
+    flex: none;
+  }
+  .b88-copy:hover,
+  .b88-copy:focus-visible {
+    color: #ffcd75;
+    outline: none;
+  }
+  .b88-copy :global(.b88-copy-done),
+  .b88-copy[data-done] :global(.b88-copy-idle) {
+    display: none;
+  }
+  .b88-copy[data-done] :global(.b88-copy-done) {
+    display: block;
+    color: #a7f070;
+  }
+</style>

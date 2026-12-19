@@ -1,33 +1,41 @@
 ---
 import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
+import '@fontsource/jetbrains-mono/latin-400-italic.css';
+import '@fontsource/jetbrains-mono/latin-700-italic.css';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-700.css';
-import { Copy01Icon, CopyCheckIcon } from '@hugeicons/core-free-icons';
 import Base from '../layouts/Base.astro';
 import { PERSON_ID, webPage } from '../lib/schema';
 import { Image } from 'astro:assets';
 import BANNERS from '../data/banners.json';
-import HugeIcon from '../components/ui/HugeIcon.astro';
+import Icon from '../components/ui/Icon.astro';
+import { pixelFor } from '../icons';
+import { marks } from '../lib/inline';
+import { markHighlights } from '../lib/highlights';
+import HighlightCards from '../components/shell/HighlightCards.astro';
+import Badge88 from '../components/shell/Badge88.astro';
 import portrait from '../assets/home/portrait.png';
 import Title from '../components/shell/Title.astro';
 import { formatDate, getAllEntries, getPage, isoDate, urlOf, type Section } from '../lib/content';
-import { extAttrs, NEW_TAB } from '../lib/external';
-import { BADGE_HTML, BUTTONS_88, LANDING_NAV, LANDING_SOCIAL_LABELS, LANDING_SOCIALS, SITE, SOCIALS, SUPPORT } from '../site';
+import { extAttrs, isExternal, NEW_TAB } from '../lib/external';
+import { BUTTONS_88, LANDING_NAV, LANDING_SOCIAL_LABELS, LANDING_SOCIALS, SOCIALS, SUPPORT } from '../site';
 
 
-// The about line (src/content/pages/landing.md), its Markdown links kept as links and its highlighted
-// phrases marked (each a link where it has one), for the script under it to lay out with their cards.
+// The about line (src/content/pages/landing.md), its Markdown links and formatting (**bold**, *italic*,
+// `code`) kept and its highlighted phrases marked (each a link where it has one), for the script under
+// it to lay out with their cards.
 const escape = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const landing = await getPage('landing');
 const description = landing.data.description;
 const firstParagraph = (landing.body ?? '').trim().split(/\n\s*\n/)[0];
 const highlights = landing.data.highlights ?? [];
-let about = escape(firstParagraph).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
-highlights.forEach((h, i) => {
-  const t = escape(h.text);
-  if (!about.includes(t)) throw new Error(`landing.md: the highlight "${h.text}" is not in the text`);
-  about = about.replace(t, h.href ? `<a class="hl" data-hl="${i}" href="${h.href}">${t}</a>` : `<span class="hl" data-hl="${i}">${t}</span>`);
-});
+const out = (href: string) => (isExternal(href) ? ' target="_blank" rel="noopener"' : '');
+const about = markHighlights(
+  marks(escape(firstParagraph).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => `<a href="${href}"${out(href)}>${text}</a>`)),
+  highlights,
+  'landing.md',
+);
 
 const TAG: Record<Section, string> = { blog: 'blog', projects: 'project', timeline: 'timeline' };
 const recent = (await getAllEntries()).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 5);
@@ -144,43 +152,6 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         height: 31px;
         image-rendering: pixelated;
       }
-      .b88-get {
-        display: grid;
-        grid-template-columns: 88px 1fr;
-        gap: 4px;
-      }
-      /* A button the size of mine, beside it: copies the HTML that puts mine on another site. */
-      .b88-copy {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        box-sizing: border-box;
-        height: 31px;
-        padding: 0 6px;
-        border: 1px solid rgb(255 255 255 / 0.35);
-        background: none;
-        color: #fff;
-        font: 9.5px/1.15 'JetBrains Mono', ui-monospace, Menlo, monospace;
-        text-align: left;
-        cursor: pointer;
-      }
-      .b88-copy svg {
-        flex: none;
-      }
-      .b88-copy:hover,
-      .b88-copy:focus-visible {
-        color: #ffcd75;
-        outline: none;
-      }
-      .b88-copy-done,
-      .b88-copy[data-done] .b88-copy-idle {
-        display: none;
-      }
-      .b88-copy[data-done] .b88-copy-done {
-        display: block;
-        color: #a7f070;
-      }
       .b88-strip {
         overflow: hidden;
       }
@@ -227,6 +198,11 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
       .about p a {
         text-decoration: underline;
       }
+      /* Same face and size as the rest, so every letter keeps the width the lines were set with. */
+      .about p code {
+        font: inherit;
+        background: rgb(127 127 127 / 0.3);
+      }
       .about > img {
         float: left;
         width: var(--portrait);
@@ -255,65 +231,6 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         white-space: pre;
         /* Browsers drop ligatures once letter spacing isn't zero; the lines are measured without them. */
         font-variant-ligatures: none;
-      }
-      /* Highlighted phrases: a marker swipe in the wallpaper's hue (the title's --art colors), its ends
-         stepped like pixels. Each has a card (src/content/pages/landing.md). */
-      .about .hl {
-        position: relative;
-        color: var(--art-0);
-        text-decoration: none;
-      }
-      /* The swipe is a layer behind the letters, so its stepped ends never cut into them. */
-      .about .hl::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background: linear-gradient(transparent 42%, color-mix(in srgb, var(--art-3) 65%, transparent) 42% 92%, transparent 92%);
-        clip-path: polygon(0 50%, 2px 50%, 2px 44%, 4px 44%, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 44%, calc(100% - 2px) 44%, calc(100% - 2px) 50%, 100% 50%, 100% 100%, 0 100%);
-      }
-      .about .hl a {
-        color: inherit;
-        text-decoration: none;
-      }
-      .hl-card {
-        position: absolute;
-        top: 0;
-        left: 0;
-        z-index: 3;
-        display: flex;
-        gap: 10px;
-        width: min(280px, 100%);
-        box-sizing: border-box;
-        padding: 10px 12px;
-        background: #10161d;
-        color: #e8eef5;
-        border: 2px solid var(--art-3);
-        box-shadow: 4px 4px 0 #000;
-        font: 12px/1.45 'JetBrains Mono', ui-monospace, Menlo, monospace;
-      }
-      .hl-card[hidden] {
-        display: none;
-      }
-      .hl-card img {
-        flex: none;
-        width: 32px;
-        height: 32px;
-        image-rendering: pixelated;
-      }
-      .hl-card b {
-        display: block;
-        color: #fff;
-        font-size: 12.5px;
-      }
-      .hl-card a {
-        display: block;
-        margin-top: 4px;
-        color: var(--art-1);
-        text-decoration: none;
-      }
-      .hl-card a:hover {
-        text-decoration: underline;
       }
       .recent {
         grid-area: recent;
@@ -380,14 +297,14 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         padding: 0;
         list-style: none;
       }
-      /* Each link's own pixel art (scripts/link-icons.mjs), drawn at 16 and shown at a whole multiple. */
+      /* Each link's own pixel art (src/icons/pixel.ts), drawn at 16 and shown at a whole multiple. */
       .links a {
         display: flex;
         align-items: center;
         gap: 0.6rem;
         padding: 2px 0;
       }
-      /* Hovered, a label takes a color from the icons' palette (scripts/link-icons.mjs), solid. */
+      /* Hovered, a label takes a color from the icons' palette (src/icons/pixel.ts), solid. */
       .links a:hover,
       .links a:focus-visible {
         text-decoration: none;
@@ -534,14 +451,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
               }
             </div>
           </nav>
-          <div class="b88-get">
-            <img class="b88-mine" src="/88x31.gif" alt={SITE.title} width="88" height="31" />
-            <button type="button" class="b88-copy" data-code={BADGE_HTML} title={BADGE_HTML}>
-              <span class="b88-copy-label">copy my 88x31 button</span>
-              <HugeIcon icon={Copy01Icon} size={12} class="b88-copy-idle" />
-              <HugeIcon icon={CopyCheckIcon} size={12} class="b88-copy-done" />
-            </button>
-          </div>
+          <Badge88 />
         </div>
         <div class="col-group support">
           <span class="col-label light">support my work</span>
@@ -550,7 +460,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
               SUPPORT.map((s) => (
                 <li>
                   <a href={s.url} {...extAttrs(s.url)} aria-label={`${s.platform} ${NEW_TAB}`}>
-                    <img src={`/links/${s.platform.toLowerCase().replace(/\s+/g, '-')}.png`} alt="" width="32" height="32" />
+                    <Icon name={pixelFor(s.platform)} size={32} />
                     <span class="light support-full">{s.platform}</span>
                     <span class="light support-short">{s.short}</span>
                   </a>
@@ -559,49 +469,12 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
             }
           </ul>
         </div>
-        <script>
-          // Set up on every visit to this page (the router runs a page's scripts once), and torn down on
-          // leaving it.
-          function start(_signal: AbortSignal) {
-            // Copies the HTML for my button, for others to put it on their sites; it says so for a moment.
-            const copy = document.querySelector<HTMLButtonElement>('.b88-copy')!;
-            const label = copy.querySelector('.b88-copy-label')!;
-            copy.addEventListener('click', async () => {
-              await navigator.clipboard.writeText(copy.dataset.code ?? '');
-              copy.dataset.done = '';
-              label.textContent = 'copied!';
-              setTimeout(() => {
-                delete copy.dataset.done;
-                label.textContent = 'copy my 88x31 button';
-              }, 1600);
-            });
-          }
-          let running: AbortController | null = null;
-          document.addEventListener('astro:page-load', () => {
-            running?.abort();
-            running = null;
-            if (!document.querySelector('.b88-copy')) return;
-            running = new AbortController();
-            start(running.signal);
-          });
-        </script>
       </aside>
 
-      <section class="about sec">
+      <section class="about sec" data-highlights>
         <Image src={portrait} alt="" width={170} densities={[1, 2, 3]} />
         <p class="light" set:html={about} />
-        {
-          highlights.map((h, i) => (
-            <div class="hl-card" data-card={i} hidden>
-              <img src={`/highlights/${h.icon}.png`} alt="" width="32" height="32" />
-              <span>
-                <b>{h.title}</b>
-                {h.line}
-                {h.href && <a href={h.href}>{h.href.startsWith('/') ? 'open' : new URL(h.href).hostname} &rarr;</a>}
-              </span>
-            </div>
-          ))
-        }
+        <HighlightCards highlights={highlights} />
       </section>
       <script>
         import { addHyphenation, breakLines, getLineText, prepare as prepareText, type Prepared } from 'fast-justify';
@@ -620,21 +493,29 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
           const portrait = about.querySelector<HTMLImageElement>(':scope > img')!;
           portrait.draggable = false;
 
-          // The paragraph as one string with single spaces, and where each of its runs (text, link or
-          // highlighted phrase) sits in it.
+          // The paragraph as one string with single spaces, and where each of its runs sits in it: a stretch
+          // of text with the same link, highlighted phrase and formatting (bold, italic, code).
+          type Run = { start: number; end: number; href: string | null; hl: number | null; wrap: string[] };
+          const FORMAT = new Set(['STRONG', 'EM', 'CODE']);
           let all = '';
-          const runs = [...text.childNodes].map((n) => {
-            let t = (n.textContent ?? '').replace(/\s+/g, ' ');
-            if ((!all || all.endsWith(' ')) && t.startsWith(' ')) t = t.slice(1);
-            const run = {
-              start: all.length,
-              end: all.length + t.length,
-              href: n instanceof HTMLAnchorElement ? n.href : null,
-              hl: n instanceof HTMLElement && n.dataset.hl ? Number(n.dataset.hl) : null,
-            };
-            all += t;
-            return run;
-          });
+          const runs: Run[] = [];
+          (function walk(parent: Node, at: Omit<Run, 'start' | 'end'>) {
+            for (const n of parent.childNodes) {
+              if (n instanceof HTMLElement) {
+                walk(n, {
+                  href: n instanceof HTMLAnchorElement ? n.href : at.href,
+                  hl: n.dataset.hl ? Number(n.dataset.hl) : at.hl,
+                  wrap: FORMAT.has(n.tagName) ? [...at.wrap, n.tagName.toLowerCase()] : at.wrap,
+                });
+                continue;
+              }
+              let t = (n.textContent ?? '').replace(/\s+/g, ' ');
+              if ((!all || all.endsWith(' ')) && t.startsWith(' ')) t = t.slice(1);
+              if (!t) continue;
+              runs.push({ start: all.length, end: all.length + t.length, ...at });
+              all += t;
+            }
+          })(text, { href: null, hl: null, wrap: [] });
           let prepared: { font: string; value: Prepared } | null = null;
           let lineHeight = 0;
           let space = 0;
@@ -748,15 +629,22 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
             ctx.font = font;
             const measure = (t: string) => ctx.measureText(t).width;
             space = measure(' ');
+            // A highlighted phrase never breaks, however many runs its formatting cuts it into.
+            const pieces: { hl: number | null; start: number; end: number }[] = [];
+            for (const r of runs) {
+              const last = pieces[pieces.length - 1];
+              if (last && r.hl !== null && last.hl === r.hl) last.end = r.end;
+              else pieces.push({ hl: r.hl, start: r.start, end: r.end });
+            }
             const value = prepareText(
-              runs.map((r) => (r.hl === null ? { text: all.slice(r.start, r.end) } : { kind: 'unbreakable' as const, text: all.slice(r.start, r.end) })),
+              pieces.map((p) => (p.hl === null ? { text: all.slice(p.start, p.end) } : { kind: 'unbreakable' as const, text: all.slice(p.start, p.end) })),
               measure,
             );
             prepared = { font, value: addHyphenation(value, hyphenate, measure) };
             return prepared.value;
           }
 
-          /** A line's text as nodes: plain, links and highlighted phrases, cut from the runs it covers. */
+          /** A line's text as nodes: plain, formatted, links and highlighted phrases, cut from the runs it covers. */
           function nodes(from: number, to: number) {
             const out: (Node | string)[] = [];
             for (const r of runs) {
@@ -764,7 +652,17 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
               const b = Math.min(to, r.end);
               if (a >= b) continue;
               const t = all.slice(a, b);
-              let node: Node | string = r.href ? Object.assign(document.createElement('a'), { href: r.href, textContent: t }) : t;
+              let node: Node | string = t;
+              for (const tag of r.wrap.toReversed()) {
+                const el = document.createElement(tag);
+                el.append(node);
+                node = el;
+              }
+              if (r.href) {
+                const a = Object.assign(document.createElement('a'), { href: r.href });
+                a.append(node);
+                node = a;
+              }
               if (r.hl !== null) {
                 const mark = document.createElement('span');
                 mark.className = 'hl';
@@ -832,7 +730,9 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
             for (const mark of text.querySelectorAll<HTMLElement>('.hl[data-word]')) {
               const word = mark.dataset.word!;
               const settled = Math.floor(Math.max(0, (t - born - 200 - Number(mark.dataset.hl) * 110) / 650) * word.length);
-              const target = mark.querySelector('a') ?? mark;
+              // The innermost element, so a link or formatting around the letters stays.
+              let target: Element = mark;
+              while (target.firstElementChild) target = target.firstElementChild;
               if (settled >= word.length) target.textContent = word;
               else {
                 busy = true;
@@ -840,59 +740,6 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
               }
             }
             if (busy) requestAnimationFrame(decode);
-          }
-
-          // Each highlighted phrase's card, under it, on hover or focus; on a touch screen the first tap
-          // opens it and the card's own link goes on.
-          const cards = [...about.querySelectorAll<HTMLElement>('.hl-card')];
-          let open: HTMLElement | null = null;
-          let closing = 0;
-          function show(mark: HTMLElement) {
-            clearTimeout(closing);
-            const card = cards[Number(mark.dataset.hl)];
-            if (!card) return;
-            if (open && open !== card) open.hidden = true;
-            card.hidden = false;
-            open = card;
-            const box = about.getBoundingClientRect();
-            const r = mark.getBoundingClientRect();
-            const left = Math.min(Math.max(r.left - box.left, 0), Math.max(box.width - card.offsetWidth, 0));
-            card.style.translate = `${left}px ${r.bottom - box.top + 8}px`;
-          }
-          function hide(now = false) {
-            clearTimeout(closing);
-            const close = () => {
-              if (open) open.hidden = true;
-              open = null;
-            };
-            if (now) close();
-            else closing = window.setTimeout(close, 150);
-          }
-          const markOf = (e: Event) => (e.target as Element).closest<HTMLElement>('.hl');
-          text.addEventListener('pointerover', (e) => {
-            const mark = markOf(e);
-            if (mark && e.pointerType !== 'touch') show(mark);
-          });
-          text.addEventListener('pointerout', (e) => markOf(e) && hide());
-          text.addEventListener('focusin', (e) => {
-            const mark = markOf(e);
-            if (mark) show(mark);
-          });
-          text.addEventListener('focusout', () => hide());
-          text.addEventListener('click', (e) => {
-            const mark = markOf(e);
-            if (!mark || !matchMedia('(hover: none)').matches) return;
-            if (open !== cards[Number(mark.dataset.hl)]) {
-              e.preventDefault();
-              show(mark);
-            }
-          });
-          document.addEventListener('pointerdown', (e) => {
-            if (open && !(e.target as Element).closest('.hl, .hl-card')) hide(true);
-          }, { signal });
-          for (const card of cards) {
-            card.addEventListener('pointerenter', () => clearTimeout(closing));
-            card.addEventListener('pointerleave', () => hide());
           }
 
           const go = () =>
@@ -1016,7 +863,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
             LANDING_NAV.map((l) => (
               <li>
                 <a href={l.href}>
-                  <img src={`/links/${l.label.toLowerCase()}.png`} alt="" width="32" height="32" />
+                  <Icon name={pixelFor(l.label)} size={32} />
                   <span class="light">{l.label}</span>
                 </a>
               </li>
@@ -1027,8 +874,8 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
           {
             socials.map((s) => (
               <li>
-                <a href={s.url} rel="me" aria-label={s.label}>
-                  <img src={`/links/${s.label.toLowerCase()}.png`} alt="" width="32" height="32" />
+                <a href={s.url} rel="me noopener" target="_blank" aria-label={s.label}>
+                  <Icon name={pixelFor(s.label)} size={32} />
                   <span class="light">{s.label}</span>
                 </a>
               </li>

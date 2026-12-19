@@ -1,0 +1,164 @@
+---
+// The cards of a text's highlighted phrases (src/lib/highlights.ts), and how they open: under the phrase on
+// hover or focus; on a touch screen the first tap opens it and the card's own link goes on. Put this inside
+// the element holding the text, marked `data-highlights`.
+import Icon from '../ui/Icon.astro';
+import { extAttrs } from '../../lib/external';
+import type { Highlight } from '../../lib/highlights';
+
+interface Props {
+  highlights: Highlight[];
+}
+
+const { highlights } = Astro.props;
+---
+
+{
+  highlights.map((h, i) => (
+    <div class="hl-card" data-card={i} hidden>
+      <Icon name={h.icon} size={32} />
+      <span>
+        <b>{h.title}</b>
+        {h.line}
+        {h.href && (
+          <a href={h.href} {...extAttrs(h.href)}>
+            {h.href.startsWith('/') ? 'open' : new URL(h.href).hostname} &rarr;
+          </a>
+        )}
+      </span>
+    </div>
+  ))
+}
+
+<script>
+  function start(box: HTMLElement, signal: AbortSignal) {
+    const cards = [...box.querySelectorAll<HTMLElement>(':scope > .hl-card')];
+    let open: HTMLElement | null = null;
+    let closing = 0;
+    function show(mark: HTMLElement) {
+      clearTimeout(closing);
+      const card = cards[Number(mark.dataset.hl)];
+      if (!card) return;
+      if (open && open !== card) open.hidden = true;
+      card.hidden = false;
+      open = card;
+      const b = box.getBoundingClientRect();
+      const r = mark.getBoundingClientRect();
+      const left = Math.min(Math.max(r.left - b.left, 0), Math.max(b.width - card.offsetWidth, 0));
+      card.style.translate = `${left}px ${r.bottom - b.top + 8}px`;
+    }
+    function hide(now = false) {
+      clearTimeout(closing);
+      const close = () => {
+        if (open) open.hidden = true;
+        open = null;
+      };
+      if (now) close();
+      else closing = window.setTimeout(close, 150);
+    }
+    const markOf = (e: Event) => (e.target as Element).closest<HTMLElement>('.hl');
+    const on = { signal };
+    box.addEventListener('pointerover', (e) => {
+      const mark = markOf(e);
+      if (mark && e.pointerType !== 'touch') show(mark);
+    }, on);
+    box.addEventListener('pointerout', (e) => markOf(e) && hide(), on);
+    box.addEventListener('focusin', (e) => {
+      const mark = markOf(e);
+      if (mark) show(mark);
+    }, on);
+    box.addEventListener('focusout', () => hide(), on);
+    box.addEventListener('click', (e) => {
+      const mark = markOf(e);
+      if (!mark || !matchMedia('(hover: none)').matches) return;
+      if (open !== cards[Number(mark.dataset.hl)]) {
+        e.preventDefault();
+        show(mark);
+      }
+    }, on);
+    document.addEventListener('pointerdown', (e) => {
+      if (open && !(e.target as Element).closest('.hl, .hl-card')) hide(true);
+    }, on);
+    for (const card of cards) {
+      card.addEventListener('pointerenter', () => clearTimeout(closing), on);
+      card.addEventListener('pointerleave', () => hide(), on);
+    }
+  }
+
+  // Set up on every visit to a page with highlights (the router runs a script once), torn down on leaving.
+  let running: AbortController | null = null;
+  document.addEventListener('astro:page-load', () => {
+    running?.abort();
+    running = new AbortController();
+    for (const box of document.querySelectorAll<HTMLElement>('[data-highlights]')) start(box, running.signal);
+  });
+</script>
+
+<style is:global>
+  [data-highlights] {
+    position: relative;
+  }
+  /* Highlighted phrases: a marker swipe in the wallpaper's hue (the title's --art colors), its ends stepped
+     like pixels. Led by :root to outrank the shell's plain links. */
+  /* A phrase never breaks across lines (the swipe can't follow it), as on the home page. */
+  :root [data-highlights] .hl {
+    position: relative;
+    white-space: nowrap;
+    color: var(--art-0);
+    text-decoration: none;
+  }
+  /* The swipe is a layer behind the letters, so its stepped ends never cut into them. */
+  :root [data-highlights] .hl::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(transparent 42%, color-mix(in srgb, var(--art-3) 65%, transparent) 42% 92%, transparent 92%);
+    clip-path: polygon(0 50%, 2px 50%, 2px 44%, 4px 44%, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 44%, calc(100% - 2px) 44%, calc(100% - 2px) 50%, 100% 50%, 100% 100%, 0 100%);
+  }
+  :root [data-highlights] .hl a,
+  :root [data-highlights] a:has(> .hl) {
+    color: inherit;
+    text-decoration: none;
+  }
+  .hl-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    display: flex;
+    gap: 10px;
+    width: min(280px, 100%);
+    box-sizing: border-box;
+    padding: 10px 12px;
+    background: #10161d;
+    color: #e8eef5;
+    border: 2px solid var(--art-3);
+    box-shadow: 4px 4px 0 #000;
+    font: 12px/1.45 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    text-align: left;
+  }
+  .hl-card[hidden] {
+    display: none;
+  }
+  .hl-card img {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
+  }
+  .hl-card b {
+    display: block;
+    color: #fff;
+    font-size: 12.5px;
+  }
+  .hl-card a {
+    display: block;
+    margin-top: 4px;
+    color: var(--art-1);
+    text-decoration: none;
+  }
+  .hl-card a:hover {
+    text-decoration: underline;
+  }
+</style>

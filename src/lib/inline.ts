@@ -9,9 +9,10 @@ const link = (_: string, text: string, href: string) =>
     ? `<a href="${href}" class="ext" target="_blank" rel="noopener">${text}<span class="sr-only">${NEW_TAB}</span></a>`
     : `<a href="${href}">${text}</a>`;
 
-export const inline = (s: string) =>
-  escape(s)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, link)
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+const code = (s: string) => s.replace(/`([^`]+)`/g, '<code>$1</code>');
+const emphasis = (s: string) => s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+/** The formatting alone, for text already escaped: `code`, **bold** and *italic*. */
+export const marks = (s: string) => emphasis(code(s));
+
+export const inline = (s: string) => emphasis(code(escape(s)).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, link));

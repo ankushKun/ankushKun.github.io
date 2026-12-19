@@ -3,9 +3,11 @@
 // where to go next; the story (content/pages/about.md); your work as rows of years, role and company,
 // each with what came of it (data/resume.ts); and your socials and ways to chip in (site.ts).
 import { Image } from 'astro:assets';
-import { render } from 'astro:content';
 import Page from '../layouts/Page.astro';
 import Links from '../components/shell/Links.astro';
+import WorkLogo from '../components/shell/WorkLogo.astro';
+import HighlightCards from '../components/shell/HighlightCards.astro';
+import { markHighlights } from '../lib/highlights';
 import portrait from '../assets/home/portrait.png';
 import { AUTHOR, LANDING_SOCIAL_LABELS, SOCIALS, SUPPORT } from '../site';
 import { NEW_TAB, extAttrs } from '../lib/external';
@@ -13,7 +15,10 @@ import { resume } from '../data/resume';
 import { HEADLINE } from '../data/profile';
 import { getPage } from '../lib/content';
 
-const { Content } = await render(await getPage('about'));
+// The story (content/pages/about.md), its highlighted phrases marked, each with a card.
+const page = await getPage('about');
+const highlights = page.data.highlights ?? [];
+const story = markHighlights(page.rendered?.html ?? '', highlights, 'about.md');
 
 const year = (ym?: string) => (ym ? ym.slice(0, 4) : 'now');
 const years = (start: string, end?: string) => (year(start) === year(end) ? year(start) : `${year(start)} to ${year(end)}`);
@@ -42,8 +47,9 @@ const support = SUPPORT.map((s) => ({ label: s.platform, url: s.url }));
       </div>
     </section>
 
-    <div class="prose page-prose">
-      <Content />
+    <div data-highlights>
+      <div class="prose page-prose" set:html={story} />
+      <HighlightCards highlights={highlights} />
     </div>
 
     <section aria-labelledby="work">
@@ -53,6 +59,7 @@ const support = SUPPORT.map((s) => ({ label: s.platform, url: s.url }));
           resume.experience.map((w) => (
             <li>
               <span class="rows-tag light">{years(w.start, w.end)}</span>
+              <WorkLogo org={w.org} />
               <div>
                 <p class="about-job light">
                   {w.role} at{' '}
@@ -163,9 +170,18 @@ const support = SUPPORT.map((s) => ({ label: s.platform, url: s.url }));
     .about-head :global(.about-portrait) {
       width: 110px;
     }
+    /* The years above, the logo beside the job. */
     .about-work li {
-      flex-direction: column;
-      gap: 2px;
+      flex-wrap: wrap;
+      gap: 4px 0.9rem;
+    }
+    .about-work li > :global(.rows-tag) {
+      flex-basis: 100%;
+      width: auto;
+    }
+    .about-work li > div {
+      flex: 1;
+      min-width: 0;
     }
   }
 </style>
