@@ -20,7 +20,7 @@ const OUT = join(ROOT, 'public/favicons');
 const MANIFEST = join(ROOT, 'src/data/favicons.json');
 const SIZE = 64;
 const UA = 'Mozilla/5.0 (compatible; site-favicons)';
-const SELF = 'ankush.one';
+const SELF = 'ankushkun.com';
 
 /** Every host a link button points at: the socials, the booking link and each `links:` list. */
 async function linkHosts() {

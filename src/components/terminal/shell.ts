@@ -400,7 +400,7 @@ export function createShell(screen: Screen, root: Dir, me: Fs['me']) {
     vim: { run: () => void say("There's no editor out here. ", cmdLink('linux'), ' has vi.') },
     xyzzy: { run: () => void say('Nothing happens.') },
     coffee: { run: () => void say("418 I'm a teapot") },
-    ping: { run: ([host = 'ankush.one']) => void say(`64 bytes from ${host}: icmp_seq=1 ttl=64 time=0.39 ms`, span('  (it says hi back)', 't-dim')) },
+    ping: { run: ([host = 'ankushkun.com']) => void say(`64 bytes from ${host}: icmp_seq=1 ttl=64 time=0.39 ms`, span('  (it says hi back)', 't-dim')) },
     hello: { run: () => void say(`Hi, ${screen.nick()}! Type `, cmdLink('help'), ' to look around.') },
     konami: { run: () => void say('Not here. Try it on the plaza: up up down down left right left right B A') },
     plaza: { run: () => screen.go('/plaza/') },

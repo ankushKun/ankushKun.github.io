@@ -108,7 +108,7 @@ export async function startLinux(
   const resize = new ResizeObserver(() => fit.fit());
   resize.observe(host);
 
-  term.writeln(`${GREEN}ankush.one${OFF} ${DIM}power-on self test${OFF}`);
+  term.writeln(`${GREEN}ankushkun.com${OFF} ${DIM}power-on self test${OFF}`);
   term.writeln(`${DIM}cpu: x86 in WebAssembly (v86)   memory: 64 MB   network: ${RELAY === 'fetch' ? 'fetch' : 'relay'}${OFF}`);
   term.writeln('');
 
@@ -334,7 +334,7 @@ if udhcpc -q -n -t 3 -T 2 >/dev/null 2>&1; then step "Network up"; else printf '
 step "Hid a trophy somewhere"
 step "Plaza link up (see README)"
 export HOME=${home} USER=${safe} PATH=${home}/bin:$PATH
-export PS1='\\[\\033[1;32m\\]${safe}@ankush.one\\[\\033[0m\\]:\\[\\033[1;34m\\]$(pwd | sed "s|^$HOME|~|")\\[\\033[0m\\]\\$ '
+export PS1='\\[\\033[1;32m\\]${safe}@ankushkun.com\\[\\033[0m\\]:\\[\\033[1;34m\\]$(pwd | sed "s|^$HOME|~|")\\[\\033[0m\\]\\$ '
 alias ll='ls -la' la='ls -a' exit=poweroff logout=poweroff np='music np'
 poweroff() {
   for s in "the radio" "the plaza link" "the network" "${safe}'s session"; do printf '\\033[1;32m[  ok  ]\\033[0m Stopped %s\\n' "$s"; usleep 120000 2>/dev/null; done

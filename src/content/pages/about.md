@@ -32,7 +32,7 @@ highlights:
     icon: 3dsdl
     title: 3dsDL
     line: Multipurpose downloader app for 3ds.
-    href: https://ankush.one/3dsDL
+    href: https://ankushkun.com/3dsDL
 ---
 
 ## How I got here
@@ -43,4 +43,4 @@ Since 2017 I've entered 50+ hackathons across Ethereum, Solana, Arweave, embedde
 
 ## Outside work
 
-I write homebrew apps for the Nintendo 3DS I bought in Bangkok, including a native C port of [Silent Hill 2](/projects/sh23ds/), a multipurpose downloader [3dsDL](https://ankush.one/3dsDL), maintain [Internet Aesthetics](/projects/internet-aesthetics/), and few more projects on Github, and put build logs, experiments, vlogs and random ass videos on my [YouTube Channel](https://youtube.com/@ankushkun).
+I write homebrew apps for the Nintendo 3DS I bought in Bangkok, including a native C port of [Silent Hill 2](/projects/sh23ds/), a multipurpose downloader [3dsDL](https://ankushkun.com/3dsDL), maintain [Internet Aesthetics](/projects/internet-aesthetics/), and few more projects on Github, and put build logs, experiments, vlogs and random ass videos on my [YouTube Channel](https://youtube.com/@ankushkun).

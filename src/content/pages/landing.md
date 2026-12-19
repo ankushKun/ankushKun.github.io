@@ -21,12 +21,12 @@ highlights:
     icon: 3dsdl
     title: 3dsDL
     line: Multipurpose downloader app for 3ds.
-    href: https://ankush.one/3dsDL
+    href: https://ankushkun.com/3dsDL
   - text: Silent Hill 2
     icon: sh23ds
     title: sh23ds
     line: Silent Hill 2 ported natively to a New 3DS, and apps for it.
-    href: https://ankush.one/sh23ds
+    href: https://ankushkun.com/sh23ds
   - text: Homebrew of the month
     icon: trophy
     title: reddit

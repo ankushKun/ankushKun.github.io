@@ -34,12 +34,12 @@ const DESIGNS = {
   sh23ds: (b) => `
     <img class="logo" src="${asset('sh23ds-icon.svg', 'image/svg+xml')}" alt="">
     <div class="text"><div class="name">sh23ds</div><div class="line">${b.line}</div></div>
-    <div class="addr">ankush.one/sh23ds</div>`,
+    <div class="addr">ankushkun.com/sh23ds</div>`,
   '3dsdl': (b) => `
     ${star(196, 7, 9, '#ffd84a')}${star(440, 9, 7, '#ffd84a')}${star(300, 46, 6, '#fff')}
     <img class="logo" src="${asset('3dsdl-icon.png', 'image/png')}" alt="">
     <div class="text"><div class="name"><span>3ds</span>DL</div><div class="line">${b.line}</div></div>
-    <div class="addr">ankush.one/3dsDL</div>`,
+    <div class="addr">ankushkun.com/3dsDL</div>`,
   neponet: (b) => `
     <img class="logo" src="${asset('neponet-icon.svg', 'image/svg+xml')}" alt="">
     <div class="text"><div class="name">Nepotism Network</div><div class="line">${b.line}</div></div>

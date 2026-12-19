@@ -8,7 +8,7 @@ status: active
 stack: ["C", "C++", "libctru", "Citro2D", "libcurl", "mbedTLS"]
 links:
   - label: "3dsDL"
-    url: "https://ankush.one/3dsDL/"
+    url: "https://ankushkun.com/3dsDL/"
   - label: "GitHub"
     url: "https://github.com/ankushKun/3dsDL"
 cover: ./cover.jpg

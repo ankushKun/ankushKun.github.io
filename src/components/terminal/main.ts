@@ -79,7 +79,7 @@ export function mount(root: HTMLElement): () => void {
   };
 
   function promptLine(cmd: string) {
-    const line = screen.print(span(`${nick()}@ankush.one`, 't-user'), ' ', span(shell?.prompt() ?? '~', 't-dir'), ' ', span('$', 't-dim'), ' ');
+    const line = screen.print(span(`${nick()}@ankushkun.com`, 't-user'), ' ', span(shell?.prompt() ?? '~', 't-dir'), ' ', span('$', 't-dim'), ' ');
     line.append(cmd);
     return line;
   }
@@ -87,7 +87,7 @@ export function mount(root: HTMLElement): () => void {
   let shell: ReturnType<typeof createShell> | null = null;
 
   function drawPrompt() {
-    $('[data-user]').textContent = `${nick()}@ankush.one`;
+    $('[data-user]').textContent = `${nick()}@ankushkun.com`;
     $('[data-cwd]').textContent = shell?.prompt() ?? '~';
   }
 
@@ -340,7 +340,7 @@ export function mount(root: HTMLElement): () => void {
 
   const DATE = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   log.replaceChildren();
-  screen.print(span(lastLogin ? `Last login: ${DATE.format(lastLogin).replace(',', '')} from the plaza.` : 'Welcome to ankush.one.', 't-dim'), ' ', span('Type help, or press Tab.', 't-dim'));
+  screen.print(span(lastLogin ? `Last login: ${DATE.format(lastLogin).replace(',', '')} from the plaza.` : 'Welcome to ankushkun.com.', 't-dim'), ' ', span('Type help, or press Tab.', 't-dim'));
   form.hidden = false;
   drawPrompt();
   if (matchMedia('(pointer: fine)').matches) input.focus();

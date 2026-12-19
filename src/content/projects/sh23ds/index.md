@@ -8,7 +8,7 @@ status: active
 stack: ["C", "libctru", "Citro3D", "Python", "WebAssembly", "Ghidra"]
 links:
   - label: "SH2 3DS + Install Guide"
-    url: "https://ankush.one/sh23ds/"
+    url: "https://ankushkun.com/sh23ds/"
   - label: "GitHub"
     url: "https://github.com/ankushKun/sh23ds"
 cover: ./cover.jpg
@@ -58,7 +58,7 @@ The whole install takes under an hour with the browser packer, most of it waitin
 
 ### 1. Build the game data
 
-Open the [packer page](https://ankush.one/sh23ds/) in a desktop browser, pick your `Silent Hill 2` folder (the one holding `sh2pc.exe`) and press Start. When it finishes, save the zip. Nothing is uploaded or installed. Plan for 10 minutes to 2 hours depending on your machine: three workers in Chrome on an 11-core Mac packed all 5,750 files in about seven minutes, while the "Same as Docker" texture quality adds an hour or more.
+Open the [packer page](https://ankushkun.com/sh23ds/) in a desktop browser, pick your `Silent Hill 2` folder (the one holding `sh2pc.exe`) and press Start. When it finishes, save the zip. Nothing is uploaded or installed. Plan for 10 minutes to 2 hours depending on your machine: three workers in Chrome on an 11-core Mac packed all 5,750 files in about seven minutes, while the "Same as Docker" texture quality adds an hour or more.
 
 If you prefer Docker, verify your executable hash first, then run the packer image (the first run pulls about 900 MB):
 
@@ -73,7 +73,7 @@ docker run --rm \
   ghcr.io/ankushkun/sh23ds-packer
 ```
 
-On Windows use PowerShell backticks for line breaks and `"${PWD}\sd:/out"`; on Linux add `--user "$(id -u):$(id -g)"`. If a run stops partway, run it again and finished steps are skipped. The [install guide](https://ankush.one/sh23ds/) generates the exact command for your OS and folder.
+On Windows use PowerShell backticks for line breaks and `"${PWD}\sd:/out"`; on Linux add `--user "$(id -u):$(id -g)"`. If a run stops partway, run it again and finished steps are skipped. The [install guide](https://ankushkun.com/sh23ds/) generates the exact command for your OS and folder.
 
 ### 2. Copy it to the SD card
 
@@ -91,7 +91,7 @@ Without `3ds/dspfirm.cdc` on your card, the game will be silent; run [DSP1](http
 
 ### 3. Install the app
 
-Open FBI on the 3DS, choose Remote Install -> Scan QR Code, and scan the code on the [install guide](https://ankush.one/sh23ds/) to install the latest `sh23ds.cia`. Without Wi-Fi, download [`sh23ds.cia`](https://github.com/ankushKun/sh23ds/releases/latest/download/sh23ds.cia) and install it from FBI's SD browser.
+Open FBI on the 3DS, choose Remote Install -> Scan QR Code, and scan the code on the [install guide](https://ankushkun.com/sh23ds/) to install the latest `sh23ds.cia`. Without Wi-Fi, download [`sh23ds.cia`](https://github.com/ankushKun/sh23ds/releases/latest/download/sh23ds.cia) and install it from FBI's SD browser.
 
 Use the `.cia` on a New 3DS so it gets the 804 MHz clock, L2 cache and 124 MB memory mode. [`sh23ds.3dsx`](https://github.com/ankushKun/sh23ds/releases/latest/download/sh23ds.3dsx) also works from `sdmc:/3ds/` via the Homebrew Launcher, though it only gets extra memory if the launcher started with it.
 

@@ -1,6 +1,6 @@
 import { absUrl } from '../lib/content';
 
-// Crawlers only read robots.txt at the root, so the sitemaps of projects served under ankush.one from their own repos'
+// Crawlers only read robots.txt at the root, so the sitemaps of projects served under ankushkun.com from their own repos'
 // GitHub Pages are listed here too.
 const PROJECT_SITEMAPS = ['/newtab-mii-plaza/sitemap.xml'];
 

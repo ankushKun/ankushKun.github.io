@@ -52,7 +52,7 @@ export const resume: {
     {
       role: 'Cofounder',
       org: 'Construct Computer',
-      url: 'https://construct.computer/?utm_source=ankush.one&utm_medium=referral&utm_campaign=resume',
+      url: 'https://construct.computer/?utm_source=ankushkun.com&utm_medium=referral&utm_campaign=resume',
       type: 'Full-time',
       location: 'San Francisco',
       start: '2026-03',
@@ -117,7 +117,7 @@ export const resume: {
   projects: [
     {
       name: 'Internet Aesthetics',
-      url: 'https://internetaesthetics.com/?utm_source=ankush.one&utm_medium=referral&utm_campaign=resume',
+      url: 'https://internetaesthetics.com/?utm_source=ankushkun.com&utm_medium=referral&utm_campaign=resume',
       more: '/projects/internet-aesthetics/',
       tech: ['Astro', 'TypeScript', 'Cloudflare Workers', 'MCP'],
       start: '2026-12',

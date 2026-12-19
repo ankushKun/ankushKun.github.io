@@ -1,6 +1,6 @@
 ---
 title: Credits
-description: Open-source software, fonts, and assets that power ankush.one.
+description: Open-source software, fonts, and assets that power ankushkun.com.
 ---
 
 ## Built with

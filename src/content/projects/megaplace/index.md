@@ -9,7 +9,7 @@ status: archived
 stack: ["Solidity", "Hardhat", "MegaETH", "Bun", "Express", "React", "Leaflet"]
 links:
   - label: "MegaPlace demo"
-    url: "https://ankush.one/megaplace/"
+    url: "https://ankushkun.com/megaplace/"
   - label: "GitHub"
     url: "https://github.com/ankushKun/megaplace"
   - label: "MegaPlace demo on X"

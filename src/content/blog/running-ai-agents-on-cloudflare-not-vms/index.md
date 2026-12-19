@@ -169,4 +169,4 @@ If the workload is one long-lived process per user that never idles, like a game
 
 ## What we run
 
-Workers with static assets, Durable Objects with SQLite storage, Containers, Workflows, D1, R2, KV, Queues, Workers AI, AI Gateway, Browser Run, Email Service and Email Routing, Analytics Engine, rate limiting, Turnstile, and Worker Loaders for Dynamic Workers. The site you're reading is a Worker too. The outside services we use, from models to payments, are on our [sub-processors page](https://construct.computer/sub-processors/?utm_source=ankush.one&utm_medium=referral&utm_campaign=crosspost).
+Workers with static assets, Durable Objects with SQLite storage, Containers, Workflows, D1, R2, KV, Queues, Workers AI, AI Gateway, Browser Run, Email Service and Email Routing, Analytics Engine, rate limiting, Turnstile, and Worker Loaders for Dynamic Workers. The site you're reading is a Worker too. The outside services we use, from models to payments, are on our [sub-processors page](https://construct.computer/sub-processors/?utm_source=ankushkun.com&utm_medium=referral&utm_campaign=crosspost).

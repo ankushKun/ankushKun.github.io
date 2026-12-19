@@ -1,7 +1,7 @@
 // Site-wide identity, navigation, social links, booking and newsletter settings.
 
 export const SITE = {
-  url: 'https://ankush.one',
+  url: 'https://ankushkun.com',
   title: 'Ankush Kun',
   description:
     'Cofounder of Construct Computer. I build AI Agents on Cloudflare, developer tools and Nintendo 3DS homebrew.',
@@ -89,8 +89,8 @@ export const LOBBY_BUILT: { label: string; short: string; href: string; icon: st
   { label: 'Construct Computer', short: 'Construct', href: 'https://construct.computer', icon: '/favicons/construct.computer.png' },
   { label: 'Internet Aesthetics', short: 'Aesthetics', href: 'https://internetaesthetics.com', icon: '/favicons/internetaesthetics.com.png', wide: true },
   { label: 'Nepotism Network', short: 'NepoNet', href: 'https://nepotism.network', icon: '/favicons/nepotism.network.png' },
-  { label: 'Silent Hill 2 on 3DS', short: 'SH2 3DS', href: 'https://ankush.one/sh23ds/', icon: '/lobby/sh23ds.png' },
-  { label: '3dsDL', short: '3dsDL', href: 'https://ankush.one/3dsDL/', icon: '/lobby/3dsdl.png' },
+  { label: 'Silent Hill 2 on 3DS', short: 'SH2 3DS', href: 'https://ankushkun.com/sh23ds/', icon: '/lobby/sh23ds.png' },
+  { label: '3dsDL', short: '3dsDL', href: 'https://ankushkun.com/3dsDL/', icon: '/lobby/3dsdl.png' },
   { label: 'BetterIDEa', short: 'BetterIDEa', href: 'https://betteridea.dev', icon: '/lobby/betteridea.png' },
 ];
 
@@ -133,7 +133,7 @@ export const CHAT_MODS = ['ankush'];
 
 /**
  * The site's small API, the Worker in workers/api at api.ankush.one: the chat's GIF search
- * (Klipy, with the key kept on its side as a secret; it answers only https://ankush.one) and the latest
+ * (Klipy, with the key kept on its side as a secret; it answers only https://ankushkun.com) and the latest
  * post on X (/x/latest, open to all, kept an hour). Empty turns GIFs off.
  */
 export const GIF_PROXY = 'https://api.ankush.one';
@@ -145,7 +145,7 @@ export const GIF_PROXY = 'https://api.ankush.one';
 export const POSTHOG = { key: 'phc_nBvIMuMmaqQkAXL36Bi6eyTRga0A04klevYFyZf4cfc', host: 'https://p1.ankush.one', ui: 'https://eu.posthog.com' };
 
 /**
- * The other repos served under ankush.one whose names have capitals. GitHub Pages matches addresses
+ * The other repos served under ankushkun.com whose names have capitals. GitHub Pages matches addresses
  * exactly, so the 404 page sends one in the wrong case on to the right spelling: one of these, or
  * else lowercase, as every page here and every other repo is.
  */

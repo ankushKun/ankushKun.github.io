@@ -9,7 +9,7 @@ status: active
 stack: ["TypeScript", "Chrome Extension", "Firefox Add-on", "CSS"]
 links:
   - label: "Mixtunes"
-    url: "https://ankush.one/mixtunes/"
+    url: "https://ankushkun.com/mixtunes/"
   - label: "GitHub"
     url: "https://github.com/ankushKun/mixtunes"
   - label: "Chrome Web Store"
