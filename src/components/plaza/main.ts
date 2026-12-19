@@ -313,14 +313,13 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   };
 
   // Drawings from Paint join the feature block's picks and the bubbles once the plaza is up
-  // (sketch.ts), the first one next in line for the block, so a visit sees one. Styled as the Paint
-  // app's own pick, for the tag and a failed picture, and said under the Apps block with the app's
-  // icon and the drawing large.
+  // (sketch.ts), the first one next in line for the block, so a visit sees one. Said under the Paint
+  // block with its icon and the drawing large.
   const SKETCHES = 5;
   let sketched = false;
   function addSketches() {
-    const style = data.featured.find((c) => c.href === '/apps/paint/') ?? data.cubes.find((c) => c.href === '/apps/');
-    const appsCube = data.cubes.findIndex((c) => c.href === '/apps/' && !c.feature);
+    const style = data.cubes.find((c) => c.href === '/apps/paint/');
+    const appsCube = data.cubes.findIndex((c) => c.href === '/apps/paint/' && !c.feature);
     if (sketched || !style) return;
     sketched = true;
     const said: PlazaPost[] = [];
@@ -339,7 +338,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
 
   // Camera ---------------------------------------------------------------------------------------
 
-  let layout: Layout = makeLayout(w / h, data.cubes.length, data.wide, data.tall);
+  let layout: Layout = makeLayout(w / h, data.cubes.length, data.wide);
   const now = blankView();
   const landing = blankView();
   /** The hold on the middle group after landing, where the pull back starts from. */
@@ -413,7 +412,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
   let built = false;
 
   function arrange(moveCrowd: boolean) {
-    layout = makeLayout(w / h, data.cubes.length, data.wide, data.tall);
+    layout = makeLayout(w / h, data.cubes.length, data.wide);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     applyView(camera, layout.views[1]);
@@ -1404,7 +1403,7 @@ export async function start(root: HTMLElement, data: PlazaData): Promise<PlazaCo
     const nw = root.clientWidth;
     const nh = root.clientHeight;
     if (!nw || !nh || (nw === w && nh === h)) return;
-    const flipped = makeLayout(nw / nh, data.cubes.length, data.wide, data.tall).tall !== layout.tall;
+    const flipped = makeLayout(nw / nh, data.cubes.length, data.wide).tall !== layout.tall;
     w = nw;
     h = nh;
     renderer.setSize(w, h, false);

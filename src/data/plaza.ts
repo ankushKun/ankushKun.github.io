@@ -2,28 +2,24 @@
 import type { CubeStyle, MiiLook } from '../components/plaza/types';
 
 /**
- * The plaza's blocks, in order: the plaza is an extra now (the guestbook's home), so it links only to the
- * live things to do here and back to the site. Labels are `label`; art lives in public/plaza/icons/,
- * named after the href (`/apps/chat/` is `apps-chat.webp`), or is the game's own art for a game, and
- * `art` names a file there for any other. No slot turns through random picks.
+ * The plaza's blocks, in the order of the layout's ten places (plaza/layout.ts): the back row of four,
+ * the two sides, then the front row, whose middle two are the most prominent. The plaza is the
+ * interactive side of the site, so every block is something to use or play here, plus Home. Art lives in
+ * public/plaza/icons/, named after the href (`/apps/chat/` is `apps-chat.webp`), or is the game's own
+ * art for a game, and `art` names a file there for any other. Music is where the DJ stands.
  */
-export const FEATURED = 0;
-
 export const CUBES: Record<string, CubeStyle & { art?: string }> = {
-  '/apps/chat/': { label: 'Chat', icon: 'chat', colors: ['#62c4ff', '#2380dc'] },
-  '/apps/paint/': { label: 'Paint', icon: 'pencil', colors: ['#ff9d52', '#ee4a4f'] },
-  '/games/quake3/': { label: 'Quake III Arena', icon: 'gamepad', colors: ['#ff6464', '#cf2238'] },
-  '/games/last-cat-standing/': { label: 'Last Cat Standing', icon: 'gamepad', colors: ['#ffd23f', '#f29a12'] },
-  '/': { label: 'Home', icon: 'smile', colors: ['#5fd16f', '#1f9457'], art: 'about.webp' },
+  '/apps/terminal/': { label: 'Terminal', icon: 'terminal', colors: ['#45d3c6', '#1c6fd0'] },
   '/apps/music/': { label: 'Music', icon: 'music', colors: ['#ff8fc4', '#dd3f85'] },
+  '/apps/chat/': { label: 'Chat', icon: 'chat', colors: ['#62c4ff', '#2380dc'] },
+  '/games/quake3/': { label: 'Quake III Arena', icon: 'gamepad', colors: ['#ff6464', '#cf2238'] },
+  '/games/doom/': { label: 'DOOM', icon: 'gamepad', colors: ['#ff6464', '#cf2238'] },
+  '/games/last-cat-standing/': { label: 'Last Cat Standing', icon: 'gamepad', colors: ['#ffd23f', '#f29a12'] },
+  '/': { label: 'Home', icon: 'smile', colors: ['#5fd16f', '#1f9457'], art: 'home.webp' },
+  '/apps/paint/': { label: 'Paint', icon: 'pencil', colors: ['#ff9d52', '#ee4a4f'] },
+  '/apps/guestbook/': { label: 'Guestbook', icon: 'envelope', colors: ['#b184ff', '#6a3fd6'] },
+  '/mii/': { label: 'Mii Studio', icon: 'smile', colors: ['#9fb0c8', '#526984'] },
 };
-
-/**
- * Which of the layout's ten places (plaza/layout.ts) each block takes, in CUBES order. Wide: the back
- * corners, the two sides, and the two front middle places, which are the most prominent. Tall: the
- * top corners, the two middle rows, and the bottom corners. Music stays front right, where the DJ is.
- */
-export const SLOTS = { wide: [0, 3, 4, 5, 7, 8], tall: [0, 2, 3, 4, 7, 9] };
 
 /**
  * Miis are Wii U / 3DS Mii data. Drop Mii QR code images (from a 3DS, a Wii U, Miitomo or any site

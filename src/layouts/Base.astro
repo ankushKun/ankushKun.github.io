@@ -1,8 +1,9 @@
 ---
 // Page shell: every meta tag, Open Graph, JSON-LD, and what every page sits on. The plaza is the page
-// itself (fullscreen). Every other page sits on the wallpaper (shell/Wallpaper.astro, styles/shell.css):
-// the home page brings its own layout; the rest get the small pixel title and the nav at the top, their
-// column, and the socials at the foot. Every page change happens in place through Astro's router
+// itself (fullscreen); its apps, games and the Mii page are shown on its TV (ui/Frame.astro). Every other
+// page sits on the wallpaper (shell/Wallpaper.astro, styles/shell.css): the home page brings its own
+// layout; the rest get the small pixel title and the nav at the top, their column, and the socials at
+// the foot. Every page change happens in place through Astro's router
 // (src/scripts/motion.ts), so the site is one document for the whole visit and the radio
 // (src/scripts/music/) never stops. Once the plaza has run it is kept, asleep, while you are elsewhere:
 // every other page holds a place for it (transition:persist).
@@ -34,6 +35,9 @@ import '../styles/global.css';
 import '../styles/shell.css';
 import Wallpaper from '../components/shell/Wallpaper.astro';
 import Title from '../components/shell/Title.astro';
+import Frame from '../components/ui/Frame.astro';
+import Icon from '../components/ui/Icon.astro';
+import { pixelFor } from '../icons';
 import { LANDING_NAV, LANDING_SOCIAL_LABELS, LANDING_SOCIALS, SOCIALS } from '../site';
 
 interface Props {
@@ -95,9 +99,11 @@ const fullscreen = fullscreenProp || embed;
 
 const path = pagePath(Astro.url);
 const isHome = path === '/' || path === '/plaza/';
-// Music only on the Mii side of the site: the plaza, the Mii page and the apps. Elsewhere the radio waits
-// (src/scripts/music/engine.ts holds it while a page has no widget).
-const musical = fullscreen || path.startsWith('/mii/') || path.startsWith('/apps/');
+// The plaza's side of the site: its apps, games and the Mii page, shown on the plaza's TV (Frame.astro)
+// rather than the wallpaper, with no site nav around them.
+const plazaSide = !fullscreen && ['/apps/', '/games/', '/mii/'].some((p) => path.startsWith(p));
+// Music only there and on the plaza. Elsewhere the radio waits (src/scripts/music/engine.ts holds it while
+// a page has no widget).
 const fullTitle = isHome ? SITE.title : `${title} | ${SITE.title}`;
 // The page's Markdown twin, for AI agents to read (src/lib/twins.ts), when it has one.
 const twin = !embed && (await hasTwin(path)) ? absUrl(twinOf(path)) : null;
@@ -130,7 +136,7 @@ const updates = embed ? undefined : (await getUpdates()).hash;
 ---
 
 <!doctype html>
-<html lang={SITE.lang} data-home={fullscreen ? '' : undefined} data-shell={fullscreen ? undefined : ''} data-embed={embed ? '' : undefined} data-updates={updates}>
+<html lang={SITE.lang} data-home={fullscreen ? '' : undefined} data-shell={fullscreen || plazaSide ? undefined : ''} data-embed={embed ? '' : undefined} data-updates={updates}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -258,13 +264,33 @@ const updates = embed ? undefined : (await getUpdates()).hash;
             <slot />
           </Lobby>
         </>
+      ) : plazaSide ? (
+        <>
+          <a class="skip-link b-btn" href="#main">
+            Skip to content
+          </a>
+          <Frame />
+          <ThemeToggle />
+          <MusicWidget />
+          <section class="plaza" data-plaza transition:persist="plaza" />
+          {app ? (
+            <main id="main" class="col col-app">
+              <slot />
+            </main>
+          ) : (
+            <main id="main" class="col">
+              <div class="col-body">
+                <slot />
+              </div>
+            </main>
+          )}
+        </>
       ) : (
         <>
           <a class="skip-link b-btn" href="#main">
             Skip to content
           </a>
           <Wallpaper />
-          {musical && <MusicWidget />}
           <section class="plaza" data-plaza transition:persist="plaza" />
           {home ? (
             <slot />
@@ -275,20 +301,20 @@ const updates = embed ? undefined : (await getUpdates()).hash;
                 <nav class="shell-nav" aria-label="Pages">
                   {LANDING_NAV.map((l) => (
                     <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>
-                      <img src={`/links/${l.label.toLowerCase()}.png`} alt="" width="24" height="24" />
+                      <Icon name={pixelFor(l.label)} size={24} />
                       <span class="light">{l.label}</span>
                     </a>
                   ))}
                 </nav>
               </header>
-              <main id="main" class:list={['shell-main', app && 'shell-app']}>
+              <main id="main" class="shell-main">
                 <slot />
               </main>
               <footer class="shell-foot">
                 <nav class="shell-socials" aria-label="Elsewhere">
                   {shellSocials.map((s) => (
-                    <a href={s.url} rel="me" aria-label={s.label} title={s.label}>
-                      <img src={`/links/${s.label.toLowerCase()}.png`} alt="" width="24" height="24" />
+                    <a href={s.url} rel="me noopener" target="_blank" aria-label={s.label} title={s.label}>
+                      <Icon name={pixelFor(s.label)} size={24} />
                     </a>
                   ))}
                 </nav>
@@ -309,6 +335,7 @@ const updates = embed ? undefined : (await getUpdates()).hash;
       import '../scripts/motion';
       import '../scripts/theme';
       import '../scripts/embeds';
+      import '../scripts/external';
       import '../scripts/updates';
     </script>
   </body>

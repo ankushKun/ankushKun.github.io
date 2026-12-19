@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- The plaza's Home block art (public/plaza/icons/home.webp), drawn like the other blocks': a pastel
+       ground with its motif repeated faintly, and one bold object with a darker side. -->
+  <defs>
+    <pattern id="motif" width="64" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+      <path d="M14 30 L26 19 L38 30 V42 H14 Z" fill="none" stroke="#9fdcaa" stroke-width="4" stroke-linejoin="round" />
+      <path d="M46 62 L56 53 L66 62 V72 H46 Z" fill="none" stroke="#9fdcaa" stroke-width="4" stroke-linejoin="round" transform="translate(-32 -32)" />
+    </pattern>
+  </defs>
+  <rect width="512" height="512" fill="#cdf3d3" />
+  <rect width="512" height="512" fill="url(#motif)" />
+
+  <!-- Chimney, behind the roof. -->
+  <rect x="330" y="132" width="46" height="96" rx="8" fill="#17803a" transform="translate(10 14)" />
+  <rect x="330" y="132" width="46" height="96" rx="8" fill="#2fbf4a" />
+
+  <!-- Walls. -->
+  <rect x="138" y="232" width="236" height="196" rx="22" fill="#d9c7a6" transform="translate(12 16)" />
+  <rect x="138" y="232" width="236" height="196" rx="22" fill="#fff8ea" />
+  <path d="M150 262 L256 160 L362 262 Z" fill="#fff8ea" />
+  <rect x="138" y="388" width="236" height="40" rx="0" fill="#f1e4ca" />
+
+  <!-- Windows. -->
+  <rect x="164" y="268" width="56" height="56" rx="10" fill="#9fd3f5" />
+  <path d="M192 268 V324 M164 296 H220" stroke="#fff8ea" stroke-width="7" />
+  <rect x="292" y="268" width="56" height="56" rx="10" fill="#9fd3f5" />
+  <path d="M320 268 V324 M292 296 H348" stroke="#fff8ea" stroke-width="7" />
+  <path d="M170 276 L184 276" stroke="#e6f5ff" stroke-width="6" stroke-linecap="round" />
+  <path d="M298 276 L312 276" stroke="#e6f5ff" stroke-width="6" stroke-linecap="round" />
+
+  <!-- Door. -->
+  <path d="M224 428 V362 a32 32 0 0 1 64 0 V428 Z" fill="#1f9457" />
+  <path d="M232 428 V364 a24 24 0 0 1 24 -24" fill="none" stroke="#5fd16f" stroke-width="6" stroke-linecap="round" />
+  <circle cx="274" cy="392" r="6" fill="#ffd23f" />
+
+  <!-- Roof, a thick band with its darker side. -->
+  <path d="M100 262 L256 116 L412 262" fill="none" stroke="#17803a" stroke-width="60" stroke-linecap="round" stroke-linejoin="round" transform="translate(10 14)" />
+  <path d="M100 262 L256 116 L412 262" fill="none" stroke="#2fbf4a" stroke-width="60" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M118 244 L256 115" fill="none" stroke="#6ee27a" stroke-width="12" stroke-linecap="round" />
+</svg>

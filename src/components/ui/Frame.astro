@@ -1,26 +1,24 @@
 ---
-// The TV every page but the plaza is shown on: a casing around a rounded screen (white, or black
+// The TV the plaza's apps and games are shown on: a casing around a rounded screen (white, or black
 // in the dark), a round button back to the plaza in the top left corner and one in the top right
-// that opens the menu of sections. It is the same element across page changes (Base.astro persists
-// it), so it never flickers; src/scripts/motion.ts moves the menu's marker and closes it as you go.
-import { Cancel01Icon, DashboardSquare01Icon, Home01Icon } from '@hugeicons/core-free-icons';
-import HugeIcon from './HugeIcon.astro';
-import { NAV } from '../../site';
-import { sectionOf } from '../../lib/nav';
-import { tileFor } from '../../lib/tiles';
+// that opens the menu of the plaza's other blocks. It is the same element across page changes
+// (Base.astro persists it), so it never flickers; src/scripts/motion.ts moves the menu's marker and
+// closes it as you go.
+import Icon from './Icon.astro';
+import { plazaBlocks } from '../../lib/plaza';
 
-const here = sectionOf(Astro.url.pathname);
-const items = NAV.map((l) => ({ ...l, tile: tileFor(l.href) }));
+const here = Astro.url.pathname;
+const items = (await plazaBlocks()).filter((b) => b.href !== '/');
 ---
 
 <div class="tv" data-frame transition:persist="frame">
   <div class="tv-glass" aria-hidden="true"></div>
   <a href="/plaza/#0" class="tv-btn tv-home" aria-label="Plaza" data-sfx="back">
-    <HugeIcon icon={Home01Icon} strokeWidth={1.9} />
+    <Icon name="home" strokeWidth={1.9} />
   </a>
   <button type="button" class="tv-btn tv-open" popovertarget="tv-menu" aria-label="Menu" data-sfx>
-    <HugeIcon icon={DashboardSquare01Icon} strokeWidth={1.9} class="grid" />
-    <HugeIcon icon={Cancel01Icon} strokeWidth={2.1} class="close" />
+    <Icon name="dashboard-square" strokeWidth={1.9} class="grid" />
+    <Icon name="cancel" strokeWidth={2.1} class="close" />
   </button>
   <nav id="tv-menu" class="tv-menu" popover="manual" aria-label="Sections">
     {
@@ -28,11 +26,11 @@ const items = NAV.map((l) => ({ ...l, tile: tileFor(l.href) }));
         <a
           href={item.href}
           class="tv-item"
-          aria-current={sectionOf(item.href) === here ? 'page' : undefined}
+          aria-current={here.startsWith(item.href) ? 'page' : undefined}
           data-sfx
         >
           <span class="tv-name">{item.label}</span>
-          <span class="tv-tile">{item.tile && <img src={item.tile.src} alt="" width="104" height="104" decoding="async" />}</span>
+          <span class="tv-tile">{item.art && <img src={item.art} alt="" width="104" height="104" decoding="async" />}</span>
         </a>
       ))
     }

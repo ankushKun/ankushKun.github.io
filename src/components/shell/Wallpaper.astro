@@ -3,13 +3,12 @@
 // src/site.ts), in the board's order, dimmed by --dim, with a button in the top right corner for the next
 // one. It is kept across page changes (transition:persist), and its colors (the page, the browser bar,
 // the title's --art-*) are set again after each one, as the router resets <html>.
-import { ArrowReloadHorizontalIcon } from '@hugeicons/core-free-icons';
-import HugeIcon from '../ui/HugeIcon.astro';
+import Icon from '../ui/Icon.astro';
 ---
 
 <div class="wallpaper" transition:persist="wallpaper"></div>
 <button class="shuffle light" type="button" aria-label="Another wallpaper" transition:persist="shuffle">
-  <HugeIcon icon={ArrowReloadHorizontalIcon} />
+  <Icon name="arrow-reload-horizontal" />
 </button>
 <script is:inline>
   // Before anything is drawn: the wallpaper this load shows was picked last time (see below), so the
@@ -225,8 +224,10 @@ import HugeIcon from '../ui/HugeIcon.astro';
   }
 
 
-  /** The colors of the wallpaper on screen, on the page and the browser bar: again after every page change. */
+  /** The colors of the wallpaper on screen, on the page and the browser bar: again after every page change.
+      Only on the pages that sit on it; the plaza and its apps have their own. */
   function paint(wall: Wall) {
+    if (!html.hasAttribute('data-shell')) return;
     html.dataset.tone = wall.light ? 'light' : 'dark';
     html.style.backgroundColor = wall.color;
     wall.art.forEach((c, i) => html.style.setProperty(`--art-${i}`, c));
