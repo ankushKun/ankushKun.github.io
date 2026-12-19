@@ -20,6 +20,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      indexnow: ${{ steps.indexnow.outputs.body }}
     steps:
       - uses: actions/checkout@v7
 
@@ -37,6 +39,12 @@ jobs:
       - run: pnpm check
 
       - run: pnpm build
+
+      # The pages that are new or changed since the live site, for IndexNow once this build is live
+      # (scripts/indexnow.mjs).
+      - id: indexnow
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: echo "body=$(node scripts/indexnow.mjs changed)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
@@ -56,3 +64,10 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+      # Tell Bing and the other IndexNow engines to recrawl those pages. A failure here never fails the deploy.
+      - if: needs.build.outputs.indexnow != ''
+        continue-on-error: true
+        env:
+          BODY: ${{ needs.build.outputs.indexnow }}
+        run: curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data "$BODY"
