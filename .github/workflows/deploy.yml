@@ -50,6 +50,8 @@ jobs:
         if: github.event_name != 'pull_request'
         with:
           path: dist
+          # dist/.well-known/ (security.txt) is a hidden folder, left out unless asked for.
+          include-hidden-files: true
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
