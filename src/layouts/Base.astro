@@ -18,7 +18,7 @@ import '@fontsource/m-plus-1p/latin-800.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-700.css';
-import { AUTHOR, SITE } from '../site';
+import { AGENT_SEARCH, AUTHOR, SITE } from '../site';
 import { absUrl, pagePath } from '../lib/content';
 import { isPlazaCard, OG_HEIGHT, OG_WIDTH, ogAlt, ogPathForPage } from '../lib/og';
 import { person, website } from '../lib/schema';
@@ -163,6 +163,9 @@ const updates = embed ? undefined : (await getUpdates()).hash;
     {SOCIALS.map((s) => <link rel="me" href={s.url} />)}
     <link rel="sitemap" href="/sitemap.xml" />
     <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    <meta name="agent:instructions" content="Search this site with keywords or a question instead of crawling it page by page. Results come back as Markdown with a link to each page." />
+    <meta name="agent:endpoint" content={AGENT_SEARCH} />
+    <meta name="agent:method" content="GET" />
 
     <meta property="og:type" content={video ? 'video.other' : type} />
     <meta property="og:site_name" content={SITE.title} />

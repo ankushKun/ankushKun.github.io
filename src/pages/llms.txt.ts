@@ -1,5 +1,5 @@
 // /llms.txt (https://llmstxt.org): a generated index of the site for language models.
-import { AUTHOR, SITE, SOCIALS } from '../site';
+import { AGENT_SEARCH, AUTHOR, SITE, SOCIALS } from '../site';
 import { SECTION_PATH, absUrl, getEntries, getPage, urlOf, type Entry, type Section } from '../lib/content';
 
 const line = (title: string, url: string, description: string) => `- [${title}](${url}): ${description}`;
@@ -30,6 +30,7 @@ export async function GET() {
     `# ${AUTHOR.name}`,
     `> ${SITE.description}`,
     `${AUTHOR.name} (also known as ${AUTHOR.alternateName.join(', ')}) is ${AUTHOR.jobTitle} at [${AUTHOR.worksFor.name}](${AUTHOR.worksFor.url}).`,
+    `Search the whole site, including the projects served under it, with ${AGENT_SEARCH} (GET, Markdown results).`,
     `## Pages\n\n${pages.join('\n')}`,
     ...sections.filter(Boolean),
     `## Elsewhere\n\n${SOCIALS.map((s) => `- [${s.platform}](${s.url})`).join('\n')}\n- Email: ${AUTHOR.email}`,

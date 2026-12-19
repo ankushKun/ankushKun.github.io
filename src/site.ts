@@ -139,6 +139,12 @@ export const CHAT_MODS = ['ankush'];
 export const GIF_PROXY = 'https://api.ankushkun.com';
 
 /**
+ * Search for agents: the API's /.well-known/search, which answers `?q=` with Markdown results from the site's
+ * Cloudflare AI Search index. Every page names it in the agent:* meta tags, and llms.txt lists it.
+ */
+export const AGENT_SEARCH = `${GIF_PROXY}/.well-known/search?q={query}`;
+
+/**
  * PostHog analytics (src/scripts/analytics.ts): the EU project's key, the first-party proxy that
  * carries everything to it, and the app its links open. Empty `key` turns analytics off.
  */
