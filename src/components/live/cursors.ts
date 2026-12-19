@@ -1,7 +1,8 @@
 // Other visitors' cursors on the home page, live over the GUN relay (relay.ts), and how many are here.
 // Built to stay light on the relay and on every browser:
-//   - Each tab is a random id, never kept, under a soul for today (live/cursors/<page>/<UTC day>), so a
-//     visitor only ever syncs the people here today, not everyone who ever came.
+//   - Each tab is a random id under a soul for today (live/cursors/<page>/<UTC day>), so a visitor only ever
+//     syncs the people here today, not everyone who ever came. A reload keeps the tab's id (`tabId`), so it
+//     takes its own cursor back instead of leaving a second one until the first goes stale.
 //   - Only a mouse sends where it is: x and y and the time, at most every MOVE_MS and only when it moved.
 //     The name, color and layout go once and then with a heartbeat every BEAT_MS, merged into the same
 //     node, which also counts the people on touch screens.
@@ -60,6 +61,33 @@ function hueOf(id: string) {
 }
 
 const day = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * This tab's id, the same after a reload or a trip to another page and back: it's kept in the tab's session
+ * storage only while the page goes (`keep`), and taken out again on load, so a tab duplicated meanwhile,
+ * which copies that storage, starts with an id of its own. The leave said as a page unloads often never
+ * reaches the relay; with the same id the reloaded page simply carries on as the same cursor.
+ */
+const TAB_KEY = 'cursor_tab';
+function tabId() {
+  let id: string | null = null;
+  try {
+    id = sessionStorage.getItem(TAB_KEY);
+    sessionStorage.removeItem(TAB_KEY);
+  } catch {}
+  const me = id && /^[\w-]{8,64}$/.test(id) ? id : crypto.randomUUID();
+  const keep = () => {
+    try {
+      sessionStorage.setItem(TAB_KEY, me);
+    } catch {}
+  };
+  const unkeep = () => {
+    try {
+      sessionStorage.removeItem(TAB_KEY);
+    } catch {}
+  };
+  return { me, keep, unkeep };
+}
 const unit = (v: unknown) => {
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 && n <= 1 ? n : null;
@@ -70,7 +98,7 @@ const unit = (v: unknown) => {
  * `signal` aborts. `onCount` hears how many are here, you included, as it changes.
  */
 export function startCursors(page: string, box: HTMLElement, signal: AbortSignal, onCount: (n: number) => void, off: () => boolean) {
-  const me = crypto.randomUUID();
+  const { me, keep, unkeep } = tabId();
   const hue = hueOf(me);
   const name = agreed() ? str(store.get(STORE.nick), 16) : '';
   const canPoint = matchMedia('(pointer: fine)').matches;
@@ -212,7 +240,16 @@ export function startCursors(page: string, box: HTMLElement, signal: AbortSignal
     },
     { signal },
   );
-  addEventListener('pagehide', leave, { signal });
+  addEventListener(
+    'pagehide',
+    () => {
+      keep();
+      leave();
+    },
+    { signal },
+  );
+  // Back from the back-forward cache, the page carries on: its id isn't for a new page to take.
+  addEventListener('pageshow', (e) => e.persisted && unkeep(), { signal });
   // Others fall silent without saying so; they go once stale.
   const sweep = window.setInterval(redraw, 2000);
 
@@ -221,6 +258,7 @@ export function startCursors(page: string, box: HTMLElement, signal: AbortSignal
     clearInterval(sweep);
     clearTimeout(pending);
     cancelAnimationFrame(frame);
+    keep();
     leave();
     sub.off();
     layer.remove();
