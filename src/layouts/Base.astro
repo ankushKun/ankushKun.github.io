@@ -105,6 +105,8 @@ const plazaSide = !fullscreen && ['/apps/', '/games/', '/mii/'].some((p) => path
 // Music only there and on the plaza. Elsewhere the radio waits (src/scripts/music/engine.ts holds it while
 // a page has no widget).
 const fullTitle = isHome ? SITE.title : `${title} | ${SITE.title}`;
+/** The site's X handle, for twitter:site and twitter:creator. */
+const X_HANDLE = SOCIALS.find((s) => s.platform === 'X')?.handle;
 // The page's Markdown twin, for AI agents to read (src/lib/twins.ts), when it has one.
 const twin = !embed && (await hasTwin(path)) ? absUrl(twinOf(path)) : null;
 const pageUrl = absUrl(path);
@@ -149,7 +151,7 @@ const updates = embed ? undefined : (await getUpdates()).hash;
     <meta name="author" content={AUTHOR.name} />
     <link rel="canonical" href={canonical} />
     {twin && <link rel="alternate" type="text/markdown" href={twin} title="Markdown" />}
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     {redirect && <meta http-equiv="refresh" content={`0; url=${redirect}`} />}
     <meta name="generator" content={Astro.generator} />
     {embed && <base target="_blank" />}
@@ -158,6 +160,7 @@ const updates = embed ? undefined : (await getUpdates()).hash;
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.title} blog`} href="/blogs/index.xml" />
+    {SOCIALS.map((s) => <link rel="me" href={s.url} />)}
     <link rel="sitemap" href="/sitemap.xml" />
     <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
 
@@ -188,6 +191,8 @@ const updates = embed ? undefined : (await getUpdates()).hash;
     {type === 'article' && <meta property="article:author" content={absUrl('/')} />}
 
     <meta name="twitter:card" content={player ? 'player' : 'summary_large_image'} />
+    {X_HANDLE && <meta name="twitter:site" content={X_HANDLE} />}
+    {X_HANDLE && <meta name="twitter:creator" content={X_HANDLE} />}
     {
       player && (
         <>

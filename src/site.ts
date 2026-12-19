@@ -151,6 +151,12 @@ export const POSTHOG = { key: 'phc_nBvIMuMmaqQkAXL36Bi6eyTRga0A04klevYFyZf4cfc',
  */
 export const CASED_SITES = ['3dsDL', '3dsFM', 'Derived-Key-Manager'];
 
+/**
+ * IndexNow (indexnow.org): the key that proves this site is ours when the deploy tells Bing and the other
+ * IndexNow engines which pages changed (scripts/indexnow.mjs). It is public by design, served at /indexnow.txt.
+ */
+export const INDEXNOW_KEY = '9cb963f266c6c9a06bdf2ca8917364d8';
+
 export const BOOKING_URL = 'https://cal.com/ankushkun/call';
 
 /** The Pinterest board (user/board) the landing page picks its background from, a random pin each load. */

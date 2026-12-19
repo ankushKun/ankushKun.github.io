@@ -12,7 +12,7 @@
 // served when every source is down. Open to any origin: it's public.
 
 // /spot/*: PostHog, for every site in the project (posthog.com/docs/advanced/proxy/cloudflare). The SDK and
-// remote config go to the assets host and are kept at the edge; events, recordings and flags go to the API host
+// remote config come from the assets host (the SDK kept at the edge); events, recordings and flags go to the API host
 // with cookies dropped and the visitor's IP passed on, so locations stay right. It lives on the site's own domain,
 // on Cloudflare's addresses with no CNAME to PostHog, so blockers have no tracker name to match.
 const SPOT = '/spot';
@@ -21,7 +21,8 @@ const PH_ASSETS = 'https://eu-assets.i.posthog.com';
 
 async function spot(req, url, ctx) {
   const path = url.pathname.slice(SPOT.length) || '/';
-  if (path.startsWith('/static/') || path.startsWith('/array/')) {
+  // The versioned SDK files never change and allow any origin, so one copy serves every site.
+  if (path.startsWith('/static/')) {
     const upstream = `${PH_ASSETS}${path}${url.search}`;
     const cached = await caches.default.match(upstream);
     if (cached) return cached;
@@ -29,13 +30,16 @@ async function spot(req, url, ctx) {
     if (res.ok) ctx.waitUntil(caches.default.put(upstream, res.clone()));
     return res;
   }
+  // The remote config (/array/) answers each site with its own CORS headers and changes with the project's
+  // settings, so it goes through uncached like everything else.
   const headers = new Headers(req.headers);
   headers.delete('cookie');
   headers.delete('host');
   if (!/^Bearer ph[csx]_/.test(headers.get('authorization') ?? '')) headers.delete('authorization');
   headers.set('X-Forwarded-For', req.headers.get('CF-Connecting-IP') ?? '');
   const body = req.method === 'GET' || req.method === 'HEAD' ? null : await req.arrayBuffer();
-  return fetch(`${PH_API}${path}${url.search}`, { method: req.method, headers, body, redirect: 'manual' });
+  const target = path.startsWith('/array/') ? PH_ASSETS : PH_API;
+  return fetch(`${target}${path}${url.search}`, { method: req.method, headers, body, redirect: 'manual' });
 }
 
 // ankush.one now redirects to ankushkun.com; it stays here for tabs opened before the move.
