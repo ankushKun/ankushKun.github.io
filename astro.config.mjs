@@ -12,7 +12,10 @@ export default defineConfig({
   // Pages load ahead on hover, so moving between them starts the moment you click.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   redirects: {
-    '/schedule/': '/contact/',
+    // About and Contact are part of the home page now: their old addresses go to their sections there.
+    '/about/': '/#more',
+    '/contact/': '/#reach',
+    '/schedule/': '/#reach',
     '/wins/': '/timeline/',
     '/blogs/mendelbrot-intel-oneapi/': '/blogs/mandelbrot-intel-oneapi/',
     '/projects/2023.luax/': '/projects/luax/',

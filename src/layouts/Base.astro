@@ -183,7 +183,7 @@ const updates = embed ? undefined : (await getUpdates()).hash;
     }
     {published && <meta property="article:published_time" content={published.toISOString()} />}
     {modified && <meta property="article:modified_time" content={modified.toISOString()} />}
-    {type === 'article' && <meta property="article:author" content={absUrl('/about/')} />}
+    {type === 'article' && <meta property="article:author" content={absUrl('/')} />}
 
     <meta name="twitter:card" content={player ? 'player' : 'summary_large_image'} />
     {

@@ -13,13 +13,17 @@ import Icon from '../components/ui/Icon.astro';
 import { pixelFor } from '../icons';
 import { marks } from '../lib/inline';
 import { markHighlights } from '../lib/highlights';
+import { latestTweet } from '../lib/tweets';
 import HighlightCards from '../components/shell/HighlightCards.astro';
 import Badge88 from '../components/shell/Badge88.astro';
+import WorkLogo from '../components/shell/WorkLogo.astro';
+import { resume } from '../data/resume';
+import type { PixelName } from '../icons';
 import portrait from '../assets/home/portrait.png';
 import Title from '../components/shell/Title.astro';
 import { formatDate, getAllEntries, getPage, isoDate, urlOf, type Section } from '../lib/content';
 import { extAttrs, isExternal, NEW_TAB } from '../lib/external';
-import { BUTTONS_88, LANDING_NAV, LANDING_SOCIAL_LABELS, LANDING_SOCIALS, SOCIALS, SUPPORT } from '../site';
+import { AUTHOR, BOOKING_URL, BUTTONS_88, MY_BUTTONS_88, LANDING_NAV, LANDING_SOCIAL_LABELS, LANDING_SOCIALS, SOCIALS, SUPPORT } from '../site';
 
 
 // The about line (src/content/pages/landing.md), its Markdown links and formatting (**bold**, *italic*,
@@ -37,6 +41,24 @@ const about = markHighlights(
   'landing.md',
 );
 
+// Who I am at more length, on this page rather than its own: my work (data/resume.ts), and the story from
+// content/pages/about.md, folded, with its own highlighted phrases.
+const year = (ym?: string) => (ym ? ym.slice(0, 4) : 'now');
+const years = (start: string, end?: string) => (year(start) === year(end) ? year(start) : `${year(start)} to ${year(end)}`);
+const aboutPage = await getPage('about');
+const storyHighlights = aboutPage.data.highlights ?? [];
+const story = markHighlights(aboutPage.rendered?.html ?? '', storyHighlights, 'about.md');
+
+// Ways to reach me, under the socials.
+const reach: { label: string; url: string; icon: PixelName; title?: string }[] = [
+  { label: 'Write a letter', url: `mailto:${AUTHOR.email}`, icon: 'letter', title: 'I read every email myself. Usually faster than DMs.' },
+  { label: 'Book a call', url: BOOKING_URL, icon: 'calendar' },
+  { label: 'Say hi in #general', url: '/apps/chat/', icon: 'chat' },
+];
+
+// The latest post on X, as of the last build (src/lib/tweets.ts); none if it couldn't be read.
+const tweet = await latestTweet();
+
 const TAG: Record<Section, string> = { blog: 'blog', projects: 'project', timeline: 'timeline' };
 const recent = (await getAllEntries()).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 5);
 
@@ -45,6 +67,15 @@ const banners = BANNERS.map((b) => ({ href: b.href, src: `/banners/${b.slug}.png
 
 // The 88x31 buttons I link to, mine left out: it's shown on its own with its HTML.
 const others = BUTTONS_88.filter((b) => b.href !== '/');
+// The rows of 88x31 buttons: others' sites, then mine, in one row until mine fill one of their own. Each loops
+// by showing its buttons twice and sliding by half, so a half repeats them until it's wider than the widest
+// strip (a phone's column, up to 622px); every button takes 3 seconds to pass.
+const STRIP_MIN = 640;
+const BUTTON_W = 94;
+const strips = [{ label: 'Cool websites and people', buttons: [...others, ...MY_BUTTONS_88] }].map((s) => {
+  const half = Array.from({ length: Math.ceil(STRIP_MIN / (s.buttons.length * BUTTON_W)) }, () => s.buttons).flat();
+  return { ...s, half, items: [...half, ...half] };
+});
 const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platform === name)).map((s) => ({ ...s, label: LANDING_SOCIAL_LABELS[s.platform] ?? s.platform }));
 ---
 
@@ -55,6 +86,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
       }
       /* Three columns under the art: the plaza, the page, the links. */
       .layout {
+        position: relative;
         display: grid;
         /* The middle 90% as wide as the art (882px) inside its padding, narrowing when the window can't
            fit it all; the sides alike, so the middle stays under the art. */
@@ -62,6 +94,8 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         grid-template-areas:
           'plaza about links'
           'plaza recent links'
+          'plaza more links'
+          'plaza work links'
           'plaza banner links';
         align-content: start;
         justify-content: center;
@@ -75,6 +109,123 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         flex-direction: column;
         gap: var(--pad);
         text-align: right;
+      }
+      /* The others here (components/live/cursors.ts): a pixel arrow each in their color, over the page and
+         under nothing that takes a click, with their name if they've joined the live apps; how many in the
+         bottom left corner, which turns them off. */
+      .cursors {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+      }
+      [data-cursors-off] .cursors {
+        display: none;
+      }
+      .cursor {
+        position: absolute;
+        transition:
+          left 0.15s linear,
+          top 0.15s linear;
+      }
+      .cursor[hidden] {
+        display: none;
+      }
+      .cursor svg {
+        display: block;
+        filter: drop-shadow(1px 1px 0 rgb(0 0 0 / 0.35));
+      }
+      .cursor span {
+        position: absolute;
+        top: 15px;
+        left: 9px;
+        padding: 1px 4px;
+        background: var(--cursor);
+        color: #111;
+        font: 10px/1.2 'JetBrains Mono', ui-monospace, monospace;
+        white-space: nowrap;
+      }
+      .presence {
+        position: fixed;
+        left: 12px;
+        bottom: 10px;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px;
+        border: 0;
+        background: none;
+        font: 11px 'JetBrains Mono', ui-monospace, monospace;
+        cursor: pointer;
+      }
+      .presence::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        background: #6ee27a;
+      }
+      [data-cursors-off] .presence::before {
+        background: var(--ink-soft);
+      }
+      .presence:is(:hover, :focus-visible) {
+        color: var(--shell-hover);
+        mix-blend-mode: normal;
+        outline: none;
+      }
+      .presence[hidden] {
+        display: none;
+      }
+      /* The latest post on X: its words, its picture, what it quotes, and when, all one link to it. */
+      .tweet-post {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        text-align: left;
+        text-decoration: none;
+      }
+      .tweet-text {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-line-clamp: 8;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .tweet-post [hidden] {
+        display: none !important;
+      }
+      /* Its room kept before it loads (16:9, cropped to fit), so nothing shifts when it does. */
+      .tweet-post img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        height: auto;
+        max-height: 140px;
+        object-fit: cover;
+      }
+      .tweet-quote {
+        margin: 0;
+        padding-left: 8px;
+        border-left: 1px solid rgb(255 255 255 / 0.25);
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--ink-mid);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .tweet-date {
+        font-size: 12px;
+        color: var(--ink-soft);
+      }
+      .tweet-post:is(:hover, :focus-visible) .tweet-text {
+        color: var(--shell-hover);
+        mix-blend-mode: normal;
       }
       /* A short label over each thing in the side column, on one line. */
       .col-group {
@@ -125,8 +276,8 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         color: #b13e53;
       }
       .plaza-tile {
+        position: relative;
         display: block;
-        overflow: hidden;
         background: rgb(255 255 255 / 0.08);
       }
       .plaza-tile img,
@@ -138,6 +289,20 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
       }
       .plaza-tile-wide {
         aspect-ratio: 180 / 76;
+      }
+      /* Its name as an 88x31 button (public/88x31-plaza.gif, from design/88x31-plaza/), stuck across the
+         top left corner like a label: its middle on the top edge, turned 30 degrees, half outside, the same
+         at every width. Turned, it reaches 46px left of its middle, so its tip hangs 32px past the tile's
+         left side. */
+      .plaza-tile .plaza-badge {
+        position: absolute;
+        z-index: 1;
+        top: -15.5px;
+        left: -30px;
+        width: 88px;
+        height: 31px;
+        rotate: -30deg;
+        image-rendering: pixelated;
       }
       /* 88x31 buttons: the ones I link to rolling by, then mine beside its HTML to copy. The track holds
          them twice and slides by half, so the loop has no seam. */
@@ -223,10 +388,43 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
       .about[data-flowed] > img[data-dragging] {
         cursor: grabbing;
       }
-      .about[data-flowed] p {
+      /* Unseen until laid out around the portrait (the script below), then in. */
+      main.layout {
+        transition: opacity 0.25s ease;
+      }
+      html[data-flowing] main.layout {
+        opacity: 0;
+        transition: none;
+      }
+      /* Highlighted phrases wait, their markers showing, until the glitch's first frame (the script below). */
+      html[data-glitch] [data-highlights] .hl,
+      html[data-glitch] [data-highlights] .hl * {
+        color: transparent !important;
+      }
+      /* A paragraph set around the portrait: its lines placed one by one (the script below). Its plain words
+         keep the page's blend (.ink); the paragraph itself doesn't, so its highlighted phrases don't. */
+      p[data-flowed] {
         position: relative;
       }
-      .about[data-flowed] .line {
+      :root[data-shell] p[data-flowed],
+      :root[data-shell][data-tone] p[data-flowed] {
+        mix-blend-mode: normal;
+      }
+      :root[data-shell] p[data-flowed] .ink {
+        mix-blend-mode: plus-lighter;
+      }
+      :root[data-shell][data-tone='light'] p[data-flowed] .ink {
+        mix-blend-mode: multiply;
+      }
+      /* The story's headings and paragraphs as type on the wallpaper, like the .light text elsewhere. */
+      :root[data-shell] .story > * {
+        color: var(--ink);
+        mix-blend-mode: plus-lighter;
+      }
+      :root[data-shell][data-tone='light'] .story > * {
+        mix-blend-mode: multiply;
+      }
+      p[data-flowed] > .line {
         position: absolute;
         white-space: pre;
         /* Browsers drop ligatures once letter spacing isn't zero; the lines are measured without them. */
@@ -256,18 +454,103 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         flex: none;
         width: 4.75rem;
         font: 13px 'JetBrains Mono', ui-monospace, monospace;
-        opacity: 0.6;
+        color: var(--ink-soft);
       }
       .recent .date {
         flex: none;
         margin-left: auto;
         padding-left: 0.9rem;
         font: 13px 'JetBrains Mono', ui-monospace, monospace;
-        opacity: 0.6;
+        color: var(--ink-soft);
       }
       .recent .title {
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      /* Work, from the resume: years, the company's logo, the role, and what came of it. */
+      .work {
+        grid-area: work;
+        font-family: Inter, system-ui, sans-serif;
+      }
+      .work h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.1em;
+        font-weight: 700;
+      }
+      .work ol {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .work li {
+        display: flex;
+        gap: 0.9rem;
+        align-items: baseline;
+      }
+      .work .years {
+        flex: none;
+        width: 6.5rem;
+        font: 13px 'JetBrains Mono', ui-monospace, monospace;
+        color: var(--ink-soft);
+      }
+      .work li > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .work .job {
+        margin: 0;
+      }
+      .work .job a {
+        text-decoration: underline;
+      }
+      .work .summary {
+        margin: 2px 0 0;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--ink-mid);
+      }
+      .work-more {
+        display: inline-block;
+        margin-top: 12px;
+        font: 13px 'JetBrains Mono', ui-monospace, monospace;
+      }
+      /* The longer story (content/pages/about.md): its headings as the page's other headings, its words as
+         the about text's. */
+      .more {
+        grid-area: more;
+      }
+      /* Spaced as the page's other sections: a heading, its paragraphs, and a section's gap before the next. */
+      .story h2 {
+        margin: var(--gap) 0 0.5rem;
+        font-size: 1.1em;
+        font-weight: 700;
+        font-family: Inter, system-ui, sans-serif;
+      }
+      .story h2:first-child {
+        margin-top: 0;
+      }
+      .story p {
+        margin: 0 0 var(--pad);
+      }
+      .story p:last-child {
+        margin-bottom: 0;
+      }
+      /* Plain links underlined, as in the about text; :root outranks the shell's links without one. */
+      :root .more a:not(.hl, :has(> .hl)) {
+        text-decoration: underline;
+      }
+      @media (max-width: 960px) {
+        .work li {
+          flex-wrap: wrap;
+          gap: 4px 0.9rem;
+        }
+        .work .years {
+          flex-basis: 100%;
+          width: auto;
+        }
       }
       /* One 468x60 banner at its own size, the next every few seconds; smaller only when the column is. */
       .banner {
@@ -336,7 +619,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         }
         .layout {
           grid-template-columns: minmax(0, 622px);
-          grid-template-areas: 'pages' 'about' 'socials' 'support' 'recent' 'banner' 'plaza' 'buttons';
+          grid-template-areas: 'pages' 'about' 'socials' 'reach' 'support' 'recent' 'more' 'work' 'banner' 'plaza' 'buttons' 'tweet';
           padding-top: var(--gap);
         }
         .about {
@@ -367,6 +650,13 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
           justify-content: center;
           gap: 4px var(--gap);
         }
+        .reach {
+          grid-area: reach;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 4px var(--gap);
+        }
         /* The socials as a row of icons alone; each link keeps its name for screen readers. */
         .links .socials span {
           display: none;
@@ -378,9 +668,14 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         }
         .plaza-group {
           grid-area: plaza;
+          /* Room above for the corner label's tip (it reaches 36px up from the corner). */
+          margin-top: 20px;
         }
         .b88 {
           grid-area: buttons;
+        }
+        .tweet {
+          grid-area: tweet;
         }
         .support {
           grid-area: support;
@@ -402,6 +697,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         }
         /* Full width on a phone, like everything above. */
         .b88,
+        .tweet,
         .support {
           width: 100%;
         }
@@ -420,40 +716,200 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
 
 <Base title={landing.data.title} {description} type="profile" home schema={[webPage('ProfilePage', '/', landing.data.title, description, { mainEntity: { '@id': PERSON_ID } })]}>
     <Title />
+    <script is:inline>
+      // The page waits, unseen, for the script under the about text to set its text around the portrait, so
+      // it never shows the browser's own layout and then jumps (or if that fails, for 3 seconds at most). The
+      // highlighted phrases start glitched: hidden until its first frame draws them, so the real words never
+      // flash first, unless motion is turned down. Without scripts, neither happens.
+      document.documentElement.dataset.flowing = '';
+      setTimeout(() => document.documentElement.removeAttribute('data-flowing'), 3000);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.dataset.glitch = '';
+    </script>
     <main class="layout">
       <aside class="plaza-col">
         <div class="col-group plaza-group">
-          <span class="col-label light">mii plaza</span>
           <a class="plaza-tile plaza-tile-wide" href="/plaza/" aria-label="Mii plaza">
             <video src="/media/plaza-preview.mp4" poster="/media/plaza-preview.jpg" autoplay muted loop playsinline></video>
+            <img class="plaza-badge" src="/88x31-plaza.gif" alt="" width="88" height="31" />
           </a>
         </div>
         <div class="b88">
           <span class="col-label light">cool websites &amp; people</span>
-          <nav class="b88-strip" aria-label="Cool websites and people">
-            <div class="b88-track" style={`--b88-time: ${others.length * 3}s`}>
-              {
-                [...others, ...others].map((b, i) => {
-                  const copy = i >= others.length;
-                  return (
-                    <a
-                      href={b.href}
-                      {...extAttrs(b.href)}
-                      title={b.label}
-                      aria-label={copy ? undefined : `${b.label} ${NEW_TAB}`}
-                      aria-hidden={copy ? 'true' : undefined}
-                      tabindex={copy ? -1 : undefined}
-                    >
-                      <img src={b.src} alt="" width="88" height="31" loading="lazy" />
-                    </a>
-                  );
-                })
-              }
-            </div>
-          </nav>
+          {
+            strips.map((s) => (
+              <nav class="b88-strip" aria-label={s.label}>
+                <div class="b88-track" style={`--b88-time: ${s.half.length * 3}s`}>
+                  {s.items.map((b, i) => {
+                    // Only the first of each button is a stop for the keyboard and screen readers.
+                    const copy = i >= s.buttons.length;
+                    return (
+                      <a
+                        href={b.href}
+                        {...extAttrs(b.href)}
+                        title={b.label}
+                        aria-label={copy ? undefined : `${b.label} ${NEW_TAB}`}
+                        aria-hidden={copy ? 'true' : undefined}
+                        tabindex={copy ? -1 : undefined}
+                      >
+                        <img src={b.src} alt="" width="88" height="31" loading="lazy" />
+                      </a>
+                    );
+                  })}
+                </div>
+              </nav>
+            ))
+          }
           <Badge88 />
         </div>
-        <div class="col-group support">
+        {
+          tweet && (
+            <div class="col-group tweet">
+              <span class="col-label light">latest tweets</span>
+              <a class="tweet-post" href={tweet.url} aria-label={`Latest tweets: ${tweet.text}`} data-tweet>
+                <p class="tweet-text light">{tweet.text}</p>
+                <img src={tweet.image} alt="" loading="lazy" hidden={!tweet.image} />
+                <p class="tweet-quote light" hidden={!tweet.quote}>
+                  <b>@{tweet.quote?.author}</b> <span>{tweet.quote?.text}</span>
+                </p>
+                <time class="tweet-date light" datetime={isoDate(tweet.date)}>
+                  {formatDate(tweet.date)}
+                </time>
+              </a>
+            </div>
+          )
+        }
+        <script>
+          // My recent posts, fresh from the site's API (/x/recent, kept an hour there) and kept in this browser for
+          // TTL, so a visit asks at most every few minutes. The page shows the newest as it was built, then a
+          // random one of them, then the next every EVERY (held while pointed at or focused, or the tab is
+          // away; not at all with motion turned down). Each glitches in over the last: its words run through
+          // glyphs and settle left to right.
+          import { GIF_PROXY } from '../site';
+
+          type Post = { url: string; text: string; date: number; image?: string; quote?: { author: string; text: string } };
+          const KEY = 'recent_tweets';
+          const TTL = 10 * 60 * 1000;
+          const EVERY = 60 * 1000;
+          const GLYPHS = '#%&@*/\\<>=+?$';
+          const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const dated = (s: number) =>
+            new Date(s * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+          const valid = (p: Post) => typeof p?.url === 'string' && p.url.startsWith('https://x.com/') && typeof p.text === 'string';
+          function cached(): { at: number; posts: Post[] } | null {
+            try {
+              const c = JSON.parse(localStorage.getItem(KEY) ?? '');
+              return Array.isArray(c?.posts) && c.posts.length && c.posts.every(valid) ? c : null;
+            } catch {
+              return null;
+            }
+          }
+          async function recent(): Promise<Post[]> {
+            const c = cached();
+            if (c && Date.now() - c.at < TTL) return c.posts;
+            try {
+              const res = await fetch(`${GIF_PROXY}/x/recent`);
+              if (!res.ok) throw new Error(String(res.status));
+              const posts: Post[] = await res.json();
+              if (!Array.isArray(posts) || !posts.length || !posts.every(valid)) throw new Error('bad posts');
+              try {
+                localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), posts }));
+              } catch {}
+              return posts;
+            } catch {
+              // Unreachable: what this browser last had, however old, else the page's own.
+              return c?.posts ?? [];
+            }
+          }
+
+          /** `el`'s text glitching into `to`: at its full length from the first frame (so it takes its room at
+              once, and the box can ease to it), settling from the left. */
+          function morph(el: Element, to: string, signal: AbortSignal, ms = 800) {
+            if ((el.textContent ?? '') === to) return;
+            if (calm) return void (el.textContent = to);
+            const frame = (p: number) => {
+              const settled = Math.floor(p * to.length);
+              return [...to].map((c, i) => (i < settled || /\s/.test(c) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+            };
+            el.textContent = frame(0);
+            const start = performance.now();
+            const step = (t: number) => {
+              if (signal.aborted) return void (el.textContent = to);
+              const p = Math.min((t - start) / ms, 1);
+              el.textContent = p < 1 ? frame(p) : to;
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          }
+
+          function show(box: HTMLAnchorElement, post: Post, signal: AbortSignal) {
+            if (box.href === post.url) return;
+            // Its height eases from what it is on screen to what the new post needs, never a jump below it.
+            const before = box.getBoundingClientRect().height;
+            for (const a of box.getAnimations()) a.cancel();
+            const pictured = !box.querySelector('img')!.hidden;
+            box.href = post.url;
+            box.setAttribute('aria-label', `Recent tweet: ${post.text || 'a photo'}`);
+            morph(box.querySelector('.tweet-text')!, post.text, signal);
+            const img = box.querySelector('img')!;
+            if (post.image) img.src = post.image;
+            img.hidden = !post.image;
+            const quote = box.querySelector<HTMLElement>('.tweet-quote')!;
+            quote.hidden = !post.quote;
+            if (post.quote) {
+              morph(quote.querySelector('b')!, `@${post.quote.author}`, signal);
+              morph(quote.querySelector('span')!, post.quote.text, signal);
+            }
+            const time = box.querySelector('time')!;
+            time.dateTime = new Date(post.date * 1000).toISOString().slice(0, 10);
+            morph(time, dated(post.date), signal, 500);
+            if (calm) return;
+            const after = box.getBoundingClientRect().height;
+            const ease = { duration: 450, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' };
+            if (Math.abs(after - before) > 0.5) box.animate([{ height: `${before}px`, overflow: 'hidden' }, { height: `${after}px`, overflow: 'hidden' }], ease);
+            if (post.image && !pictured) img.animate([{ opacity: 0 }, { opacity: 1 }], ease);
+          }
+
+          let running: AbortController | null = null;
+          document.addEventListener('astro:page-load', () => {
+            running?.abort();
+            running = null;
+            const box = document.querySelector<HTMLAnchorElement>('[data-tweet]');
+            if (!box) return;
+            const ctl = (running = new AbortController());
+            const { signal } = ctl;
+            let posts: Post[] = [];
+            let at = -1;
+            let held = false;
+            const next = () => {
+              if (!posts.length || signal.aborted) return;
+              at = (at + 1) % posts.length;
+              show(box, posts[at], signal);
+            };
+            // A random one to start; the rest in turn from there.
+            recent().then((list) => {
+              if (signal.aborted || !list.length) return;
+              posts = list;
+              at = Math.floor(Math.random() * posts.length) - 1;
+              next();
+            });
+            if (!calm) {
+              const turning = setInterval(() => held || document.hidden || next(), EVERY);
+              signal.addEventListener('abort', () => clearInterval(turning));
+            }
+            for (const [on, off] of [['pointerenter', 'pointerleave'], ['focusin', 'focusout']]) {
+              box.addEventListener(on, () => (held = true), { signal });
+              box.addEventListener(off, () => (held = false), { signal });
+            }
+            // A tab left open looks for newer posts when it comes back into view (the list, not the one shown).
+            document.addEventListener(
+              'visibilitychange',
+              () => document.hidden || recent().then((list) => list.length && (posts = list)),
+              { signal },
+            );
+          });
+        </script>
+        <div class="col-group support" id="support">
           <span class="col-label light">support my work</span>
           <ul>
             {
@@ -470,9 +926,66 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
           </ul>
         </div>
       </aside>
+      <button class="presence light" type="button" data-presence aria-pressed="true" hidden></button>
+      <script>
+        // Who else is here: their cursors over the page and how many, live over the relay
+        // (components/live/cursors.ts). The relay's library loads only once the page is idle or the mouse
+        // moves, never in the way of the page itself. The button turns the cursors off, and remembers.
+        const OFF = 'cursors_off';
+        const isOff = () => {
+          try {
+            return localStorage.getItem(OFF) === '1';
+          } catch {
+            return false;
+          }
+        };
+        let running: AbortController | null = null;
+        document.addEventListener('astro:page-load', () => {
+          running?.abort();
+          running = null;
+          const box = document.querySelector<HTMLElement>('main.layout');
+          const button = document.querySelector<HTMLButtonElement>('[data-presence]');
+          if (!box || !button) return;
+          const ctl = (running = new AbortController());
+          const { signal } = ctl;
+          let count = 1;
+          const label = () => {
+            const off = isOff();
+            document.documentElement.toggleAttribute('data-cursors-off', off);
+            button.setAttribute('aria-pressed', String(!off));
+            button.textContent = off ? 'cursors off' : count > 1 ? `${count} here now` : 'just you here';
+            button.title = off ? 'Show the others here' : 'Hide the others here';
+          };
+          button.addEventListener(
+            'click',
+            () => {
+              try {
+                localStorage.setItem(OFF, isOff() ? '0' : '1');
+              } catch {}
+              label();
+            },
+            { signal },
+          );
+          let begun = false;
+          const begin = () => {
+            if (begun || signal.aborted) return;
+            begun = true;
+            import('../components/live/cursors').then(({ startCursors }) => {
+              if (signal.aborted) return;
+              button.hidden = false;
+              label();
+              startCursors('landing', box, signal, (n) => ((count = n), label()), isOff);
+            }, () => {});
+          };
+          addEventListener('pointermove', begin, { once: true, signal });
+          const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500));
+          setTimeout(() => idle(begin), 2500);
+          signal.addEventListener('abort', () => document.documentElement.removeAttribute('data-cursors-off'));
+        });
+      </script>
 
       <section class="about sec" data-highlights>
-        <Image src={portrait} alt="" width={170} densities={[1, 2, 3]} />
+        <Image src={portrait} alt="" width={170} densities={[1, 2, 3]} loading="eager" />
         <p class="light" set:html={about} />
         <HighlightCards highlights={highlights} />
       </section>
@@ -483,44 +996,22 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         // Set up on every visit to this page (the router runs a page's scripts once), and torn down on
         // leaving it.
         function start(signal: AbortSignal) {
-          // The about text, justified by fast-justify around the portrait, which can be dragged anywhere in
-          // the panel. Each row is split where the portrait crosses it, into the room left of it and the room
-          // right of it; every piece of room is one line's width, and fast-justify chooses all the breaks
-          // together (Knuth and Plass, as TeX does), hyphenating where it helps. Room too narrow to set
-          // justified is passed over. Highlighted phrases never break, and links stay links.
+          // The portrait can be dragged anywhere in the middle column, from the about text down to the banner,
+          // and everything there makes room for its body. A paragraph (the about text and the story under
+          // Recent Activity) flows around it line by line: each row is split where the portrait crosses it,
+          // into the room left of it and the room right of it, and fast-justify chooses every break together
+          // (Knuth and Plass, as TeX does), hyphenating where it helps; the about text is justified, the story
+          // ragged as it is set. A row of its own (a heading, an activity, a job, the banner) steps aside.
           const about = document.querySelector<HTMLElement>('.about')!;
-          const text = about.querySelector('p')!;
           const portrait = about.querySelector<HTMLImageElement>(':scope > img')!;
           portrait.draggable = false;
-
-          // The paragraph as one string with single spaces, and where each of its runs sits in it: a stretch
-          // of text with the same link, highlighted phrase and formatting (bold, italic, code).
-          type Run = { start: number; end: number; href: string | null; hl: number | null; wrap: string[] };
-          const FORMAT = new Set(['STRONG', 'EM', 'CODE']);
-          let all = '';
-          const runs: Run[] = [];
-          (function walk(parent: Node, at: Omit<Run, 'start' | 'end'>) {
-            for (const n of parent.childNodes) {
-              if (n instanceof HTMLElement) {
-                walk(n, {
-                  href: n instanceof HTMLAnchorElement ? n.href : at.href,
-                  hl: n.dataset.hl ? Number(n.dataset.hl) : at.hl,
-                  wrap: FORMAT.has(n.tagName) ? [...at.wrap, n.tagName.toLowerCase()] : at.wrap,
-                });
-                continue;
-              }
-              let t = (n.textContent ?? '').replace(/\s+/g, ' ');
-              if ((!all || all.endsWith(' ')) && t.startsWith(' ')) t = t.slice(1);
-              if (!t) continue;
-              runs.push({ start: all.length, end: all.length + t.length, ...at });
-              all += t;
-            }
-          })(text, { href: null, hl: null, wrap: [] });
-          let prepared: { font: string; value: Prepared } | null = null;
-          let lineHeight = 0;
-          let space = 0;
-          /** Where the portrait sits, from the panel's top left; null until first laid out (then top left). */
-          let at: { x: number; y: number } | null = null;
+          const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          /** How a moved piece glides to its new place: quick to start, softly into place. */
+          const GLIDE: KeyframeAnimationOptions = { duration: 220, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' };
+          /** Where the portrait sits, from the about panel's top left (the column's); placed on the first layout. */
+          const at = { x: 0, y: 0 };
+          let placed = false;
+          let gap = 16;
 
           type Slot = { x: number; y: number; w: number };
           const quarter = (n: number) => Math.floor(n * 4) / 4;
@@ -582,174 +1073,441 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
             return l < r ? [l, r] : null;
           }
 
-          /**
-           * Every piece of room, row by row: the whole width, or what's left either side of the body on that
-           * row, kept `gap` away from it. Room too narrow for a few words, or found too narrow (`skip`), is
-           * passed over.
-           */
-          function slots(width: number, gap: number, skip: Set<string>) {
-            // On a narrow column the slivers beside the body leave the line breaker no good choices.
-            const min = Math.max(lineHeight * 3.5, 84, width * 0.28);
-            const out: Slot[] = [];
-            for (let y = 0; out.length < 80; y += lineHeight) {
-              // Clear of the body by half a gap below the line. Above it, the top third of a line is only
-              // leading over the letters, so the body may reach into it, and the first line under the
-              // portrait gets the whole width wherever the portrait ends.
-              const body = at && reach(y + lineHeight * 0.33 - at.y, y + lineHeight - at.y + gap / 2);
-              const row = !body
-                ? [{ x: 0, w: width }]
-                : [
-                    { x: 0, w: quarter(at!.x + body[0] - gap) },
-                    { x: quarter(at!.x + body[1] + gap), w: quarter(width - at!.x - body[1] - gap) },
-                  ];
-              for (const r of row) if (r.w >= min && !skip.has(`${r.x},${y}`)) out.push({ ...r, y });
-            }
-            return out;
-          }
-
-          /** The lines, set again without any piece of room that turned out too narrow for what fell in it. */
-          function lay(value: Prepared, width: number, gap: number) {
-            const skip = new Set<string>();
-            for (let round = 0; ; round++) {
-              const room = slots(width, gap, skip);
-              const lines = breakLines(value, room.map((r) => r.w)).lines.map((line, i) => ({ line, slot: room[i] }));
-              const over = lines.filter((l) => l.slot.w < width && l.line.residual < -1);
-              if (!over.length || round >= 8) return lines;
-              for (const l of over) skip.add(`${l.slot.x},${l.slot.y}`);
-            }
-          }
-
-          async function prepare() {
-            const style = getComputedStyle(text);
-            const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-            lineHeight = parseFloat(style.lineHeight);
-            if (prepared?.font === font) return prepared.value;
-            await document.fonts.load(font, all);
-            const ctx = document.createElement('canvas').getContext('2d')!;
-            ctx.font = font;
-            const measure = (t: string) => ctx.measureText(t).width;
-            space = measure(' ');
-            // A highlighted phrase never breaks, however many runs its formatting cuts it into.
-            const pieces: { hl: number | null; start: number; end: number }[] = [];
-            for (const r of runs) {
-              const last = pieces[pieces.length - 1];
-              if (last && r.hl !== null && last.hl === r.hl) last.end = r.end;
-              else pieces.push({ hl: r.hl, start: r.start, end: r.end });
-            }
-            const value = prepareText(
-              pieces.map((p) => (p.hl === null ? { text: all.slice(p.start, p.end) } : { kind: 'unbreakable' as const, text: all.slice(p.start, p.end) })),
-              measure,
-            );
-            prepared = { font, value: addHyphenation(value, hyphenate, measure) };
-            return prepared.value;
-          }
-
-          /** A line's text as nodes: plain, formatted, links and highlighted phrases, cut from the runs it covers. */
-          function nodes(from: number, to: number) {
-            const out: (Node | string)[] = [];
-            for (const r of runs) {
-              const a = Math.max(from, r.start);
-              const b = Math.min(to, r.end);
-              if (a >= b) continue;
-              const t = all.slice(a, b);
-              let node: Node | string = t;
-              for (const tag of r.wrap.toReversed()) {
-                const el = document.createElement(tag);
-                el.append(node);
-                node = el;
+          /** A paragraph set around the portrait: its text and runs read once, its lines set on each layout. */
+          function paragraph(text: HTMLElement, { justify, oneSide = false }: { justify: boolean; oneSide?: boolean }) {
+            // The paragraph as one string with single spaces, and where each of its runs sits in it: a stretch
+            // of text with the same link, highlighted phrase and formatting (bold, italic, code).
+            type Run = { start: number; end: number; link: HTMLAnchorElement | null; hl: number | null; wrap: string[] };
+            const FORMAT = new Set(['STRONG', 'EM', 'CODE']);
+            let all = '';
+            const runs: Run[] = [];
+            (function walk(parent: Node, ctx: Omit<Run, 'start' | 'end'>) {
+              for (const n of parent.childNodes) {
+                if (n instanceof HTMLElement) {
+                  // Words only for screen readers: the link they belong to says it instead (below).
+                  if (n.classList.contains('sr-only')) continue;
+                  walk(n, {
+                    link: n instanceof HTMLAnchorElement ? n : ctx.link,
+                    hl: n.dataset.hl ? Number(n.dataset.hl) : ctx.hl,
+                    wrap: FORMAT.has(n.tagName) ? [...ctx.wrap, n.tagName.toLowerCase()] : ctx.wrap,
+                  });
+                  continue;
+                }
+                let t = (n.textContent ?? '').replace(/\s+/g, ' ');
+                if ((!all || all.endsWith(' ')) && t.startsWith(' ')) t = t.slice(1);
+                if (!t) continue;
+                runs.push({ start: all.length, end: all.length + t.length, ...ctx });
+                all += t;
               }
-              if (r.href) {
-                const a = Object.assign(document.createElement('a'), { href: r.href });
-                a.append(node);
-                node = a;
+            })(text, { link: null, hl: null, wrap: [] });
+            // `whole` keeps each highlighted phrase on one line; `open` may break one between its words.
+            let prepared: { font: string; whole: Prepared; open: Prepared } | null = null;
+            let lineHeight = 0;
+            let space = 0;
+
+            /**
+             * Every piece of room, row by row: the whole width, or what's left either side of the body on that
+             * row, kept `gap` away from it. Room too narrow for a few words, or found too narrow (`skip`), is
+             * passed over. `ob` is the portrait's place from the paragraph's top left.
+             */
+            function slots(width: number, ob: { x: number; y: number }, skip: Set<string>) {
+              // Room for a few words at least; on a narrow column the slivers beside the body leave the line
+              // breaker no good choices.
+              const min = Math.max(lineHeight * 3.5, 84, Math.min(width * 0.28, 150));
+              const out: Slot[] = [];
+              for (let y = 0; out.length < 120; y += lineHeight) {
+                // The body where it's level with the letters: the leading above and below them is only space, so
+                // a tip of hair reaching into it doesn't split the line.
+                const body = reach(y + lineHeight * 0.25 - ob.y, y + lineHeight * 0.85 - ob.y);
+                const row = !body
+                  ? [{ x: 0, w: width }]
+                  : [
+                      { x: 0, w: quarter(ob.x + body[0] - gap) },
+                      { x: quarter(ob.x + body[1] + gap), w: quarter(width - ob.x - body[1] - gap) },
+                    ];
+                const fit = row.filter((r) => r.w >= min && !skip.has(`${r.x},${y}`));
+                // On a phone's column, or in a short line of small text, words on both sides of the body read as
+                // one broken line: the wider side only.
+                if ((width < 600 || oneSide) && fit.length > 1) fit.splice(fit[0].w >= fit[1].w ? 1 : 0, 1);
+                for (const r of fit) out.push({ ...r, y });
               }
-              if (r.hl !== null) {
-                const mark = document.createElement('span');
-                mark.className = 'hl';
-                mark.dataset.hl = String(r.hl);
-                mark.dataset.word = t;
-                mark.append(node);
-                node = mark;
-              }
-              out.push(node);
+              return out;
             }
-            return out;
+
+            /** The lines, set again without any piece of room that turned out too narrow for what fell in it. */
+            function fit(value: Prepared, width: number, ob: { x: number; y: number }) {
+              const skip = new Set<string>();
+              for (let round = 0; ; round++) {
+                const room = slots(width, ob, skip);
+                const lines = breakLines(value, room.map((r) => r.w)).lines.map((line, i) => ({ line, slot: room[i] }));
+                const over = lines.filter((l) => l.slot.w < width && l.line.residual < -1);
+                if (!over.length || round >= 8) return lines;
+                for (const l of over) skip.add(`${l.slot.x},${l.slot.y}`);
+              }
+            }
+
+            /** A line too loose to justify, which is set ragged and leaves a hole where its words should reach. */
+            const holey = (width: number) => (l: ReturnType<typeof fit>[number]) =>
+              !l.line.isLast && l.line.wordSpacing > space && (justify || l.slot.w < width - 1);
+
+            /** The lines with each highlighted phrase kept whole, unless breaking one leaves fewer holes. */
+            function lay(width: number, ob: { x: number; y: number }) {
+              const { whole, open } = prepared!;
+              const kept = fit(whole, width, ob);
+              const holes = kept.filter(holey(width)).length;
+              if (!holes || whole === open) return { value: whole, lines: kept };
+              const broken = fit(open, width, ob);
+              return broken.filter(holey(width)).length < holes ? { value: open, lines: broken } : { value: whole, lines: kept };
+            }
+
+            async function prepare() {
+              const style = getComputedStyle(text);
+              const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+              lineHeight = parseFloat(style.lineHeight);
+              if (prepared?.font === font) return;
+              await document.fonts.load(font, all);
+              const ctx = document.createElement('canvas').getContext('2d')!;
+              ctx.font = font;
+              const measure = (t: string) => ctx.measureText(t).width;
+              space = measure(' ');
+              // A highlighted phrase as one piece, however many runs its formatting cuts it into.
+              const pieces: { hl: number | null; start: number; end: number }[] = [];
+              for (const r of runs) {
+                const last = pieces[pieces.length - 1];
+                if (last && r.hl !== null && last.hl === r.hl) last.end = r.end;
+                else pieces.push({ hl: r.hl, start: r.start, end: r.end });
+              }
+              // A phrase's words in pieces it may break between: a word under four letters goes with the next
+              // ("of the month"), or the one before at the end ("Hill 2").
+              const chunks = (t: string) => {
+                const out: string[] = [];
+                let carry = '';
+                const words = t.split(' ');
+                words.forEach((w, i) => {
+                  const piece = carry ? `${carry} ${w}` : w;
+                  carry = '';
+                  if (w.length >= 4) out.push(piece);
+                  else if (i < words.length - 1) carry = piece;
+                  else if (out.length) out[out.length - 1] += ` ${piece}`;
+                  else out.push(piece);
+                });
+                return out;
+              };
+              // Kept on one line, or (open) breaking only between those pieces, never hyphenated.
+              const set = (open: boolean) =>
+                addHyphenation(
+                  prepareText(
+                    pieces.flatMap((p) => {
+                      const t = all.slice(p.start, p.end);
+                      if (p.hl === null) return [{ text: t }];
+                      if (!open) return [{ kind: 'unbreakable' as const, text: t }];
+                      return chunks(t).flatMap((w, i) => [...(i ? [{ text: ' ' }] : []), { kind: 'unbreakable' as const, text: w }]);
+                    }),
+                    measure,
+                  ),
+                  hyphenate,
+                  measure,
+                );
+              const whole = set(false);
+              prepared = { font, whole, open: pieces.some((p) => p.hl !== null && chunks(all.slice(p.start, p.end)).length > 1) ? set(true) : whole };
+            }
+
+            /** A line's text as nodes: plain, formatted, links and highlighted phrases, cut from the runs it covers. */
+            function nodes(from: number, to: number) {
+              const out: (Node | string)[] = [];
+              for (const r of runs) {
+                const a = Math.max(from, r.start);
+                const b = Math.min(to, r.end);
+                if (a >= b) continue;
+                const t = all.slice(a, b);
+                let node: Node | string = t;
+                for (const tag of r.wrap.toReversed()) {
+                  const el = document.createElement(tag);
+                  el.append(node);
+                  node = el;
+                }
+                if (r.link) {
+                  // The link as written and where it opens kept; one that opens a new tab says so. Without the
+                  // arrow after an outside link (a.ext), which isn't in the measured text, as in the about text.
+                  const link = r.link.cloneNode(false) as HTMLAnchorElement;
+                  // Its highlight, if the link was one, is the mark around it (below), not the link itself.
+                  link.classList.remove('ext', 'hl');
+                  delete link.dataset.hl;
+                  delete link.dataset.word;
+                  if (!link.className) link.removeAttribute('class');
+                  if (r.link.querySelector('.sr-only')) link.setAttribute('aria-label', `${t} (opens in a new tab)`);
+                  link.append(node);
+                  node = link;
+                }
+                if (r.hl === null) {
+                  // Plain words glow on the wallpaper (the page's blend); a highlighted phrase is drawn as it is,
+                  // on its own solid marker, so it reads as clearly over any picture.
+                  const ink = document.createElement('span');
+                  ink.className = 'ink';
+                  ink.append(node);
+                  node = ink;
+                } else {
+                  const mark = document.createElement('span');
+                  mark.className = 'hl';
+                  mark.dataset.hl = String(r.hl);
+                  mark.dataset.word = t;
+                  mark.append(node);
+                  node = mark;
+                }
+                out.push(node);
+              }
+              return out;
+            }
+
+            /** Sets the lines around the portrait at `ob` (from the paragraph's top left). They're placed at once,
+                never slid: a line's words change as the portrait moves, so sliding it would carry other words
+                across the text. */
+            function layout(ob: { x: number; y: number }) {
+              if (!prepared) return;
+              const width = quarter(text.clientWidth || text.parentElement!.clientWidth);
+              const { value, lines } = lay(width, ob);
+              // Each line's text is found in the paragraph where the last one ended, to cut it from the runs.
+              let cursor = 0;
+              text.replaceChildren(
+                ...lines.map(({ line, slot }) => {
+                  const shown = getLineText(value, line);
+                  const body = line.isHyphenated ? shown.slice(0, -1) : shown;
+                  while (all[cursor] === ' ') cursor++;
+                  const from = all.startsWith(body, cursor) ? cursor : Math.max(all.indexOf(body, cursor), cursor);
+                  cursor = from + body.length;
+                  const row = document.createElement('span');
+                  row.className = 'line';
+                  row.style.translate = `${slot.x - line.startHang}px ${slot.y}px`;
+                  // Justified, but a line that would need gaps past twice a space is set ragged instead. A ragged
+                  // paragraph still justifies its lines beside the body, so they meet it evenly; elsewhere its
+                  // lines are never spread out, only drawn in where the breaks counted on it to fit.
+                  const beside = slot.w < width - 1;
+                  const loose = (!justify && !beside) || line.isLast || line.wordSpacing > space;
+                  row.style.wordSpacing = `${loose ? Math.min(line.wordSpacing, 0) : line.wordSpacing}px`;
+                  row.style.letterSpacing = `${loose ? Math.min(line.letterSpacing, 0) : line.letterSpacing}px`;
+                  row.append(...nodes(from, cursor), line.isHyphenated ? '-' : '');
+                  return row;
+                }),
+              );
+              const bottom = lines.length ? lines[lines.length - 1].slot.y + lineHeight : 0;
+              text.style.height = `${bottom}px`;
+              text.dataset.flowed = '';
+            }
+
+            return { text, prepare, layout, ready: () => Boolean(prepared) };
           }
 
-          function flow(value: Prepared) {
+          const intro = paragraph(about.querySelector('p')!, { justify: true });
+          // The story's paragraphs and each job's summary are set ragged around it too, a summary on one side.
+          const paragraphs = [
+            intro,
+            ...[...document.querySelectorAll<HTMLElement>('.story p, .work .summary')].map((p) =>
+              paragraph(p, { justify: false, oneSide: p.classList.contains('summary') }),
+            ),
+          ];
+          const flows = new Map(paragraphs.map((p) => [p.text, p]));
+          // The rest of the column, each moved aside as a whole: headings, rows, each job's title, the resume link,
+          // the banner, and on a phone, where they come between, the socials, ways to reach me and support. A
+          // job's row as a whole moves only for the body over its years and logo (`lead`); over its words, its
+          // title and summary make room themselves.
+          const rows = [...document.querySelectorAll<HTMLElement>('.recent h2, .recent li, .story h2, .work h2, .work li, .work .job, .work-more, .banner, .layout .socials, .reach, .support')];
+          const lead = (el: HTMLElement) => (el.matches('.work li') ? el.querySelector<HTMLElement>('.job') : null);
+          const banner = document.querySelector<HTMLElement>('.banner');
+
+          /** Everything in the column laid out again, top to bottom, around the portrait where it is now. */
+          /** Everything in the column laid out again; `smooth` (while dragging), each block and row glides from
+              where it was on screen to where it goes (its lines are set at once, see layout), and a glide still
+              running starts again from where it's got to. */
+          function layoutAll(smooth = false) {
+            if (!paragraphs.every((p) => p.ready())) return;
             trace();
-            const box = getComputedStyle(about);
-            const width = quarter(about.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight));
-            const gap = parseFloat(box.getPropertyValue('--portrait-gap'));
-            // The portrait stays inside the panel, and no lower than the bottom of the text without it.
-            const placed = at;
-            at = null;
-            const full = lay(value, width, gap).length;
-            at = placed ?? { x: 0, y: 0 };
-            at.x = Math.min(Math.max(at.x, 0), width - portrait.offsetWidth);
-            at.y = Math.min(Math.max(at.y, 0), full * lineHeight);
-            portrait.style.translate = `${at.x}px ${at.y}px`;
-            const lines = lay(value, width, gap);
-            // Each line's text is found in the paragraph where the last one ended, to cut it from the runs.
-            let cursor = 0;
-            text.replaceChildren(
-              ...lines.map(({ line, slot }) => {
-                const shown = getLineText(value, line);
-                const body = line.isHyphenated ? shown.slice(0, -1) : shown;
-                while (all[cursor] === ' ') cursor++;
-                const from = all.startsWith(body, cursor) ? cursor : Math.max(all.indexOf(body, cursor), cursor);
-                cursor = from + body.length;
-                const row = document.createElement('span');
-                row.className = 'line';
-                row.style.translate = `${slot.x - line.startHang}px ${slot.y}px`;
-                // A line that would need gaps past twice a space is set ragged instead.
-                const loose = !line.isLast && line.wordSpacing > space;
-                row.style.wordSpacing = `${loose ? 0 : line.wordSpacing}px`;
-                row.style.letterSpacing = `${loose ? 0 : line.letterSpacing}px`;
-                row.append(...nodes(from, cursor), line.isHyphenated ? '-' : '');
-                return row;
-              }),
-            );
-            const bottom = lines.length ? lines[lines.length - 1].slot.y + lineHeight : 0;
-            text.style.height = `${bottom}px`;
-            about.style.minHeight = `${at.y + portrait.offsetHeight}px`;
-            about.dataset.flowed = '';
-            if (!born) {
-              born = performance.now();
-              if (!calm) requestAnimationFrame(decode);
+            const smoothly = smooth && !calm;
+            const pieces = [...paragraphs.map((p) => p.text), ...rows].filter((el) => el.offsetParent !== null);
+            const was = smoothly
+              ? new Map(pieces.map((el) => [el, { top: el.getBoundingClientRect().top, pl: el.style.paddingLeft, pr: el.style.paddingRight, tr: el.style.translate }]))
+              : null;
+            if (smoothly) for (const el of pieces) for (const a of el.getAnimations()) a.cancel();
+            gap = parseFloat(getComputedStyle(about).getPropertyValue('--portrait-gap')) || 16;
+            const width = about.clientWidth;
+            // Inside the column, and no lower than the bottom of the banner.
+            for (const el of rows) {
+              el.style.paddingLeft = el.style.paddingRight = el.style.translate = '';
             }
-          }
-
-          // On load the highlighted phrases decode: each runs through glyphs as wide as its letters (it's
-          // monospace, so nothing moves), settling left to right, one phrase after another.
-          const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          const GLYPHS = '#%&@*/\\<>=+?$';
-          let born = 0;
-          function decode(t: number) {
-            let busy = false;
-            for (const mark of text.querySelectorAll<HTMLElement>('.hl[data-word]')) {
-              const word = mark.dataset.word!;
-              const settled = Math.floor(Math.max(0, (t - born - 200 - Number(mark.dataset.hl) * 110) / 650) * word.length);
-              // The innermost element, so a link or formatting around the letters stays.
-              let target: Element = mark;
-              while (target.firstElementChild) target = target.firstElementChild;
-              if (settled >= word.length) target.textContent = word;
-              else {
-                busy = true;
-                target.textContent = [...word].map((c, i) => (/\s/.test(c) || i < settled ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+            // At first: in the middle of the about text, its first line running over the top, the text set on
+            // both sides; on a narrower column (a phone's, or a small window's), where the side beside its hair
+            // would be too narrow for words, at the top left.
+            if (!placed) {
+              placed = true;
+              if (width >= 610) {
+                at.x = (width - portrait.offsetWidth) / 2;
+                at.y = parseFloat(getComputedStyle(intro.text).lineHeight) * 0.9;
               }
             }
-            if (busy) requestAnimationFrame(decode);
+            const origin = about.getBoundingClientRect();
+            const floor = banner ? banner.getBoundingClientRect().bottom - origin.top : Infinity;
+            at.x = Math.min(Math.max(at.x, 0), width - portrait.offsetWidth);
+            at.y = Math.min(Math.max(at.y, 0), Math.max(floor - portrait.offsetHeight, 0));
+            portrait.style.translate = `${at.x}px ${at.y}px`;
+
+            // Top to bottom, so each is measured where those above it have left it.
+            const items: HTMLElement[] = [...paragraphs.map((p) => p.text), ...rows].filter((el) => el.offsetParent !== null);
+            // A row before what's inside it, so those are measured where it leaves them.
+            items.sort((a, b) => (a.contains(b) ? -1 : b.contains(a) ? 1 : a.getBoundingClientRect().top - b.getBoundingClientRect().top));
+            for (const el of items) {
+              const o = about.getBoundingClientRect();
+              const r = el.getBoundingClientRect();
+              const left = r.left - o.left;
+              const top = r.top - o.top;
+              const flow = flows.get(el);
+              if (flow) {
+                flow.layout({ x: at.x - left, y: at.y - top });
+                continue;
+              }
+              const right = left + r.width;
+              // For a job's row, only the body over its years and logo counts.
+              const words = lead(el);
+              const edge = words ? words.getBoundingClientRect().left - o.left : right;
+              // Moved aside, a row can wrap onto more lines and reach further down the body: measured again
+              // until it's clear of it.
+              for (let pass = 0; pass < 4; pass++) {
+                const bottom = el.getBoundingClientRect().bottom - o.top;
+                const body = reach(top - at.y, bottom - at.y);
+                if (!body) break;
+                const [bodyL, bodyR] = [at.x + body[0], at.x + body[1]];
+                if (bodyR + gap <= left || bodyL - gap >= edge) break;
+                const onLeft = words ? true : bodyL + bodyR < left + right;
+                if (el === banner) {
+                  // The banner keeps its size and moves over, as far as the column lets it.
+                  const shift = onLeft ? Math.min(bodyR + gap - left, width - right) : -Math.min(right - (bodyL - gap), left);
+                  el.style.translate = `${shift}px 0`;
+                  break;
+                }
+                const pad = onLeft ? `${bodyR + gap - left}px` : `${right - (bodyL - gap)}px`;
+                const prop = onLeft ? 'paddingLeft' : 'paddingRight';
+                if (el.style[prop] === pad) break;
+                el.style[prop] = pad;
+              }
+            }
+            if (was) {
+              // How far each moved; one inside another moves by its own share only, the other carrying it.
+              const moved = new Map(pieces.map((el) => [el, was.get(el)!.top - el.getBoundingClientRect().top]));
+              for (const el of pieces) {
+                const w = was.get(el)!;
+                const holder = pieces.find((p) => p !== el && p.contains(el));
+                const dy = moved.get(el)! - (holder ? moved.get(holder)! : 0);
+                if (el === banner) {
+                  const [ox, nx] = [parseFloat(w.tr) || 0, parseFloat(el.style.translate) || 0];
+                  if (Math.abs(dy) > 0.5 || Math.abs(nx - ox) > 0.5) el.animate([{ translate: `${ox}px ${dy}px` }, { translate: `${nx}px 0px` }], GLIDE);
+                  continue;
+                }
+                if (Math.abs(dy) > 0.5) el.animate([{ translate: `0px ${dy}px` }, { translate: '0px 0px' }], GLIDE);
+                if (w.pl !== el.style.paddingLeft || w.pr !== el.style.paddingRight) {
+                  el.animate(
+                    [
+                      { paddingLeft: w.pl || '0px', paddingRight: w.pr || '0px' },
+                      { paddingLeft: el.style.paddingLeft || '0px', paddingRight: el.style.paddingRight || '0px' },
+                    ],
+                    GLIDE,
+                  );
+                }
+              }
+            }
+            about.dataset.flowed = '';
+            // Set again, the highlighted phrases are back to their words: scrambled again where not yet decoded.
+            glitch();
           }
 
+          // The highlighted phrases glitch in: each starts as glyphs as wide as its letters (it's monospace, so
+          // nothing moves) and settles left to right, one phrase after another. Those in view start at once,
+          // the rest as they're scrolled to. A phrase cut into pieces (by a line break or formatting) is keyed
+          // by its box and number, so its pieces settle together, and so do those set again by a drag.
+          const GLYPHS = '#%&@*/\\<>=+?$';
+          const SETTLE = 650;
+          const boxes = [...document.querySelectorAll<HTMLElement>('[data-highlights]')];
+          const began = new Map<string, number>();
+          const done = new Set<string>();
+          const marks = () =>
+            [...document.querySelectorAll<HTMLElement>('[data-highlights] .hl')].filter((m) => !m.closest('.hl-card'));
+          // The words to settle to, kept on each mark (the page's own markup has none yet).
+          const innermost = (m: Element) => {
+            let el = m;
+            while (el.firstElementChild) el = el.firstElementChild;
+            return el;
+          };
+          for (const m of marks()) m.dataset.word ??= innermost(m).textContent ?? '';
+          const keyOf = (m: HTMLElement) => `${boxes.indexOf(m.closest<HTMLElement>('[data-highlights]')!)}:${m.dataset.hl}`;
+          const scramble = (word: string, settled: number) =>
+            [...word].map((c, i) => (/\s/.test(c) || i < settled ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+          let glitchFrame = 0;
+          let queued = 0;
+          function tick(t: number) {
+            glitchFrame = 0;
+            let busy = false;
+            let order = 0;
+            for (const mark of marks()) {
+              const word = mark.dataset.word ?? '';
+              const key = keyOf(mark);
+              const target = innermost(mark);
+              if (calm || done.has(key)) {
+                if (target.textContent !== word) target.textContent = word;
+                continue;
+              }
+              if (!began.has(key)) {
+                const r = mark.getBoundingClientRect();
+                const seen = r.bottom > 0 && r.top < innerHeight && r.width > 0;
+                // In view: its turn comes, after those that came into view with it.
+                if (seen) began.set(key, t + 150 + order++ * 110);
+                // Out of view: glitched, waiting.
+                else {
+                  if (target.textContent === word) target.textContent = scramble(word, 0);
+                  continue;
+                }
+              }
+              const settled = Math.floor((Math.max(0, t - began.get(key)!) / SETTLE) * word.length);
+              if (settled >= word.length) {
+                target.textContent = word;
+                if (t - began.get(key)! > SETTLE) done.add(key);
+                continue;
+              }
+              busy = true;
+              target.textContent = scramble(word, settled);
+            }
+            document.documentElement.removeAttribute('data-glitch');
+            if (busy) glitchFrame = requestAnimationFrame(tick);
+          }
+          /** Runs the glitch again: after a layout, and as the page scrolls new phrases into view. */
+          function glitch() {
+            glitchFrame ||= requestAnimationFrame(tick);
+          }
+          addEventListener('scroll', () => (queued ||= requestAnimationFrame(() => ((queued = 0), glitch()))), { passive: true, signal });
+          signal.addEventListener('abort', () => {
+            cancelAnimationFrame(glitchFrame);
+            cancelAnimationFrame(queued);
+            document.documentElement.removeAttribute('data-glitch');
+            show();
+          });
+
+          // The first layout waits for the portrait too (a second at most), so it's set around the body at once
+          // rather than around its box and then again; then the page is shown.
+          const pictured = new Promise<void>((done) => {
+            if (portrait.complete) return done();
+            portrait.addEventListener('load', () => done(), { once: true });
+            portrait.addEventListener('error', () => done(), { once: true });
+            setTimeout(done, 1000);
+          });
+          const show = () => document.documentElement.removeAttribute('data-flowing');
           const go = () =>
-            prepare()
-              .then(flow)
-              .catch((err: unknown) => console.warn('Text flow failed', err));
+            Promise.all([...paragraphs.map((p) => p.prepare()), pictured])
+              .then(() => layoutAll())
+              .catch((err: unknown) => {
+                console.warn('Text flow failed', err);
+                glitch();
+              })
+              .finally(show);
           // Laid out at once around the box, and again around the body once the picture (or a sharper one,
           // as the screen changes) has loaded.
           go();
-          portrait.addEventListener('load', go);
+          portrait.addEventListener('load', go, { signal });
           let seen = 0;
           const resized = new ResizeObserver(() => {
             if (about.clientWidth !== seen) {
@@ -760,39 +1518,56 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
           resized.observe(about);
           signal.addEventListener('abort', () => resized.disconnect());
 
-          // Dragging: the portrait follows the pointer, and the text is laid out again once a frame.
+          // Dragging: the portrait follows the pointer, and the column is laid out again once a frame.
           let grab: { dx: number; dy: number } | null = null;
           let frame = 0;
-          portrait.addEventListener('pointerdown', (e) => {
-            if (!at || !prepared) return;
-            e.preventDefault();
-            portrait.setPointerCapture(e.pointerId);
-            portrait.dataset.dragging = '';
-            grab = { dx: e.clientX - at.x, dy: e.clientY - at.y };
-          });
-          portrait.addEventListener('pointermove', (e) => {
-            if (!grab || !at || !prepared) return;
-            at.x = e.clientX - grab.dx;
-            at.y = e.clientY - grab.dy;
-            const value = prepared.value;
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => flow(value));
-          });
+          portrait.addEventListener(
+            'pointerdown',
+            (e) => {
+              if (!paragraphs.every((p) => p.ready())) return;
+              e.preventDefault();
+              portrait.setPointerCapture(e.pointerId);
+              portrait.dataset.dragging = '';
+              grab = { dx: e.clientX - at.x, dy: e.clientY - at.y };
+            },
+            { signal },
+          );
+          portrait.addEventListener(
+            'pointermove',
+            (e) => {
+              if (!grab) return;
+              at.x = e.clientX - grab.dx;
+              at.y = e.clientY - grab.dy;
+              cancelAnimationFrame(frame);
+              frame = requestAnimationFrame(() => layoutAll(true));
+            },
+            { signal },
+          );
           const drop = () => {
             grab = null;
             delete portrait.dataset.dragging;
           };
-          portrait.addEventListener('pointerup', drop);
-          portrait.addEventListener('pointercancel', drop);
+          portrait.addEventListener('pointerup', drop, { signal });
+          portrait.addEventListener('pointercancel', drop, { signal });
+          signal.addEventListener('abort', () => cancelAnimationFrame(frame));
         }
+        // Started as soon as this runs, not at the router's page-load, which on a first load waits for every
+        // picture (the wallpaper's original among them) and would hold the page unseen; then again on each
+        // visit the router makes, unless it's still the page this started on.
         let running: AbortController | null = null;
-        document.addEventListener('astro:page-load', () => {
+        let on: Element | null = null;
+        const boot = () => {
+          const about = document.querySelector('.about');
+          if (about && about === on) return;
           running?.abort();
           running = null;
-          if (!document.querySelector('.about')) return;
+          on = about;
+          if (!about) return;
           running = new AbortController();
           start(running.signal);
-        });
+        };
+        boot();
+        document.addEventListener('astro:page-load', boot);
       </script>
 
       <section class="recent sec">
@@ -813,6 +1588,35 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
             ))
           }
         </ol>
+      </section>
+
+      <section class="more sec" id="more" data-highlights>
+        <div class="story" set:html={story} />
+        <HighlightCards highlights={storyHighlights} />
+      </section>
+      <section class="work sec" id="work" aria-labelledby="work-title">
+        <h2 class="light" id="work-title">Work</h2>
+        <ol>
+          {
+            resume.experience.map((w) => (
+              <li>
+                <span class="years light">{years(w.start, w.end)}</span>
+                <WorkLogo org={w.org} />
+                <div>
+                  <p class="job light">
+                    {w.role} at{' '}
+                    <a href={w.url} {...extAttrs(w.url)}>
+                      {w.org}
+                      <span class="sr-only">{NEW_TAB}</span>
+                    </a>
+                  </p>
+                  {w.summary && <p class="summary light">{w.summary}</p>}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <a href="/resume/" class="work-more light">the full resume, with projects and skills →</a>
       </section>
 
       <a class="banner" href={banners[0].href} data-banners={JSON.stringify(banners)}>
@@ -877,6 +1681,18 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
                 <a href={s.url} rel="me noopener" target="_blank" aria-label={s.label}>
                   <Icon name={pixelFor(s.label)} size={32} />
                   <span class="light">{s.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="reach" id="reach" aria-label="Reach me">
+          {
+            reach.map((r) => (
+              <li>
+                <a href={r.url} {...extAttrs(r.url)} title={r.title}>
+                  <Icon name={r.icon} size={32} />
+                  <span class="light">{r.label}</span>
                 </a>
               </li>
             ))

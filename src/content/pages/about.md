@@ -8,6 +8,11 @@ highlights:
     title: DumDumDeploy
     line: Third place at Weavers Raid III, later grew into ArLink.
     href: /projects/dumdumdeploy/
+  - text: ArLink
+    icon: projects
+    title: ArLink
+    line: One-click deploys to the Arweave permaweb, grown out of DumDumDeploy. Raised a seed round at a $2.5M valuation.
+    href: https://arlink.arweave.net/
   - text: Arweave India Hacker House
     icon: trophy
     title: Arweave India Hacker House

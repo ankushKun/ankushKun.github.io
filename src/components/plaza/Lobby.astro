@@ -304,8 +304,7 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
     }
   }
 
-  /* A big screen: the support links wait in the top left corner as icons from the start, and the right column keeps
-     only the projects. When the plaza starts, the projects dock just after them, past a hairline. */
+  /* The support links wait in the top left corner as icons from the start. */
   .lobby-pinned {
     position: fixed;
     top: max(12px, env(safe-area-inset-top));
@@ -313,16 +312,6 @@ const support = SUPPORT.map((s) => ({ ...s, badge: resolveLink(s.url, s.platform
     display: flex;
     align-items: center;
     height: 32px;
-  }
-
-  .plaza[data-waiting='false'] ~ .lobby .lobby-pinned::after {
-    content: '';
-    flex: none;
-    width: 1px;
-    height: 14px;
-    margin: 0 5px;
-    border-radius: 1px;
-    background: light-dark(rgb(55 70 78 / 0.18), rgb(255 255 255 / 0.16));
   }
 
   html[data-embed] .lobby-pinned {

@@ -44,8 +44,8 @@ export const GET: APIRoute = async () => {
     }
   }
   for (const [id, path] of [
-    ['about', '/about/'],
-    ['contact', '/contact/'],
+    ['about', '/#more'],
+    ['contact', '/#reach'],
     ['credits', '/credits/'],
     ['privacy', '/privacy/'],
   ]) {

@@ -13,9 +13,9 @@ export const CUBES: Record<string, CubeStyle & { art?: string }> = {
   '/apps/music/': { label: 'Music', icon: 'music', colors: ['#ff8fc4', '#dd3f85'] },
   '/apps/chat/': { label: 'Chat', icon: 'chat', colors: ['#62c4ff', '#2380dc'] },
   '/games/quake3/': { label: 'Quake III Arena', icon: 'gamepad', colors: ['#ff6464', '#cf2238'] },
-  '/games/doom/': { label: 'DOOM', icon: 'gamepad', colors: ['#ff6464', '#cf2238'] },
-  '/games/last-cat-standing/': { label: 'Last Cat Standing', icon: 'gamepad', colors: ['#ffd23f', '#f29a12'] },
   '/': { label: 'Home', icon: 'smile', colors: ['#5fd16f', '#1f9457'], art: 'home.webp' },
+  '/games/last-cat-standing/': { label: 'Last Cat Standing', icon: 'gamepad', colors: ['#ffd23f', '#f29a12'] },
+  '/games/doom/': { label: 'DOOM', icon: 'gamepad', colors: ['#ff6464', '#cf2238'] },
   '/apps/paint/': { label: 'Paint', icon: 'pencil', colors: ['#ff9d52', '#ee4a4f'] },
   '/apps/guestbook/': { label: 'Guestbook', icon: 'envelope', colors: ['#b184ff', '#6a3fd6'] },
   '/mii/': { label: 'Mii Studio', icon: 'smile', colors: ['#9fb0c8', '#526984'] },
@@ -120,7 +120,7 @@ export const CROWD = { desktop: 110, mobile: 70 };
  */
 export const WELCOME: (string | { text: string; href: string })[] = [
   // Plain hellos.
-  { text: 'Like what I make? You can buy me a coffee!', href: '/about/#support' },
+  { text: 'Like what I make? You can buy me a coffee!', href: '/#support' },
   '110 Miis running in WebAssembly. Click any block to open a page.',
   'Every block is a section of the site. Pick one, or throw somebody.',
   'Press Cmd+K anywhere on the site to jump straight to a page.',

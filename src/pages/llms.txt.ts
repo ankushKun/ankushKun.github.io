@@ -7,9 +7,9 @@ const line = (title: string, url: string, description: string) => `- [${title}](
 export async function GET() {
   const pages = await Promise.all(
     [
-      ['about', '/about/'],
+      ['about', '/#more'],
       ['resume', '/resume/'],
-      ['contact', '/contact/'],
+      ['contact', '/#reach'],
       ['newsletter', '/newsletter/'],
     ].map(async ([id, path]) => {
       const p = await getPage(id);

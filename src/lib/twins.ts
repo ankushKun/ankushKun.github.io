@@ -83,20 +83,23 @@ function experience() {
 
 async function homeTwin() {
   const home = await getPage('home');
+  // About and Contact are part of the home page: the story, the work, and how to reach me.
+  const about = await getPage('about');
   const latest = async (s: Section, n: number) => list((await getEntries(s)).slice(0, n).map((e) => linkTo(e.data.title, urlOf(e), e.data.description)));
   return page(
     AUTHOR.name,
     home.data.description,
     clean(home.body ?? '', home.filePath ?? ''),
     `## Sections\n\n${list([
-      linkTo('About', '/about/', 'who he is and what he has worked on'),
       linkTo('Blog', '/blogs/', 'posts on AI agents, developer tools and Nintendo 3DS homebrew'),
       linkTo('Projects', '/projects/', 'things he has built'),
       linkTo('Timeline', '/timeline/', 'wins, launches, projects and milestones by date'),
       linkTo('Resume', '/resume/', 'experience, education and skills'),
       linkTo('Mii plaza', '/plaza/', 'a Wii U style plaza with a guestbook, a live chat, Paint and a few games'),
-      linkTo('Contact', '/contact/', 'how to reach him'),
     ])}`,
+    `## About\n\n${HEADLINE}\n\n${clean(about.body ?? '', about.filePath ?? '')}`,
+    experience(),
+    `## Contact\n\n${list([`Email: ${AUTHOR.email}`, `Book a call: ${BOOKING_URL}`, `Say hi in the chat: ${absUrl('/apps/chat/')}`])}`,
     `## Latest posts\n\n${await latest('blog', 5)}`,
     `## Latest projects\n\n${await latest('projects', 5)}`,
     socials(),
@@ -115,18 +118,6 @@ async function resumeTwin() {
 export async function twins(): Promise<Map<string, () => Promise<string>>> {
   const map = new Map<string, () => Promise<string>>([
     ['/', homeTwin],
-    [
-      '/about/',
-      () =>
-        pageTwin(
-          'about',
-          HEADLINE,
-          experience(),
-          `## Skills\n\n${list(resume.skills.map((g) => `${g.label}: ${g.items.join(', ')}`))}`,
-          socials(),
-        ),
-    ],
-    ['/contact/', () => pageTwin('contact', `Book a call: ${BOOKING_URL}`, socials())],
     ['/resume/', resumeTwin],
     ['/privacy/', () => pageTwin('privacy')],
     ['/credits/', () => pageTwin('credits')],

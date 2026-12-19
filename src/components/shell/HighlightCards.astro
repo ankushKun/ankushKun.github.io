@@ -113,7 +113,8 @@ const { highlights } = Astro.props;
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(transparent 42%, color-mix(in srgb, var(--art-3) 65%, transparent) 42% 92%, transparent 92%);
+    /* Solid, in a color picked to keep the words readable on it (--art-4, shell/Wallpaper.astro). */
+    background: linear-gradient(transparent 42%, var(--art-4) 42% 92%, transparent 92%);
     clip-path: polygon(0 50%, 2px 50%, 2px 44%, 4px 44%, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 44%, calc(100% - 2px) 44%, calc(100% - 2px) 50%, 100% 50%, 100% 100%, 0 100%);
   }
   :root [data-highlights] .hl a,

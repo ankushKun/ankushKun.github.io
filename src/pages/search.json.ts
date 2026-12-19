@@ -42,20 +42,21 @@ export async function GET() {
     });
   }
 
-  const pages: [string, string][] = [
+  // Page ids, where each goes, and (for a section of the home page) the old page whose tile it keeps.
+  const pages: [string, string, string?][] = [
     ['blog', '/blogs/'],
     ['projects', '/projects/'],
     ['timeline', '/timeline/'],
-    ['about', '/about/'],
+    ['about', '/#more', '/about/'],
     ['resume', '/resume/'],
-    ['contact', '/contact/'],
+    ['contact', '/#reach', '/contact/'],
     ['newsletter', '/newsletter/'],
     ['credits', '/credits/'],
     ['privacy', '/privacy/'],
   ];
-  for (const [id, href] of pages) {
+  for (const [id, href, art] of pages) {
     const page = await getPage(id);
-    add({ title: page.data.title, href, kind: 'Page', icon: tile(href), words: page.data.description });
+    add({ title: page.data.title, href, kind: 'Page', icon: tile(art ?? href), words: page.data.description });
   }
   add({ title: 'Plaza', href: '/plaza/#0', kind: 'Page', icon: '/apple-touch-icon.png', words: 'plaza start' });
 

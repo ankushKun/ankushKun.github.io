@@ -57,7 +57,7 @@ export const NAV = [
   { label: 'Blog', href: '/blogs/' },
   { label: 'Projects', href: '/projects/' },
   { label: 'Timeline', href: '/timeline/' },
-  { label: 'About', href: '/about/' },
+  { label: 'About', href: '/#more' },
 ];
 
 /** The landing page's links: the site's pages, then the profiles from SOCIALS it lists, in this order. */
@@ -76,8 +76,8 @@ export const LANDING_SOCIAL_LABELS: Record<string, string> = { X: 'Twitter' };
  * (plaza/Lobby.astro), About first. `wide` links show on big screens only; they stay in the page for crawlers.
  */
 export const LOBBY_NAV: { label: string; href: string; wide?: boolean }[] = [
-  ...NAV.filter((l) => l.href === '/about/'),
-  ...NAV.filter((l) => l.href !== '/about/'),
+  ...NAV.filter((l) => l.href === '/#more'),
+  ...NAV.filter((l) => l.href !== '/#more'),
 ];
 
 /**
@@ -106,14 +106,20 @@ export const BUTTONS_88: { label: string; href: string; src: string }[] = [
   { label: 'Neocities', href: 'https://neocities.org/', src: '/buttons/neocities.gif' },
 ];
 
+/** My projects' own 88x31 buttons (scripts/buttons88.mjs), after BUTTONS_88 in the home page's strip. */
+export const MY_BUTTONS_88: { label: string; href: string; src: string }[] = [
+  { label: 'Construct Computer', href: 'https://construct.computer', src: '/88x31/construct.gif' },
+  { label: 'Nepotism Network', href: 'https://nepotism.network', src: '/88x31/neponet.gif' },
+];
+
 /** The footer at the end of every page. Home is the plaza, settled (see the TV's plaza button). */
 export const FOOTER_NAV = [
   { label: 'Plaza', href: '/plaza/#0' },
-  { label: 'About', href: '/about/' },
+  { label: 'About', href: '/#more' },
   { label: 'Blog', href: '/blogs/' },
   { label: 'Projects', href: '/projects/' },
   { label: 'Timeline', href: '/timeline/' },
-  { label: 'Support', href: '/about/#support' },
+  { label: 'Support', href: '/#support' },
   { label: 'Privacy', href: '/privacy/' },
   { label: 'Credits', href: '/credits/' },
   { label: 'RSS', href: '/blogs/index.xml' },
@@ -126,10 +132,11 @@ export const FOOTER_NAV = [
 export const CHAT_MODS = ['ankush'];
 
 /**
- * The Worker in workers/gif-proxy that searches Klipy for the chat's GIFs, with the key kept on
- * its side as a secret. It answers only https://ankush.one. Empty turns GIFs off.
+ * The site's small API, the Worker in workers/api at api.ankush.one: the chat's GIF search
+ * (Klipy, with the key kept on its side as a secret; it answers only https://ankush.one) and the latest
+ * post on X (/x/latest, open to all, kept an hour). Empty turns GIFs off.
  */
-export const GIF_PROXY = 'https://ankush-gif-proxy.ankushkun.workers.dev';
+export const GIF_PROXY = 'https://api.ankush.one';
 
 /**
  * PostHog analytics (src/scripts/analytics.ts): the EU project's key, the first-party proxy that

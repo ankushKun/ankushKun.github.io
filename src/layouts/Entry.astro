@@ -23,7 +23,9 @@ const { data } = entry;
 const post = entry.collection === 'blog';
 const hero = entry.collection !== 'timeline' || Boolean(data.cover);
 const archived = entry.collection === 'projects' && entry.data.status === 'archived';
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+// A post's sections, for its "on this page" list: its ## and ### headings, when it has at least two.
+const toc = post ? headings.filter((h) => h.depth === 2 || h.depth === 3) : [];
 const section = await getPage(entry.collection);
 const sectionPath = SECTION_PATH[entry.collection];
 const sectionTitle = section.data.title;
@@ -124,6 +126,25 @@ const schemaNodes = [
       )
     }
 
+    {
+      toc.length >= 2 && (
+        <nav class="entry-toc" aria-labelledby="entry-toc-label">
+          <details data-toc>
+            <summary id="entry-toc-label" class="light">on this page</summary>
+            <ol>
+              {toc.map((h) => (
+                <li class:list={[{ sub: h.depth === 3 }]}>
+                  <a href={`#${h.slug}`} class="light" data-toc-link={h.slug}>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </nav>
+      )
+    }
+
     <div class="prose entry-prose">
       <Content />
     </div>
@@ -166,7 +187,7 @@ const schemaNodes = [
 
     <p class="entry-signoff light">
       Questions, or something I got wrong? Say it in the <a href="/apps/chat/">chat</a>, follow the <a href="/blogs/index.xml">rss</a> or{' '}
-      <a href="/contact/">send an email</a>.
+      <a href="/#reach">send an email</a>.
     </p>
   </article>
 </Base>
@@ -191,7 +212,7 @@ const schemaNodes = [
     gap: 4px 14px;
     margin: 12px 0 0;
     font-size: 13px;
-    opacity: 0.6;
+    color: var(--ink-soft);
   }
   .entry-byline a {
     text-decoration: underline;
@@ -220,6 +241,81 @@ const schemaNodes = [
   .entry-prose {
     margin-top: 30px;
   }
+  .entry-prose :global(:is(h2, h3)) {
+    scroll-margin-top: var(--gap);
+  }
+
+  /* "On this page": the post's sections. Above the post, folded, where there's no room beside it; in the
+     right margin, open and kept in view, where there is (the column is 826px, the list 220px past it).
+     The section being read is marked. */
+  .entry {
+    position: relative;
+  }
+  .entry-toc {
+    margin-top: 30px;
+    font: 13px/1.5 'JetBrains Mono', ui-monospace, monospace;
+  }
+  .entry-toc summary {
+    width: fit-content;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .entry-toc ol {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0 0 0 10px;
+    list-style: none;
+  }
+  .entry-toc li.sub {
+    padding-left: 12px;
+  }
+  .entry-toc a {
+    position: relative;
+    display: block;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .entry-toc a:is(:hover, :focus-visible) {
+    color: var(--shell-hover);
+    mix-blend-mode: normal;
+  }
+  .entry-toc a[aria-current] {
+    color: var(--ink);
+  }
+  .entry-toc a[aria-current]::before {
+    content: '';
+    position: absolute;
+    top: 0.3em;
+    left: -10px;
+    width: 3px;
+    height: 0.9em;
+    background: var(--art-2);
+  }
+  @media (min-width: 1360px) {
+    .entry-toc {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(100% + var(--gap));
+      width: 220px;
+      margin: 0;
+    }
+    .entry-toc details {
+      position: sticky;
+      top: var(--edge);
+      max-height: calc(100vh - var(--edge) * 2);
+      overflow-y: auto;
+    }
+    .entry-toc summary {
+      list-style: none;
+      pointer-events: none;
+    }
+    .entry-toc summary::-webkit-details-marker {
+      display: none;
+    }
+  }
   .entry-tags {
     display: flex;
     flex-wrap: wrap;
@@ -228,7 +324,7 @@ const schemaNodes = [
     padding: 0;
     list-style: none;
     font-size: 13px;
-    opacity: 0.6;
+    color: var(--ink-soft);
   }
   .entry-faq,
   .entry-more {
@@ -245,7 +341,7 @@ const schemaNodes = [
   .entry-faq dd {
     margin: 4px 0 0;
     line-height: 1.7;
-    opacity: 0.75;
+    color: var(--ink-mid);
   }
   .entry-faq dd :global(a),
   .entry-signoff a {
@@ -257,3 +353,41 @@ const schemaNodes = [
     line-height: 1.7;
   }
 </style>
+
+<script>
+  // "On this page": open beside the post on a wide screen, folded above it otherwise, and marking the
+  // section being read, which is the last heading scrolled past the top third of the window.
+  const WIDE = matchMedia('(min-width: 1360px)');
+  let running: AbortController | null = null;
+  document.addEventListener('astro:page-load', () => {
+    running?.abort();
+    running = null;
+    const box = document.querySelector<HTMLDetailsElement>('[data-toc]');
+    if (!box) return;
+    const ctl = (running = new AbortController());
+    const { signal } = ctl;
+    const fit = () => (box.open = WIDE.matches);
+    fit();
+    WIDE.addEventListener('change', fit, { signal });
+
+    // Each link with the heading it goes to.
+    const pairs = [...box.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].flatMap((a) => {
+      const h = document.getElementById(a.dataset.tocLink!);
+      return h ? [{ a, h }] : [];
+    });
+    let frame = 0;
+    const mark = () => {
+      frame = 0;
+      const line = innerHeight / 3;
+      let current = pairs.findLastIndex(({ h }) => h.getBoundingClientRect().top <= line);
+      // At the very end, the last section, however short.
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = pairs.length - 1;
+      pairs.forEach(({ a }, i) => (i === current ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    };
+    const soon = () => (frame ||= requestAnimationFrame(mark));
+    addEventListener('scroll', soon, { passive: true, signal });
+    addEventListener('resize', soon, { signal });
+    mark();
+    signal.addEventListener('abort', () => cancelAnimationFrame(frame));
+  });
+</script>

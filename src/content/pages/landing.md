@@ -36,4 +36,4 @@ highlights:
 
 Hi, I am Ankush, a.k.a weeblet on most of the internet. I code and create random stuff, mostly ai agents, devtools, 3ds homebrew, and weird niche stuff. I ported Silent Hill 2 PC to run like a real game on the Nintendo 3DS, and also built a multipurpose downloader for the 3DS called 3dsDL, which got **100k+ downloads** and Homebrew of the month on r/3dshomebrew. Speaking of reddit, I was the mod of r/unixporn for a short period of my life, before they removed me for not doing any work.
 My personal best on a 3x3 is 28s (I got sub 30 only once, years ago and fell out of practice, my official PB is 34secs).
-Always shipping something weird, so keep an eye on my [Github](https://github.com/ankushKun) ;) [more about me](/about)
+Always shipping something weird, so keep an eye on my [Github](https://github.com/ankushKun) ;)

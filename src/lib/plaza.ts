@@ -48,7 +48,7 @@ export async function getPlazaData(): Promise<PlazaData> {
   const welcome: PlazaPost[] =
     aboutCube < 0
       ? []
-      : WELCOME.map((w) => ({ cube: aboutCube, tag: me, text: typeof w === 'string' ? w : w.text, href: typeof w === 'string' ? '/about/' : w.href, me: true }));
+      : WELCOME.map((w) => ({ cube: aboutCube, tag: me, text: typeof w === 'string' ? w : w.text, href: typeof w === 'string' ? '/' : w.href, me: true }));
 
   // A Mii from a QR image is named after its file: "Steve Jobs.png" is Steve Jobs.
   const files = await folderMiis();
