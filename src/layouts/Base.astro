@@ -20,7 +20,7 @@ import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-700.css';
 import { AUTHOR, SITE } from '../site';
 import { absUrl, pagePath } from '../lib/content';
-import { OG_HEIGHT, OG_WIDTH, ogAlt, ogPathForPage } from '../lib/og';
+import { isPlazaCard, OG_HEIGHT, OG_WIDTH, ogAlt, ogPathForPage } from '../lib/og';
 import { person, website } from '../lib/schema';
 import { tileFor } from '../lib/tiles';
 import { hasTwin, twinOf } from '../lib/twins';
@@ -120,10 +120,12 @@ if (image) {
   ogWidth = Number(og.attributes.width ?? OG_WIDTH);
   ogHeight = Number(og.attributes.height ?? OG_HEIGHT);
 } else {
-  ogUrl = absUrl(imageUrl ?? ogPathForPage('home'));
+  // The plaza's side shares the plaza's card, everything else the home page's.
+  const plazaCard = ['/plaza/', '/player/', '/apps/', '/games/', '/mii/'].some((p) => path.startsWith(p));
+  ogUrl = absUrl(imageUrl ?? ogPathForPage(plazaCard ? 'home' : 'landing'));
 }
 
-const ogAltText = imageAlt || (image ? title : ogAlt(title));
+const ogAltText = imageAlt || (image ? title : ogAlt(title, isPlazaCard(ogUrl) ? 'plaza' : 'shell'));
 
 const jsonLd = { '@context': 'https://schema.org', '@graph': [website(), person(), ...schema] };
 // The section's two colors tint its pages.

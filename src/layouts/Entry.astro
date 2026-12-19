@@ -11,7 +11,7 @@ import { NEW_TAB, extAttrs } from '../lib/external';
 import { AUTHOR } from '../site';
 import { SECTION_PATH, absUrl, formatDate, getPage, getReadMore, isoDate, pagePath, readingMinutes, urlOf, type Entry, type Section } from '../lib/content';
 import { inline } from '../lib/inline';
-import { OG_HEIGHT, OG_WIDTH, ogPathForEntry } from '../lib/og';
+import { OG_HEIGHT, OG_WIDTH, ogAlt, ogPathForEntry } from '../lib/og';
 import { breadcrumbs, entryNode, faqPage } from '../lib/schema';
 
 interface Props {
@@ -30,10 +30,12 @@ const section = await getPage(entry.collection);
 const sectionPath = SECTION_PATH[entry.collection];
 const sectionTitle = section.data.title;
 
-const generatedOgPath = data.cover ? undefined : ogPathForEntry(entry);
+// Every entry shares its card (src/lib/og.ts), which frames the cover when it has one; search engines
+// still get the cover itself.
+const ogPath = ogPathForEntry(entry);
 const schemaImage = data.cover
   ? absUrl((await getImage({ src: data.cover, width: OG_WIDTH, height: OG_HEIGHT, format: 'jpg' })).src)
-  : absUrl(generatedOgPath!);
+  : absUrl(ogPath);
 
 const canonicalHost = data.canonical ? new URL(data.canonical).hostname.replace(/^www\./, '') : undefined;
 
@@ -73,9 +75,8 @@ const schemaNodes = [
 <Base
   title={data.title}
   description={data.description}
-  image={data.cover}
-  imageUrl={generatedOgPath}
-  imageAlt={data.cover ? data.coverAlt || data.title : undefined}
+  imageUrl={ogPath}
+  imageAlt={ogAlt(data.title, data.cover ? 'cover' : 'shell')}
   facts={facts}
   canonical={data.canonical}
   type="article"
@@ -232,6 +233,9 @@ const schemaNodes = [
     display: block;
     aspect-ratio: 16 / 9;
     box-shadow: 0 0 0 1px var(--shell-line);
+  }
+  .entry-hero :global(.cover.card) {
+    aspect-ratio: 1200 / 630;
   }
   .entry-meta {
     display: grid;

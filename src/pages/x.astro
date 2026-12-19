@@ -15,7 +15,7 @@ const { title, description } = (await getPage('home')).data;
   {title}
   {description}
   imageUrl={ogPathForPage('home')}
-  imageAlt={ogAlt(SITE.title)}
+  imageAlt={ogAlt(SITE.title, 'plaza')}
   canonical={absUrl('/plaza/')}
   noindex
   redirect="/plaza/"

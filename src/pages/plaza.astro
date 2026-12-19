@@ -21,7 +21,7 @@ const facts: [string, string][] = [
   {description}
   image={cover}
   imageUrl={cover ? undefined : ogPathForPage('home')}
-  imageAlt={cover ? undefined : ogAlt(SITE.title)}
+  imageAlt={cover ? undefined : ogAlt(SITE.title, 'plaza')}
   video={{ url: '/media/plaza-preview.mp4', width: 1200, height: 630 }}
   {facts}
   type="profile"

@@ -1,5 +1,5 @@
-// The 1200 by 630 social cards (src/lib/og.ts) for every standalone page and every entry without a
-// `cover` of its own, also used as their thumbnails in lists.
+// The 1200 by 630 social cards (src/lib/og.ts) for every standalone page and every entry, also the
+// hero of an entry without a cover.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection } from 'astro:content';
 import { getAllEntries } from '../../lib/content';
@@ -8,12 +8,10 @@ import { renderOg, specForEntry, specForPage, type OgSpec } from '../../lib/og';
 export const getStaticPaths: GetStaticPaths = async () => {
   const [entries, pages] = await Promise.all([getAllEntries(), getCollection('pages')]);
 
-  const entryPaths = entries
-    .filter((entry) => !entry.data.cover)
-    .map((entry) => ({
-      params: { slug: `${entry.collection}/${entry.id}` },
-      props: { spec: specForEntry(entry) },
-    }));
+  const entryPaths = entries.map((entry) => ({
+    params: { slug: `${entry.collection}/${entry.id}` },
+    props: { spec: specForEntry(entry) },
+  }));
 
   const pagePaths = pages
     .filter((page) => !page.data.cover)

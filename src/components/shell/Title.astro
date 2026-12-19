@@ -2,7 +2,7 @@
 // The pixel title (ANKUSH KUN), drawn from block characters as exact squares (src/lib/ascii.ts) in the
 // wallpaper's colors (--art-0 to --art-3, set by Wallpaper.astro). Full size on the home page; smaller,
 // and a link home, at the top of every other page.
-import { asciiShapes } from '../../lib/ascii';
+import { asciiShapes, TITLE_ART } from '../../lib/ascii';
 import { SITE } from '../../site';
 
 interface Props {
@@ -13,16 +13,7 @@ interface Props {
 }
 
 const { href, width } = Astro.props;
-const ART = ` ▄▄▄       ███▄    █  ██ ▄█▀ █    ██   ██████  ██░ ██     ██ ▄█▀ █    ██  ███▄    █ 
-▒████▄     ██ ▀█   █  ██▄█▒  ██  ▓██▒▒██    ▒ ▓██░ ██▒    ██▄█▒  ██  ▓██▒ ██ ▀█   █ 
-▒██  ▀█▄  ▓██  ▀█ ██▒▓███▄░ ▓██  ▒██░░ ▓██▄   ▒██▀▀██░   ▓███▄░ ▓██  ▒██░▓██  ▀█ ██▒
-░██▄▄▄▄██ ▓██▒  ▐███▒▓██ █▄ ▓▓█  ░██░  ▒   ██▒░▓█ ░██    ▓██ █▄ ▓▓█  ░██░▓██▒  ▐███▒
- ▓█   ▓██▒▒██░   ▓██░▒██▒ █▄▒▒█████▓ ▒██████▒▒░▓█▒░██▓   ▒██▒ █▄▒▒█████▓ ▒██░   ▓██░
- ▒▒   ▓▒█░░ ▒░   ▒ ▒ ▒ ▒▒ ▓▒░▒▓▒ ▒ ▒ ▒ ▒▓▒ ▒ ░ ▒ ░░▒░▒   ▒ ▒▒ ▓▒░▒▓▒ ▒ ▒ ░ ▒░   ▒ ▒ 
-  ▒   ▒▒ ░░ ░░   ░ ▒░░ ░▒ ▒░░░▒░ ░ ░ ░ ░▒  ░ ░ ▒ ░▒░ ░   ░ ░▒ ▒░░░▒░ ░ ░ ░ ░░   ░ ▒░
-  ░   ▒      ░   ░ ░ ░ ░░ ░  ░░░ ░ ░ ░  ░  ░   ░  ░░ ░   ░ ░░ ░  ░░░ ░ ░    ░   ░ ░ 
-      ░  ░         ░ ░  ░      ░           ░   ░  ░  ░   ░  ░      ░              ░`;
-const art = asciiShapes(ART);
+const art = asciiShapes(TITLE_ART);
 const Tag = href ? 'a' : 'div';
 ---
 

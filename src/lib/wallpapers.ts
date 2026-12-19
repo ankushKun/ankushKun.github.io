@@ -42,7 +42,7 @@ function busyness(rgb: Buffer, w: number, h: number) {
  * (of 24), and the saturation that of the pixels in and beside it. Pinterest's own dominant color is the
  * most common one instead, which for a planet in space is black, read as red.
  */
-function color(rgb: Buffer, n: number) {
+export function color(rgb: Buffer, n: number) {
   const bins = new Float64Array(24);
   const px: { h: number; s: number; c: number }[] = [];
   let colorful = 0;

@@ -15,12 +15,19 @@ Pushing to `main` deploys the site to GitHub Pages from `ankushKun/ankushKun.git
 
 ## Link previews
 
-Every page has its picture's alt text (`og:image:alt`, `twitter:image:alt`), and entries give Slack two short facts under the link (`facts` on `Base.astro`: when and how long for a post, year and stack for a project; on the home page, what I'm building and how many projects I've shipped). The home page also has:
+Every page has its picture's alt text (`og:image:alt`, `twitter:image:alt`), and entries give Slack two short facts under the link (`facts` on `Base.astro`: when and how long for a post, year and stack for a project; on the home page, what I'm building and how many projects I've shipped).
+
+Every page and entry shares a 1200x630 card made at build time by `src/lib/og.ts` (`/og/<section>/<slug>.jpg`, `/og/pages/<id>.jpg`), in one of two looks:
+
+- **The shell card**, for every page on the wallpaper shell (home, blog, projects, timeline, resume and the rest) and every entry: one of eight wallpapers from the Pinterest board saved in `src/assets/og/walls/` (picked by the page, so it stays the same from build to build), dimmed as the site dims it, the pixel ANKUSH KUN in that wallpaper's colors, a mono tag, the title, the description and a mono footer, beside the drawn portrait, or the entry's cover when it has one. The home page's has the title large and the tagline.
+- **The plaza card**, for the plaza's side (`/plaza/`, `/x/`, the apps, games and `/mii/`, `PLAZA_PAGES` in `og.ts`): your Mii up close in the plaza, with its pixel name tag, beside a Miiverse style post holding the section's block art, a name pill, the title and the description.
+
+Bump `TEMPLATE_VERSION` in `og.ts` after changing either design, since finished cards are cached in `node_modules/.cache/ankush-og`. The plaza also has:
 
 - **A clip** (`og:video`, `public/media/plaza-preview.mp4`): eight seconds of the live plaza that loop without a cut, which iMessage plays in the bubble, Discord over the picture and Telegram large.
-- **A player on X**: share `ankush.one/x/` on X and the post plays the live plaza (`/player/`, the plaza alone, Base.astro `embed`: settled from the start, links open the site in a new tab), with the home page's card as the still. `/x/` (`pages/x.astro`, Base.astro `player` and `redirect`) carries the player card and sends anyone who opens it on to the home page. It's a link of its own rather than tags on the home page because iMessage and Telegram read the same tags and would draw a player card as a small picture; links to `ankush.one/` keep the large card and the clip.
+- **A player on X**: share `ankush.one/x/` on X and the post plays the live plaza (`/player/`, the plaza alone, Base.astro `embed`: settled from the start, links open the site in a new tab), with the plaza's card as the still. `/x/` (`pages/x.astro`, Base.astro `player` and `redirect`) carries the player card and sends anyone who opens it on to the plaza. It's a link of its own rather than tags on the plaza because iMessage and Telegram read the same tags and would draw a player card as a small picture; links to `ankush.one/plaza/` keep the large card and the clip.
 
-The cards' backdrop (`src/assets/og/plaza.jpg` with `plaza.json`) and the clip are recorded from the real plaza by `pnpm og:capture` while `pnpm dev` runs: headless Chrome on virtual time, with the chat and the radio blocked so nobody's messages end up in them. Run it again after the plaza changes look.
+The plaza card's backdrop (`src/assets/og/plaza.jpg` with `plaza.json`) and the clip are recorded from the real plaza by `pnpm og:capture` while `pnpm dev` runs: headless Chrome on virtual time, with the chat and the radio blocked so nobody's messages end up in them. Run it again after the plaza changes look.
 
 ## AI agents (AEO)
 
@@ -51,7 +58,7 @@ Every entry is a folder with an `index.md` and its images. The folder name is th
 
 Copy an existing entry to start a new one. All entries share `title`, `description`, `date`, `updated`, `tags`, `cover`, `coverAlt`, `canonical`, `links`, `faq`, `related` and `draft`; each section adds a few fields of its own, defined in `src/content.config.ts`. The build fails if a required field is missing.
 
-`cover` is optional: when set, it is used for the list thumbnail, detail hero image, and social preview. When omitted, a 1200x630 card is generated at build time by `src/lib/og.ts` (`/og/<section>/<slug>.jpg`) for list thumbnails and social previews: your Mii up close in the plaza, with its pixel name tag, beside a Miiverse style post holding the section's block art, a name pill, the title, the description and a date or year. `description` is the meta description, social card text, RSS summary and `llms.txt` line, so keep it to one clear sentence. `draft: true` shows the entry in dev only.
+`cover` is optional: when set, it is the entry's hero image and the picture its share card frames (see Link previews). When omitted, the share card is the hero. `description` is the meta description, social card text, RSS summary and `llms.txt` line, so keep it to one clear sentence. `draft: true` shows the entry in dev only.
 
 Standalone pages (About, Privacy, Credits...) and the intro of every section index are Markdown files in `src/content/pages/`, named after the page. Resume data lives in `src/data/resume.ts` and also feeds the About page. Name, socials, nav, booking link and newsletter form target live in `src/site.ts`.
 
