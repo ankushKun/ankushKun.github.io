@@ -2,9 +2,9 @@
 // workers/api), which takes it from FxTwitter's public API (X's own endpoints refuse an unsigned
 // request) and keeps it an hour. Reposts and replies are passed over there.
 //
-// FxTwitter's timeline is often down for a while, so each read that works is kept in
-// src/data/latest-tweet.json (commit it), and a build that can't get one shows that one instead.
-import { readFileSync, writeFileSync } from 'node:fs';
+// FxTwitter's timeline is often down for a while, so a build that can't get one shows the post pinned
+// by hand in src/data/latest-tweet.json instead. The build never rewrites it.
+import { readFileSync } from 'node:fs';
 import { GIF_PROXY } from '../site';
 
 export interface Tweet {
@@ -53,10 +53,8 @@ export function latestTweet() {
     let post: Saved | null = null;
     try {
       post = await fetchLatest();
-      // A newer one than kept: kept from now on.
-      if (post && post.url !== readSaved()?.url) writeFileSync(SAVED, `${JSON.stringify(post, null, 2)}\n`);
     } catch (err) {
-      console.warn('Latest tweets failed, showing the one kept', err);
+      console.warn('Latest tweets failed, showing the pinned one', err);
     }
     post ??= readSaved();
     return post && { ...post, date: new Date(post.date * 1000) };
