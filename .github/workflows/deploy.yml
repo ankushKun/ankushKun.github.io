@@ -70,4 +70,5 @@ jobs:
         continue-on-error: true
         env:
           BODY: ${{ needs.build.outputs.indexnow }}
-        run: curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data "$BODY"
+        run: |
+          curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data "$BODY"
