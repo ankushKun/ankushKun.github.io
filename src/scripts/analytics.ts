@@ -62,6 +62,10 @@ export interface Events {
   search_opened: { key: 'k' | 'f' };
   /** Went to a page from the quick search, with what was typed. */
   search_picked: { href: string; kind: string; query: string };
+  /** The 404 page asked the site's AI Search, with words from the address or (`typed`) the visitor's own. */
+  not_found_searched: { query: string; results: number; typed: boolean; failed: boolean };
+  /** Left the 404 page through its "did you mean" link or one of its results (`rank` from 1). */
+  not_found_followed: { href: string; via: 'suggestion' | 'result'; rank: number };
 }
 
 const on = Boolean(POSTHOG.key) && (location.hostname === new URL(SITE.url).hostname || Boolean(import.meta.env.PUBLIC_POSTHOG_DEV));
