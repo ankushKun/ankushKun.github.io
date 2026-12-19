@@ -1,10 +1,10 @@
 ---
 title: "Construct Computer"
-description: "AI employees that each get their own cloud computer (browser, terminal, files, email and memory) on a desktop you can watch and take over."
+description: "Cloud workspace for your AI Agents and team (grokbot alternative)"
 date: 2026-02-20
 updated: 2026-11-13
 cover: ./cover.webp
-coverAlt: "Construct Computer workspace and AI employees"
+coverAlt: "Construct Computer workspace and AI Agents"
 tags: ["ai-agents", "construct", "cloudflare", "product-hunt"]
 featured: true
 status: active

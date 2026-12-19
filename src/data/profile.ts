@@ -2,12 +2,12 @@
 // Work comes from resume.ts, name and role from site.ts, the story from content/pages/about.md.
 
 /** One line under the name: what you build. */
-export const HEADLINE = 'Co-founding Construct Computer, shipping web tools and still carrying a New 3DS.';
+export const HEADLINE = 'Shipping web tools and still carrying a New 3DS.';
 
 /** What the Mii says, one after another as it's tapped. */
 export const QUIPS = [
   'Tap me again. I have six lines.',
-  'Building AI employees at Construct.',
+  'Building AI Agents at Construct.',
   'Still carrying my New 3DS everywhere.',
   'Try the Konami code on the Plaza.',
   'Come draw something in Chat.',

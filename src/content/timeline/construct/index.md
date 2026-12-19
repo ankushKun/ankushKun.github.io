@@ -1,6 +1,6 @@
 ---
 title: "Co-founded Construct Computer"
-description: "Co-founded Construct Computer with Nischal Naik to build AI employees that each get their own cloud computer."
+description: "Co-founded Construct Computer with Nischal Naik to build AI Agents on cloudflare infra."
 date: 2026-02-20
 kind: ["work", "milestone"]
 tags: ["job", "construct", "ai-agents"]

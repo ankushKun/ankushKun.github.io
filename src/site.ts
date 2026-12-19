@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://ankush.one',
   title: 'Ankush Kun',
   description:
-    'Co-founder of Construct Computer. I build AI employees on Cloudflare, developer tools and Nintendo 3DS homebrew.',
+    'Cofounder of Construct Computer. I build AI Agents on Cloudflare, developer tools and Nintendo 3DS homebrew.',
   locale: 'en_US',
   lang: 'en',
 };
@@ -12,11 +12,10 @@ export const SITE = {
 export const AUTHOR = {
   name: 'Ankush Singh',
   alternateName: ['Ankush Kun', 'ankushKun'],
-  jobTitle: 'Co-founder',
+  jobTitle: 'Cofounder',
   worksFor: { name: 'Construct Computer', url: 'https://construct.computer' },
   alumniOf: { name: 'Chandigarh University' },
-  email: 'ankush4singh@gmail.com',
-  location: 'India',
+  email: 'sayhi@ankush.one',
   knowsAbout: [
     'AI Agents',
     'Developer Tools',

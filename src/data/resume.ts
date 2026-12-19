@@ -5,6 +5,8 @@ export interface ExperienceItem {
   role: string;
   org: string;
   url: string;
+  /** As on X and LinkedIn: Full-time, Part-time, Internship. */
+  type?: 'Full-time' | 'Part-time' | 'Internship';
   location?: string;
   start: string;
   end?: string;
@@ -45,14 +47,16 @@ export const resume: {
 } = {
   pdf: '/resume.pdf',
   summary:
-    'Co-founder of Construct Computer, a workforce of AI employees with their own cloud computers, launched as **#1 Product of the Day on Product Hunt**. Full-stack engineer building AI agents, MCP servers, Cloudflare backends, Solana programs, and firmware. Previously built BetterIDEa, **acquired by Forward Research**.',
+    'Cofounder of Construct Computer, a cloud workspace for AI Agents and your team, launched as **#1 Product of the Day on Product Hunt**. Full-stack engineer building AI agents, MCP servers, Cloudflare backends, Solana programs, and firmware. Previously built BetterIDEa, **acquired by Forward Research**.',
   experience: [
     {
-      role: 'Co-founder',
+      role: 'Cofounder',
       org: 'Construct Computer',
       url: 'https://construct.computer/?utm_source=ankush.one&utm_medium=referral&utm_campaign=resume',
-      start: '2026-02',
-      summary: 'AI employees that each get their own cloud computer. Launched as #1 Product of the Day on Product Hunt.',
+      type: 'Full-time',
+      location: 'San Francisco',
+      start: '2026-03',
+      summary: 'Cloud workspace for AI Agents and your team. Launched as #1 Product of the Day on Product Hunt. (Best Grokbot alternative)',
       highlights: [
         '**Built the agent platform**: a runtime on Cloudflare Workers and Durable Objects, a React desktop to watch agents work live, MCP apps, long-term memory, and sandboxed tools.',
         'Migrated from a container-per-user VPS to Workers, Durable Objects, Containers, R2, and D1 in **~10 days**.',
@@ -61,11 +65,12 @@ export const resume: {
       ],
     },
     {
-      role: 'Entrepreneur in Residence',
+      role: 'Entrepreneur in Residence (Devtools)',
       org: 'Forward Research',
       url: 'https://fwd.arweave.net/',
+      type: 'Full-time',
       start: '2024-11',
-      end: '2025-10',
+      end: '2025-11',
       summary: 'Developer tools for the Arweave and AO ecosystem, used by 1,000+ builders. Made the AO Package Manager load in every aos process.',
       highlights: [
         'Rewrote BetterIDEa for HyperBEAM and made the AO Package Manager **load by default in every aos process**.',
@@ -73,11 +78,12 @@ export const resume: {
       ],
     },
     {
-      role: 'Developer Relations Engineer',
+      role: 'Devrel & Community',
       org: 'Arweave India',
       url: 'https://web.archive.org/web/20250620094014/https://www.arweaveindia.com/',
-      start: '2024-06',
-      end: '2025-04',
+      type: 'Part-time',
+      start: '2024-05',
+      end: '2025-11',
       summary: 'Mentored 100+ developers, judged 40+ builds and co-organized Arweave Day India 2025.',
       highlights: [
         'Organized Arweave Day India 2025 and hackerhouses; **mentored 100+ developers** and judged 40+ builds.',
@@ -87,17 +93,19 @@ export const resume: {
       role: 'Founder',
       org: 'BetterIDEa',
       url: 'https://betteridea.arweave.net',
+      type: 'Full-time',
       start: '2023-12',
-      end: '2024-10',
+      end: '2025-10',
       summary: 'A web IDE and package manager for AO, acquired by Forward Research.',
       highlights: [
         'Built a web IDE and package manager for AO, launched with its testnet and **acquired by Forward Research**.',
       ],
     },
     {
-      role: 'Software Engineer Intern',
+      role: 'NPI Engineer',
       org: 'Physics Wallah',
       url: 'https://www.pw.live',
+      type: 'Internship',
       start: '2022-11',
       end: '2023-05',
       summary: 'A live-class tool reading 10K+ YouTube chat messages for 50K+ concurrent viewers.',

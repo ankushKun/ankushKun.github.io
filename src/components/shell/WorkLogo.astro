@@ -1,0 +1,39 @@
+---
+// A company's logo at the start of a work row (About, Resume): src/assets/work/<org>.png, the org's name in
+// lower case with dashes, a transparent square. A one-color dark logo is <org>.mono.png and turns white on
+// a dark wallpaper. An org without one keeps the logo's room, so the rows line up.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  org: string;
+}
+
+const LOGOS = import.meta.glob<{ default: ImageMetadata }>('../../assets/work/*.png', { eager: true });
+const { org } = Astro.props;
+const name = `../../assets/work/${org.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+const mono = LOGOS[`${name}.mono.png`]?.default;
+const logo = mono ?? LOGOS[`${name}.png`]?.default;
+---
+
+{
+  logo ? (
+    <Image class:list={['work-logo', { mono: Boolean(mono) }]} src={logo} alt="" width={32} height={32} densities={[1, 2, 3]} />
+  ) : (
+    <span class="work-logo" aria-hidden="true" />
+  )
+}
+
+<style is:global>
+  .work-logo {
+    flex: none;
+    align-self: flex-start;
+    display: block;
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
+  :root[data-shell]:not([data-tone='light']) .work-logo.mono {
+    filter: invert(1);
+  }
+</style>

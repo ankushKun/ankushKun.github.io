@@ -1,5 +1,5 @@
 ---
-title: "Software Engineer Intern at Physics Wallah"
+title: "NPI Engineer Intern at Physics Wallah"
 description: "Landed my first engineering internship at Physics Wallah in my first semester of college."
 date: 2022-11-08
 kind: "work"

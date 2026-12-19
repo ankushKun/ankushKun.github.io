@@ -77,7 +77,7 @@ const fmtMonth = (ym?: string) => (ym ? new Date(`${ym}-01T00:00:00Z`).toLocaleS
 
 function experience() {
   return `## Experience\n\n${resume.experience
-    .map((x) => `### ${x.role}, [${x.org}](${x.url})\n\n${fmtMonth(x.start)} to ${fmtMonth(x.end)}${x.location ? `, ${x.location}` : ''}\n\n${list(x.highlights)}`)
+    .map((x) => `### ${x.role}, [${x.org}](${x.url})\n\n${fmtMonth(x.start)} to ${fmtMonth(x.end)}${[x.type, x.location].filter(Boolean).map((v) => `, ${v}`).join('')}\n\n${list(x.highlights)}`)
     .join('\n\n')}`;
 }
 

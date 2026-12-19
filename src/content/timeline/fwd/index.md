@@ -1,5 +1,5 @@
 ---
-title: "Joined Forward Research as Entrepreneur in Residence"
+title: "Joined Forward Research as Entrepreneur in Residence (Devtools)"
 description: "Joined Forward Research as Entrepreneur in Residence after they acquired BetterIDEa."
 date: 2024-11-01
 kind: ["work", "milestone"]

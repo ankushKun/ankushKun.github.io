@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import WorkLogo from '../components/shell/WorkLogo.astro';
 import { resume } from '../data/resume';
 import { formatMonth } from '../lib/content';
 import { inline } from '../lib/inline';
@@ -18,8 +19,6 @@ import { AUTHOR, SITE } from '../site';
         <a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a>
         <span aria-hidden="true">&middot;</span>
         <a href={SITE.url}>{SITE.url.replace(/^https?:\/\//, '')}</a>
-        <span aria-hidden="true">&middot;</span>
-        <span>{AUTHOR.location}</span>
       </p>
     </header>
 
@@ -33,6 +32,7 @@ import { AUTHOR, SITE } from '../site';
             <p class="when">
               {formatMonth(e.start)} to {formatMonth(e.end)}
             </p>
+            <WorkLogo org={e.org} />
             <div>
               <h3>
                 {e.role},{' '}
@@ -41,7 +41,7 @@ import { AUTHOR, SITE } from '../site';
                   {isExternal(e.url) && <span class="sr-only">{NEW_TAB}</span>}
                 </a>
               </h3>
-              {e.location && <p class="where">{e.location}</p>}
+              {(e.type || e.location) && <p class="where">{[e.type, e.location].filter(Boolean).join(' · ')}</p>}
               <ul>
                 {e.highlights.map((h) => (
                   <li set:html={inline(h)} />
@@ -217,12 +217,17 @@ import { AUTHOR, SITE } from '../site';
     color: #fff;
   }
   @media (max-width: 600px) {
+    /* The dates above, the logo beside the job. */
     .item {
-      flex-direction: column;
-      gap: 4px;
+      flex-wrap: wrap;
+      gap: 4px 0.9rem;
     }
     .when {
+      flex-basis: 100%;
       width: auto;
+    }
+    .item > div {
+      flex: 1;
     }
   }
 </style>
