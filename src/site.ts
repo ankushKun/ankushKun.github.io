@@ -132,17 +132,17 @@ export const FOOTER_NAV = [
 export const CHAT_MODS = ['ankush'];
 
 /**
- * The site's small API, the Worker in workers/api at api.ankush.one: the chat's GIF search
+ * The site's small API, the Worker in workers/api at api.ankushkun.com: the chat's GIF search
  * (Klipy, with the key kept on its side as a secret; it answers only https://ankushkun.com) and the latest
  * post on X (/x/latest, open to all, kept an hour). Empty turns GIFs off.
  */
-export const GIF_PROXY = 'https://api.ankush.one';
+export const GIF_PROXY = 'https://api.ankushkun.com';
 
 /**
  * PostHog analytics (src/scripts/analytics.ts): the EU project's key, the first-party proxy that
  * carries everything to it, and the app its links open. Empty `key` turns analytics off.
  */
-export const POSTHOG = { key: 'phc_nBvIMuMmaqQkAXL36Bi6eyTRga0A04klevYFyZf4cfc', host: 'https://p1.ankush.one', ui: 'https://eu.posthog.com' };
+export const POSTHOG = { key: 'phc_nBvIMuMmaqQkAXL36Bi6eyTRga0A04klevYFyZf4cfc', host: 'https://api.ankushkun.com/spot', ui: 'https://eu.posthog.com' };
 
 /**
  * The other repos served under ankushkun.com whose names have capitals. GitHub Pages matches addresses

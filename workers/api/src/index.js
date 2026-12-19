@@ -1,5 +1,5 @@
-// The site's small API, at api.ankush.one (and its workers.dev address). Nothing of it sits on
-// the site itself, which is GitHub Pages.
+// The site's small API, at api.ankushkun.com (also api.ankush.one and its workers.dev address). Nothing of
+// it sits on the site itself, which is GitHub Pages.
 //
 // /gif/search, /gif/trending: the chat's GIF search (src/components/chat/gifs.ts), forwarded to Klipy's
 // v2 API with the key added here, so it never reaches the page. Browsers on other sites get a 403.
@@ -10,6 +10,33 @@
 // in a Nitter feed (FEEDS). Kept for an hour, so the sources are asked at most about once an hour per
 // Cloudflare location (browsers are told ten minutes), and the newest good list is kept for a month,
 // served when every source is down. Open to any origin: it's public.
+
+// /spot/*: PostHog, for every site in the project (posthog.com/docs/advanced/proxy/cloudflare). The SDK and
+// remote config go to the assets host and are kept at the edge; events, recordings and flags go to the API host
+// with cookies dropped and the visitor's IP passed on, so locations stay right. It lives on the site's own domain,
+// on Cloudflare's addresses with no CNAME to PostHog, so blockers have no tracker name to match.
+const SPOT = '/spot';
+const PH_API = 'https://eu.i.posthog.com';
+const PH_ASSETS = 'https://eu-assets.i.posthog.com';
+
+async function spot(req, url, ctx) {
+  const path = url.pathname.slice(SPOT.length) || '/';
+  if (path.startsWith('/static/') || path.startsWith('/array/')) {
+    const upstream = `${PH_ASSETS}${path}${url.search}`;
+    const cached = await caches.default.match(upstream);
+    if (cached) return cached;
+    const res = await fetch(upstream);
+    if (res.ok) ctx.waitUntil(caches.default.put(upstream, res.clone()));
+    return res;
+  }
+  const headers = new Headers(req.headers);
+  headers.delete('cookie');
+  headers.delete('host');
+  if (!/^Bearer ph[csx]_/.test(headers.get('authorization') ?? '')) headers.delete('authorization');
+  headers.set('X-Forwarded-For', req.headers.get('CF-Connecting-IP') ?? '');
+  const body = req.method === 'GET' || req.method === 'HEAD' ? null : await req.arrayBuffer();
+  return fetch(`${PH_API}${path}${url.search}`, { method: req.method, headers, body, redirect: 'manual' });
+}
 
 // ankush.one now redirects to ankushkun.com; it stays here for tabs opened before the move.
 const SITES = ['https://ankushkun.com', 'https://ankush.one'];
@@ -162,6 +189,8 @@ async function recent(ctx) {
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
+
+    if (url.pathname === SPOT || url.pathname.startsWith(`${SPOT}/`)) return spot(req, url, ctx);
 
     if (url.pathname === '/x/recent' || url.pathname === '/x/latest') {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...open, 'Access-Control-Max-Age': '86400' } });
