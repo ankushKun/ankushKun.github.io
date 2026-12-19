@@ -39,7 +39,7 @@ Standalone web apps and project microsites hosted separately under `ankushkun.co
 
 ## Analytics
 
-The site uses [PostHog](https://posthog.com) to learn how people find their way around it. Everything goes through the site's own address, `p1.ankush.one`, to PostHog's servers in the EU, where it's kept. PostHog sees:
+The site uses [PostHog](https://posthog.com) to learn how people find their way around it. Everything goes through the site's own address, `pog.ankushkun.com`, to PostHog's servers in the EU, where it's kept. PostHog sees:
 
 - the pages you open, how far you scroll and how long you stay, your browser, device and screen size, the page that sent you here, and a rough location worked out from your IP address
 - what you click, and moments a click doesn't show on its own, like starting the plaza, changing the song or the lights, joining a live app, drawing in Paint or playing a game

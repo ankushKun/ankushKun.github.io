@@ -142,7 +142,7 @@ export const GIF_PROXY = 'https://api.ankush.one';
  * PostHog analytics (src/scripts/analytics.ts): the EU project's key, the first-party proxy that
  * carries everything to it, and the app its links open. Empty `key` turns analytics off.
  */
-export const POSTHOG = { key: 'phc_nBvIMuMmaqQkAXL36Bi6eyTRga0A04klevYFyZf4cfc', host: 'https://p1.ankush.one', ui: 'https://eu.posthog.com' };
+export const POSTHOG = { key: 'phc_nBvIMuMmaqQkAXL36Bi6eyTRga0A04klevYFyZf4cfc', host: 'https://pog.ankushkun.com', ui: 'https://eu.posthog.com' };
 
 /**
  * The other repos served under ankushkun.com whose names have capitals. GitHub Pages matches addresses
