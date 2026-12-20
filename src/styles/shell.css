@@ -13,7 +13,7 @@
   --gap: 24px;
   --edge: 48px;
   /* How bright the picture is kept, so what's in front of it stands out. */
-  --dim: 0.27;
+  --dim: 0.31;
   /* Text on the wallpaper, strong to faint. Strength is set by color, never opacity: with plus-lighter
      (multiply on a light wallpaper) the letters add light to the picture instead of letting it show
      through them, so its lines never cut across words. */
