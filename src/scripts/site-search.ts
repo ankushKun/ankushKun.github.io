@@ -3,9 +3,10 @@
 // the best passages of the site, each under a "## <url> (score: n)" line. They're gathered by page (it
 // indexed some under more than one address), titled and pictured from /search.json where it
 // knows the page, and shown with the passage around the words searched for, which are bolded. "I'm feeling
-// lucky" goes straight to the first page, or with nothing typed to an entry at random. A search that finds nothing shows the newest entries (in the page)
-// and the latest tweets instead. The field suggests as you type (search-suggest.ts), and every search that
-// found something is kept for those suggestions.
+// lucky" goes straight to the first page, or with nothing typed to an entry at random. Under every search, after
+// its results or in their place when it finds nothing, comes recent activity: the newest entries (in the page)
+// and the latest tweets, in one list by date. The field suggests as you type (search-suggest.ts), and every
+// search that found something is kept for those suggestions.
 import { navigate } from 'astro:transitions/client';
 import { track } from './analytics';
 import { recentTweets } from './recent-tweets';
@@ -25,7 +26,7 @@ interface Hit {
 }
 
 const HEAD = /^## (https?:\/\/\S+) \(score: [\d.]+\)\s*$/;
-/** How many tweets show when nothing matches. */
+/** How many tweets join recent activity. */
 const TWEETS = 5;
 /** How much of a passage is shown around the first word found, in characters. */
 const SNIPPET = 220;
@@ -181,30 +182,33 @@ function ask(api: string, query: string) {
   return answer;
 }
 
-/** The latest tweets, in the results' shape: the picture (or the pixel bird) beside the post, what it quotes,
- *  and its address. */
-async function showTweets(root: HTMLElement) {
-  const block = root.querySelector<HTMLElement>('[data-find-x]')!;
-  const list = block.querySelector<HTMLElement>('[data-find-tweets]')!;
-  if (list.childElementCount) return void (block.hidden = false);
-  const posts = (await recentTweets()).slice(0, TWEETS);
-  if (!posts.length || !root.isConnected) return;
-  list.replaceChildren(
-    ...posts.map((post) => {
-      const link = el('a', 'find-tweet', post.text || 'A photo');
-      Object.assign(link, { href: post.url, target: '_blank', rel: 'noopener' });
-      const text = el('div', 'find-text', link);
-      if (post.quote) text.append(el('p', 'find-quote', el('b', '', `@${post.quote.author}`), ` ${post.quote.text}`));
-      text.append(el('p', 'find-url', `${post.url.replace(/^https:\/\//, '')} - ${dateOf(post.date * 1000)}`));
-      const img = Object.assign(new Image(), { src: post.image ?? block.dataset.icon ?? '', alt: '', decoding: 'async', loading: 'lazy' });
-      const thumb = el('a', post.image ? 'find-thumb' : 'find-thumb is-icon', img);
-      Object.assign(thumb, { href: post.url, target: '_blank', rel: 'noopener', tabIndex: -1 });
-      thumb.setAttribute('aria-hidden', 'true');
-      img.addEventListener('error', () => thumb.remove());
-      return el('li', 'find-item', text, thumb);
-    }),
-  );
+/** Recent activity shown, and the latest tweets slotted in among its entries by date, newest first, each in
+ *  the results' shape: the picture (or the pixel bird) beside the post, what it quotes, and its address. */
+async function showRecent(root: HTMLElement) {
+  const block = root.querySelector<HTMLElement>('[data-find-more]')!;
+  const list = block.querySelector<HTMLElement>('[data-find-recent]')!;
   block.hidden = false;
+  if (block.dataset.tweets) return;
+  block.dataset.tweets = 'in';
+  const posts = (await recentTweets()).slice(0, TWEETS);
+  if (!root.isConnected) return;
+  if (!posts.length) return void delete block.dataset.tweets;
+  for (const post of posts) {
+    const link = el('a', 'find-tweet', post.text || 'A photo');
+    Object.assign(link, { href: post.url, target: '_blank', rel: 'noopener' });
+    const text = el('div', 'find-text', link);
+    if (post.quote) text.append(el('p', 'find-quote', el('b', '', `@${post.quote.author}`), ` ${post.quote.text}`));
+    text.append(el('p', 'find-url', `${post.url.replace(/^https:\/\//, '')} - ${dateOf(post.date * 1000)}`));
+    const img = Object.assign(new Image(), { src: post.image ?? block.dataset.icon ?? '', alt: '', decoding: 'async', loading: 'lazy' });
+    const thumb = el('a', post.image ? 'find-thumb' : 'find-thumb is-icon', img);
+    Object.assign(thumb, { href: post.url, target: '_blank', rel: 'noopener', tabIndex: -1 });
+    thumb.setAttribute('aria-hidden', 'true');
+    img.addEventListener('error', () => thumb.remove());
+    const item = el('li', 'find-item', text, thumb);
+    item.dataset.date = String(post.date * 1000);
+    const later = [...list.children].find((li) => Number((li as HTMLElement).dataset.date) < post.date * 1000);
+    list.insertBefore(item, later ?? null);
+  }
 }
 
 let asked = 0;
@@ -248,8 +252,7 @@ async function run(root: HTMLElement, query: string, lucky: boolean) {
     if (failed) stats.textContent = "Search isn't answering right now. Try again in a moment.";
     else stats.replaceChildren('Your search - ', el('b', '', query), ' - did not match any pages.');
     list.replaceChildren();
-    more.hidden = false;
-    void showTweets(root);
+    void showRecent(root);
     return;
   }
 
@@ -279,6 +282,7 @@ async function run(root: HTMLElement, query: string, lucky: boolean) {
       return item;
     }),
   );
+  void showRecent(root);
 }
 
 /** "I'm feeling lucky" with nothing typed: one of the site's entries, at random. */

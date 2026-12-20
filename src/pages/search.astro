@@ -19,8 +19,9 @@ import { SITE, SITE_SEARCH } from '../site';
 const home = (await getImage({ src: portrait, width: 400, format: 'webp' })).src;
 const host = new URL(SITE.url).host;
 
-// For a search that finds nothing: the newest entries, pictured as in /search.json (a cover in its own shape,
-// else the drawn art), and the latest tweets, which come in from the browser.
+// Recent activity, under every search (after its results, or in their place when it finds nothing): the
+// newest entries, pictured as in /search.json (a cover in its own shape, else the drawn art), with the latest
+// tweets slotted in among them by date as they come in from the browser.
 const recent = await Promise.all(
   (await getAllEntries())
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
@@ -30,6 +31,7 @@ const recent = await Promise.all(
       title: e.data.title,
       description: e.data.description,
       date: formatDate(e.data.date),
+      ms: e.data.date.valueOf(),
       iso: isoDate(e.data.date),
       picture: e.data.cover ? (await getImage({ src: e.data.cover, width: Math.min(400, e.data.cover.width), format: 'webp' })).src : artPath(e),
     })),
@@ -70,35 +72,29 @@ const recent = await Promise.all(
     <section class="find-results" aria-live="polite" data-find-results>
       <p class="find-stats" data-find-stats></p>
       <ol class="find-list" data-find-list></ol>
-      <div class="find-more" data-find-more hidden>
-        <section>
-          <h2 class="find-heading">Recent activity</h2>
-          <ol class="find-list">
-            {
-              recent.map((r) => (
-                <li class="find-item">
-                  <div class="find-text">
-                    <a class="find-title" href={r.href}>
-                      {r.title}
-                    </a>
-                    <p class="find-snippet">{r.description}</p>
-                    <p class="find-url">
-                      {`${host}${r.href}`} - <time datetime={r.iso}>{r.date}</time>
-                    </p>
-                  </div>
-                  <a class="find-thumb" href={r.href} tabindex="-1" aria-hidden="true">
-                    <img src={r.picture} alt="" loading="lazy" decoding="async" />
+      <section class="find-more" data-find-more data-icon={pixelSrc(pixelFor('Twitter'))} hidden>
+        <h2 class="find-heading">Recent activity</h2>
+        <ol class="find-list" data-find-recent>
+          {
+            recent.map((r) => (
+              <li class="find-item" data-date={r.ms}>
+                <div class="find-text">
+                  <a class="find-title" href={r.href}>
+                    {r.title}
                   </a>
-                </li>
-              ))
-            }
-          </ol>
-        </section>
-        <section data-find-x data-icon={pixelSrc(pixelFor('Twitter'))} hidden>
-          <h2 class="find-heading">Latest tweets</h2>
-          <ol class="find-list" data-find-tweets></ol>
-        </section>
-      </div>
+                  <p class="find-snippet">{r.description}</p>
+                  <p class="find-url">
+                    {`${host}${r.href}`} - <time datetime={r.iso}>{r.date}</time>
+                  </p>
+                </div>
+                <a class="find-thumb" href={r.href} tabindex="-1" aria-hidden="true">
+                  <img src={r.picture} alt="" loading="lazy" decoding="async" />
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
     </section>
   </main>
 </Base>
@@ -363,11 +359,8 @@ const recent = await Promise.all(
     color: #1e6b32;
   }
 
-  /* When nothing matches: the newest entries and tweets, in the results' shape under their headings. */
+  /* Recent activity, after the results or in their place: entries and tweets in one list, in the results' shape. */
   :root[data-shell] .find-more {
-    display: flex;
-    flex-direction: column;
-    gap: calc(var(--gap) * 2);
     margin-top: calc(var(--gap) * 1.5);
   }
   :root[data-shell] .find-more [hidden],
