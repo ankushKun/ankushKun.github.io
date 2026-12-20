@@ -1,8 +1,9 @@
 // Little sounds, made on the spot: a tick when the pointer comes to rest on something you can
-// press, a chime when you press it, a softer one going back, a buzz for what can't be opened yet.
+// press, a chime when you press it, a softer one going back, a buzz for what can't be opened yet, and for
+// the landing page's DVD title (scripts/eggs.ts) a bump at each wall and a victory jingle at a corner.
 // Browsers only allow sound after a first touch or key, so nothing plays before that. M mutes them
 // along with the music (src/scripts/music/engine.ts).
-type Sound = 'tick' | 'select' | 'back' | 'flip' | 'nope' | 'letter';
+type Sound = 'tick' | 'select' | 'back' | 'flip' | 'nope' | 'letter' | 'bump' | 'fanfare';
 
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
@@ -57,6 +58,22 @@ export function play(sound: Sound) {
       tone(880, 0.16, 'sine', 0.045);
       tone(1175, 0.18, 'sine', 0.04, undefined, 0.1);
       return tone(1760, 0.24, 'sine', 0.03, undefined, 0.2);
+    // A soft retro bump: a short square note dropping, over a low thud.
+    case 'bump':
+      tone(220 * wobble, 0.07, 'square', 0.03, 140 * wobble);
+      return tone(90, 0.1, 'triangle', 0.08, 60);
+    // About two seconds of chiptune: up a C major arpeggio, a run to the top, and a long last note over
+    // a triangle bass, as a game might play for a level cleared.
+    case 'fanfare': {
+      const lead: [number, number, number][] = [
+        [523, 0, 0.1], [659, 0.1, 0.1], [784, 0.2, 0.1], [1047, 0.3, 0.26],
+        [880, 0.6, 0.12], [1047, 0.72, 0.12], [1175, 0.84, 0.12], [1319, 0.96, 0.95],
+      ];
+      for (const [f, at, len] of lead) tone(f, len, 'square', 0.03, undefined, at);
+      tone(784, 0.95, 'square', 0.018, undefined, 0.96);
+      for (const [f, at, len] of [[131, 0, 0.28], [196, 0.3, 0.28], [175, 0.6, 0.34], [262, 0.96, 0.95]] as const) tone(f, len, 'triangle', 0.07, undefined, at);
+      return;
+    }
   }
 }
 

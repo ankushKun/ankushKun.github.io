@@ -1635,6 +1635,19 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
           }
         </ul>
       </nav>
+      <script>
+        // Words to type on this page for an easter egg (scripts/eggs.ts), while it's the page.
+        import { startEggs } from '../scripts/eggs';
+
+        let running: AbortController | null = null;
+        document.addEventListener('astro:page-load', () => {
+          running?.abort();
+          running = null;
+          if (!document.querySelector('main.layout')) return;
+          running = new AbortController();
+          startEggs(running.signal);
+        });
+      </script>
     </main>
 </Base>
 

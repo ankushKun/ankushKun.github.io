@@ -17,6 +17,8 @@ export interface Player {
   getCurrentTime(): number;
   getDuration(): number;
   getPlayerState(): number;
+  /** Turns off one of the player's modules, such as 'captions'. Not in YouTube's typings, but in its API. */
+  unloadModule?(name: string): void;
 }
 
 interface Api {
@@ -51,13 +53,13 @@ let host: HTMLElement | null = null;
 
 /**
  * Lays the player just behind the page, placed by `transform` (a CSS matrix from its own pixels to
- * the screen's), or puts it back out of sight with null. Nothing in the page covers it there except
+ * the screen's) with any `extra` CSS, or puts it back out of sight with null. Nothing in the page covers it there except
  * what is drawn over it, so whatever shows it must leave a window open (plaza/film.ts).
  */
-export function stage(transform: string | null) {
+export function stage(transform: string | null, extra = '') {
   if (!host) return false;
   host.style.cssText = transform
-    ? `position:fixed;left:0;top:0;z-index:-1;width:${FRAME.width}px;height:${FRAME.height}px;overflow:hidden;pointer-events:none;transform-origin:0 0;will-change:transform;transform:${transform}`
+    ? `position:fixed;left:0;top:0;z-index:-1;width:${FRAME.width}px;height:${FRAME.height}px;overflow:hidden;pointer-events:none;transform-origin:0 0;will-change:transform;transform:${transform};${extra}`
     : OUT_OF_SIGHT;
   return true;
 }

@@ -9,6 +9,8 @@
 //   visitor stopped it, which holds for the rest of the session.
 // - A game or a video on the page holds it (`hold`): it fades out and waits, then comes back.
 // - One tab plays at a time. M mutes it, along with the UI sounds (sfx.ts).
+// - An easter egg can borrow the player for its own video (`borrow`, scripts/eggs.ts): the radio waits
+//   and picks up where it was once it's given back.
 import { MUSIC, type Track } from '../../data/music';
 import { track } from '../analytics';
 import { STATE, createPlayer, type Player } from './youtube';
@@ -68,6 +70,8 @@ let fading = 0;
 /** Seconds to fade in over once the track just asked for starts. */
 let fadeIn = 0;
 const holds = new Set<string>();
+/** An easter egg's video in the player instead of the radio's track (`borrow`), and what it's told. */
+let lent: { playing?: () => void; ended: () => void } | null = null;
 /** Tracks played before this one, latest last, for Previous and to keep shuffle from repeating. */
 const history: number[] = [];
 let failures = 0;
@@ -119,7 +123,7 @@ export function playhead(): number {
 
 /** The track's video is on screen in the player: playing, and the one asked for, not one loading. */
 export function showing(): boolean {
-  return !!player && !primed && yt === STATE.PLAYING && state.playing && !holds.size && state.index >= 0 && loaded === tracks[state.index].videoId;
+  return !!player && !primed && !lent && yt === STATE.PLAYING && state.playing && !holds.size && state.index >= 0 && loaded === tracks[state.index].videoId;
 }
 
 // The player -----------------------------------------------------------------------------------
@@ -204,6 +208,15 @@ function tick() {
 function onState(s: number) {
   yt = s;
   clearInterval(ticking);
+  if (lent) {
+    // No captions over a picture used as a background (YouTube turns on its auto captions for some).
+    if (s === STATE.PLAYING) {
+      player?.unloadModule?.('captions');
+      lent.playing?.();
+    }
+    else if (s === STATE.ENDED) lent.ended();
+    return emit();
+  }
   if (s === STATE.PLAYING) {
     ticking = window.setInterval(tick, 250);
     failures = 0;
@@ -248,6 +261,7 @@ function onState(s: number) {
 }
 
 function onError(code: number) {
+  if (lent) return lent.ended();
   // 100, 101 and 150: removed, private, or not allowed to be embedded. Skip it, but not forever.
   console.warn(`YouTube could not play ${tracks[state.index]?.videoId} (${code})`);
   if (++failures >= tracks.length) {
@@ -279,7 +293,8 @@ function load(i: number) {
   if (loaded === id) player.playVideo();
   else {
     loaded = id;
-    player.loadVideoById(id);
+    // From where it was: back from an easter egg's video, the track picks up again.
+    player.loadVideoById(id, state.position);
   }
   watchStart();
 }
@@ -516,6 +531,46 @@ export function release(reason: string) {
   if (!holds.delete(reason)) return;
   emit();
   if (!holds.size && state.playing && player && state.index >= 0) load(state.index);
+}
+
+// For easter eggs (eggs.ts) --------------------------------------------------------------------
+
+/**
+ * Plays video `id` in the radio's player, at the visitor's volume: the radio fades out and waits, as for
+ * a game. `playing` once the video runs, `ended` when it finishes or won't play. Resolves false if
+ * YouTube can't be reached.
+ */
+export async function borrow(id: string, on: { playing?: () => void; ended: () => void }): Promise<boolean> {
+  const p = await ensure();
+  if (!p) return false;
+  const mine = { ...on };
+  holds.add('egg');
+  lent = mine;
+  clearTimeout(starting);
+  starting = 0;
+  const go = () => {
+    if (lent !== mine) return;
+    loaded = id;
+    gain = 1;
+    apply();
+    p.loadVideoById(id);
+  };
+  if (yt === STATE.PLAYING) fade(0, 0.4, go);
+  else go();
+  emit();
+  return true;
+}
+
+/** The egg's video fades out and the radio takes its player back, playing again if it was. */
+export function giveBack() {
+  if (!lent) return;
+  const mine = lent;
+  fade(0, 0.4, () => {
+    if (lent !== mine) return;
+    lent = null;
+    player?.pauseVideo();
+    release('egg');
+  });
 }
 
 // The rest of the browser ----------------------------------------------------------------------

@@ -32,6 +32,8 @@ export interface Events {
   /** A returning visit began with something new to see, counted per section (scripts/updates/). */
   updates_found: { blog: number; projects: number; timeline: number; games: number; apps: number };
   konami_code_entered: undefined;
+  /** A word typed on the landing page that sets off an easter egg (scripts/eggs.ts). */
+  easter_egg_found: { egg: string };
   theme_changed: { theme: string };
   menu_opened: undefined;
   /** The radio moved to another song, by choice or (`auto`) because the last one ended. */
