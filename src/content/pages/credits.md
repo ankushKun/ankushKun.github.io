@@ -30,4 +30,4 @@ description: Open-source software, fonts, and assets that power ankushkun.com.
 - The pixel social icons on the home page are from the free Social Icons Pack by Boxpix Studio.
 - All trademarks, game titles, and product names mentioned across blog posts and project pages belong to their respective owners.
 
-If something of yours is referenced here and you would like it credited differently or removed, email [ankush4singh@gmail.com](mailto:ankush4singh@gmail.com).
+If something of yours is referenced here and you would like it credited differently or removed, email [{email}](mailto:{email}).

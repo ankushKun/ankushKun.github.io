@@ -9,6 +9,7 @@ import { resume } from '../data/resume';
 import { HEADLINE } from '../data/profile';
 import { SECTION_PATH, absUrl, getAllEntries, getEntries, getPage, getTimeline, isoDate, urlOf, type Entry, type Section } from './content';
 import { AUTHOR, BOOKING_URL, SITE, SOCIALS } from '../site';
+import { withEmail } from './email';
 
 /** A page's twin: its path with `.md` for the trailing slash. */
 export const twinOf = (path: string) => (path === '/' ? '/index.md' : `${path.replace(/\/$/, '')}.md`);
@@ -22,7 +23,7 @@ const IMAGES = import.meta.glob<{ src: string }>('/src/content/**/*.{jpg,jpeg,pn
  */
 function clean(body: string, file: string) {
   const dir = file.slice(0, file.lastIndexOf('/') + 1);
-  return body
+  return withEmail(body)
     .replace(/!\[([^\]]*)\]\(\.\/([^)\s]+)(\s+"[^"]*")?\)/g, (_all, alt: string, rel: string, title = '') => {
       // A chart's dark twin (<name>.dark.webp, swapped in by global.css) is the same picture again.
       if (rel.includes('.dark.')) return '';

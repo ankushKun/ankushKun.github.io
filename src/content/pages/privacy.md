@@ -4,7 +4,7 @@ description: "What ankushkun.com collects when you visit: PostHog analytics and 
 updated: 2026-12-20
 ---
 
-This is a static personal website built with Astro. There are no user accounts and no ads. It does have analytics, described at the end of this page along with a button to turn them off. Questions about any of it go to [ankush4singh@gmail.com](mailto:ankush4singh@gmail.com).
+This is a static personal website built with Astro. There are no user accounts and no ads. It does have analytics, described at the end of this page along with a button to turn them off. Questions about any of it go to [{email}](mailto:{email}).
 
 ## What stays in your browser
 

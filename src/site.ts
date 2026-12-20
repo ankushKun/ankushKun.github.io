@@ -15,7 +15,7 @@ export const AUTHOR = {
   jobTitle: 'Cofounder',
   worksFor: { name: 'Construct Computer', url: 'https://construct.computer' },
   alumniOf: { name: 'Chandigarh University' },
-  email: 'sayhi@ankushkun.com',
+  email: 'hi@ankushkun.com',
   knowsAbout: [
     'AI Agents',
     'Developer Tools',

@@ -64,6 +64,8 @@ Copy an existing entry to start a new one. All entries share `title`, `descripti
 
 `cover` is optional: when set, it is the entry's hero image and the picture its share card frames (see Link previews). When omitted, the share card is the hero. `description` is the meta description, social card text, RSS summary and `llms.txt` line, so keep it to one clear sentence. `draft: true` shows the entry in dev only.
 
+Write `{email}` for the site's address, in text or as `mailto:{email}`; it becomes `AUTHOR.email` from `src/site.ts` on the page, its Markdown twin and the Terminal's copy (`src/lib/email.ts`), so the address is set in one place.
+
 Photos can sit side by side: wrap their `<figure>`s in `<div class="photos">` for a two-column grid, and mark a portrait one `class="tall"` to run down the second column beside two others.
 
 Standalone pages (About, Privacy, Credits...) and the intro of every section index are Markdown files in `src/content/pages/`, named after the page. Resume data lives in `src/data/resume.ts` and also feeds the About page. Name, socials, nav, booking link and newsletter form target live in `src/site.ts`.

@@ -4,6 +4,7 @@ import type { APIRoute } from 'astro';
 import { APPS } from '../../../data/apps';
 import { GAMES } from '../../../data/games';
 import { SECTION_PATH, getEntries, getPage, isoDate, urlOf, type Section } from '../../../lib/content';
+import { withEmail } from '../../../lib/email';
 import { AUTHOR } from '../../../site';
 
 export interface FsFile {
@@ -39,7 +40,7 @@ export const GET: APIRoute = async () => {
         description: e.data.description,
         date: isoDate(e.data.date),
         tags: e.data.tags,
-        body: e.body ?? '',
+        body: withEmail(e.body ?? ''),
       });
     }
   }
@@ -50,7 +51,7 @@ export const GET: APIRoute = async () => {
     ['privacy', '/privacy/'],
   ]) {
     const p = await getPage(id);
-    files.push({ path: `${id}.md`, title: p.data.title, url: path, description: p.data.description, body: p.body ?? '' });
+    files.push({ path: `${id}.md`, title: p.data.title, url: path, description: p.data.description, body: withEmail(p.body ?? '') });
   }
   files.push({ path: 'resume.pdf', title: 'Resume', url: '/resume.pdf', description: `${AUTHOR.name}'s resume, as a PDF.` });
   for (const a of APPS) {

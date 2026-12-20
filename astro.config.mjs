@@ -2,13 +2,14 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { satteri } from '@astrojs/markdown-satteri';
+import { siteEmail } from './src/lib/email.ts';
 import { externalLinks } from './src/lib/external-links.ts';
 import { GIF_PROXY, SITE_SEARCH } from './src/site.ts';
 
 export default defineConfig({
   site: 'https://ankushkun.com',
   // Links out of the site open in a new tab (src/lib/external.ts).
-  markdown: { processor: satteri({ hastPlugins: [externalLinks] }) },
+  markdown: { processor: satteri({ hastPlugins: [siteEmail, externalLinks] }) },
   // Pages load ahead on hover, so moving between them starts the moment you click.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   redirects: {
