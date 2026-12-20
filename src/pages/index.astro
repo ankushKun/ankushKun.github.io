@@ -61,7 +61,7 @@ const reach: { label: string; url: string; icon: PixelName; title?: string }[] =
 const tweet = await latestTweet();
 
 const TAG: Record<Section, string> = { blog: 'blog', projects: 'project', timeline: 'timeline' };
-const recent = (await getAllEntries()).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 5);
+const recent = (await getAllEntries()).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 7);
 
 // The 468x60 banners (src/data/banners.json, rendered at 2x by scripts/banners.mjs), cycled through below.
 const banners = BANNERS.map((b) => ({ href: b.href, src: `/banners/${b.slug}.png`, alt: `${b.name}: ${b.line}` }));
@@ -415,8 +415,15 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         grid-area: recent;
         font-family: Inter, system-ui, sans-serif;
       }
+      /* The heading with the way to the rest beside it. */
+      .recent-head {
+        display: flex;
+        align-items: baseline;
+        gap: 0.9rem;
+        margin-bottom: 0.5rem;
+      }
       .recent h2 {
-        margin: 0 0 0.5rem;
+        margin: 0;
         font-size: 1.1em;
         font-weight: 700;
       }
@@ -498,6 +505,9 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         display: inline-block;
         margin-top: 12px;
         font: 13px 'JetBrains Mono', ui-monospace, monospace;
+      }
+      .recent-head > .recent-more {
+        margin-top: 0;
       }
       /* The longer story (content/pages/about.md): its headings as the page's other headings, its words as
          the about text's. */
@@ -1233,7 +1243,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
           // the banner, and on a phone, where they come between, the socials, ways to reach me and support. A
           // job's row as a whole moves only for the body over its years and logo (`lead`); over its words, its
           // title and summary make room themselves.
-          const rows = [...document.querySelectorAll<HTMLElement>('.recent h2, .recent li, .recent-more, .story h2, .work h2, .work li, .work .job, .work-more, .banner, .layout .socials, .reach, .support')];
+          const rows = [...document.querySelectorAll<HTMLElement>('.recent-head, .recent li, .story h2, .work h2, .work li, .work .job, .work-more, .banner, .layout .socials, .reach, .support')];
           const lead = (el: HTMLElement) => (el.matches('.work li') ? el.querySelector<HTMLElement>('.job') : null);
           const banner = document.querySelector<HTMLElement>('.banner');
 
@@ -1494,7 +1504,10 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
       </script>
 
       <section class="recent sec">
-        <h2 class="light">Recent Activity</h2>
+        <div class="recent-head">
+          <h2 class="light">Recent Activity</h2>
+          <a href={SECTION_PATH.timeline} class="recent-more light">view all →</a>
+        </div>
         <ol class="light">
           {
             recent.map((e) => (
@@ -1511,7 +1524,6 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
             ))
           }
         </ol>
-        <a href={SECTION_PATH.timeline} class="recent-more light">view all →</a>
       </section>
 
       <section class="more sec" id="more" data-highlights>
