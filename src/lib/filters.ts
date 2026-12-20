@@ -23,6 +23,7 @@ export const PROJECT_KINDS = [
   { id: 'games', label: '3DS & games' },
   { id: 'web3', label: 'web3 & AO' },
   { id: 'hardware', label: 'hardware' },
+  { id: 'anime', label: 'anime & video' },
   { id: 'tools', label: 'tools & web' },
   { id: 'archived', label: 'archived' },
 ];
@@ -34,6 +35,7 @@ export function projectKinds(entry: Entry): string[] {
   if (tags.has('game-dev') || tags.has('handheld') || tags.has('pokemon') || tags.has('tcg') || tags.has('doom')) cats.add('games');
   if (tags.has('web3') || tags.has('arweave') || tags.has('ao') || tags.has('solana')) cats.add('web3');
   if (tags.has('hardware')) cats.add('hardware');
+  if (tags.has('anime') || tags.has('animation') || tags.has('ai-video')) cats.add('anime');
   if (tags.has('developer-tools') || tags.has('web') || tags.has('cloudflare') || tags.has('productivity')) cats.add('tools');
   if (entry.collection === 'projects' && entry.data.status === 'archived') cats.add('archived');
   if (cats.size === 0) cats.add('tools');
