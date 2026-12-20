@@ -114,6 +114,23 @@ function plain(html) {
     .trim();
 }
 
+/** Where a t.co link goes, written as X shows it (no scheme, no trailing slash); the short link if t.co won't say. */
+async function unshorten(code) {
+  try {
+    const to = (await fetch(`https://t.co/${code}`, { redirect: 'manual' })).headers.get('Location');
+    if (to) return to.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  } catch {}
+  return `https://t.co/${code}`;
+}
+
+/** A feed's text with its t.co links (which it writes through itself, https://<feed>/t.co/...) shown as where they go. */
+async function expandLinks(text) {
+  const links = /https?:\/\/(?:[^\s/]+\/)?t\.co\/(\w+)/g;
+  const codes = [...new Set([...text.matchAll(links)].map((m) => m[1]))];
+  const to = Object.fromEntries(await Promise.all(codes.map(async (code) => [code, await unshorten(code)])));
+  return text.replace(links, (_, code) => to[code]);
+}
+
 /**
  * The newest original posts in a Nitter feed: its own (not reposts, "RT by"), not replies ("R to"), each read
  * from its item: its words, first photo and the post it quotes.
@@ -146,7 +163,14 @@ async function fromFeeds() {
           ...(author && { quote: { author, text: plain(quoteText) } }),
         });
       }
-      if (posts.length) return posts;
+      if (posts.length)
+        return Promise.all(
+          posts.map(async (p) => ({
+            ...p,
+            text: await expandLinks(p.text),
+            ...(p.quote && { quote: { ...p.quote, text: await expandLinks(p.quote.text) } }),
+          })),
+        );
     } catch {
       // The next feed.
     }
