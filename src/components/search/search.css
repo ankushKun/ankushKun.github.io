@@ -1,6 +1,7 @@
-/* The quick search (Search.astro): a white sheet dropped from the top of the screen, as the Wii U's
-   own search was, with a sunken gloss field and the matches under it as rows of tiles. The row you
-   are on has the console's blue ring. */
+/* The quick search (Search.astro). On the plaza's side: a white sheet dropped from the top of the
+   screen, as the Wii U's own search was, with a sunken gloss field and the matches under it as rows of
+   tiles. The row you are on has the console's blue ring. On the wallpaper it's the shell's instead (at
+   the end). */
 
 .search {
   position: fixed;
@@ -175,6 +176,17 @@
   text-align: center;
 }
 
+/* Dates are for the wallpaper's rows; the search page's row has the field's magnifier for a tile. */
+.search-meta {
+  display: none;
+}
+
+.search-site .tile {
+  display: grid;
+  place-items: center;
+  color: var(--color-ink-soft);
+}
+
 @media (max-width: 599px) {
   .search {
     margin-top: 10vh;
@@ -186,9 +198,157 @@
   }
 }
 
+/* On the wallpaper (html[data-shell]): a dark square window with a thin line round it, the field as
+   its top row, and the matches as rows like the home page's Recent Activity: what each is in mono, its
+   title, and an entry's date at the end. The row you are on is lit and its title yellow. It fades in
+   rather than springing. */
+:root[data-shell] .search {
+  width: min(640px, calc(100% - 32px));
+  border-radius: 0;
+  background: rgb(10 10 12 / 0.9);
+  box-shadow:
+    0 0 0 1px var(--shell-line),
+    0 24px 64px rgb(0 0 0 / 0.45);
+  color: var(--color-ink);
+  font: 400 15px/1.5 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root[data-shell] .search[open] {
+  animation: shell-search-in var(--vt-in) var(--ease-fade) both;
+}
+
+:root[data-shell] .search[data-closing] {
+  animation: fade-out 0.2s ease-in both;
+}
+
+:root[data-shell] .search::backdrop {
+  background: rgb(0 0 0 / 0.45);
+  backdrop-filter: none;
+}
+
+@keyframes shell-search-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+:root[data-shell] .search-field {
+  gap: 12px;
+  height: 52px;
+  margin: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--shell-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-ink-faint);
+}
+
+:root[data-shell] .search-field:focus-within {
+  box-shadow: none;
+  color: var(--shell-hover);
+}
+
+:root[data-shell] .search-field svg {
+  width: 18px;
+  height: 18px;
+}
+
+:root[data-shell] .search-field input {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+:root[data-shell] .search-field input:focus-visible {
+  outline: none;
+}
+
+:root[data-shell] .search-list {
+  padding: 8px 0;
+}
+
+:root[data-shell] .search-item {
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 3px 16px;
+  border-radius: 0;
+}
+
+:root[data-shell] .search-item[aria-selected='true'] {
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: none;
+}
+
+:root[data-shell] .search-item .tile {
+  display: none;
+}
+
+:root[data-shell] .search-kind {
+  display: block;
+  flex: none;
+  order: -1;
+  width: 5.5rem;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--color-ink-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+:root[data-shell] .search-name {
+  color: var(--color-ink);
+  font: 400 16px/1.6 Inter, system-ui, sans-serif;
+}
+
+:root[data-shell] .search-item[aria-selected='true'] .search-name {
+  color: var(--shell-hover);
+}
+
+:root[data-shell] .search-meta {
+  display: block;
+  flex: none;
+  color: var(--color-ink-faint);
+  font-size: 13px;
+}
+
+:root[data-shell] .search-site {
+  margin-top: 8px;
+  padding-block: 8px;
+  border-top: 1px solid var(--shell-line);
+}
+
+:root[data-shell] li:only-child > .search-site {
+  margin-top: 0;
+  border-top: 0;
+}
+
+:root[data-shell] .search-none {
+  padding: 8px 16px;
+  text-align: left;
+}
+
+@media (max-width: 599px) {
+  :root[data-shell] .search {
+    border-radius: 0;
+  }
+
+  :root[data-shell] .search-kind {
+    width: 4.5rem;
+  }
+
+  :root[data-shell] .search-meta {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .search[open],
-  .search::backdrop {
+  .search::backdrop,
+  :root[data-shell] .search[open] {
     animation-duration: 0.01s;
   }
 }

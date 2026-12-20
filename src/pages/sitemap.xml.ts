@@ -3,8 +3,8 @@
 import { absUrl, getAllEntries, isoDate, urlOf } from '../lib/content';
 
 // The X player is the plaza again, for X to frame, and /x/ only sends you on to it; the home page is
-// the one to index.
-const EXCLUDE = new Set(['/404/', '/player/', '/x/']);
+// the one to index. The search page is only a field until it has a query.
+const EXCLUDE = new Set(['/404/', '/player/', '/x/', '/search/']);
 
 const staticPaths = Object.keys(import.meta.glob('./**/*.astro'))
   .filter((file) => !file.includes('['))

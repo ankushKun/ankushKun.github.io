@@ -307,7 +307,7 @@ const updates = embed ? undefined : (await getUpdates()).hash;
           ) : (
             <>
               <header class="shell-head">
-                <Title href="/" width={440} />
+                <Title href="/" width={440} search />
                 <nav class="shell-nav" aria-label="Pages">
                   {LANDING_NAV.map((l) => (
                     <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>

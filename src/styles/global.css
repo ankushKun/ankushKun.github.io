@@ -1368,6 +1368,32 @@ html[data-plaza-move]::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
+/* To and from the search page (motion.ts sets html[data-search-move]): the pixel title, and the search
+   field between the page's two layouts, glide to where they sit on the next page while the new page
+   fades in over the old. */
+html[data-search-move] .title-art {
+  view-transition-name: shell-title;
+}
+
+html[data-search-move] .find-form input {
+  view-transition-name: find-field;
+}
+
+html[data-search-move]::view-transition-old(root) {
+  display: block;
+  animation: none;
+}
+
+html[data-search-move]::view-transition-new(root) {
+  animation: fade-in var(--vt-in) var(--ease-fade) both;
+}
+
+html[data-search-move]::view-transition-group(shell-title),
+html[data-search-move]::view-transition-group(find-field) {
+  animation-duration: var(--vt-big);
+  animation-timing-function: var(--ease-page);
+}
+
 /* A page opened directly, with no page change to come from, fades in (Base.astro). */
 html[data-arrive] body {
   /* Backwards only: once in, it lets go, so a fade out (leaving the plaza) is never held up. */

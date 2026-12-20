@@ -19,6 +19,8 @@
 //   in, and coming back the page fades out as the plaza pulls back out of the block
 //   (html[data-plaza-move], plaza/main.ts). The plaza itself stays alive, asleep, while you are
 //   away (Plaza.astro).
+// - To and from the search page, between pages on the wallpaper, the pixel title glides to where it
+//   sits on the next page while the rest crossfades (html[data-search-move]).
 import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { sectionOf } from '../lib/nav';
 import { closeMenu, isMenuOpen, resetMenu, showMenuStill } from './menu';
@@ -36,6 +38,8 @@ let from = location.pathname;
 export const previousPath = () => from;
 /** 'enter' leaving the plaza, 'return' coming back to it, for one page change. */
 let plazaMove: 'enter' | 'return' | null = null;
+/** Whether a page change on the wallpaper goes to or from the search page. */
+let searchMove = false;
 let oldTop = 0;
 
 /** Elements given a transition name for one move, cleared once it is over. */
@@ -107,6 +111,8 @@ document.addEventListener('astro:before-preparation', (event) => {
   const home = (p: string) => p === '/plaza/';
   plazaMove = home(e.from.pathname) !== home(e.to.pathname) ? (home(e.to.pathname) ? 'return' : 'enter') : null;
   if (plazaMove) document.documentElement.dataset.plazaMove = plazaMove;
+  searchMove = !plazaMove && document.documentElement.hasAttribute('data-shell') && [e.from.pathname, e.to.pathname].includes('/search/');
+  if (searchMove) document.documentElement.dataset.searchMove = '';
   const source = e.sourceElement instanceof Element ? e.sourceElement.closest('a') : null;
   // On a phone the menu covers the page: it folds away first, while the next page loads, so the
   // page change starts on a clear screen. It costs no time when the page takes longer to load.
@@ -162,9 +168,14 @@ document.addEventListener('astro:before-swap', (event) => {
     }
   }
 
+  // The search page lays out by its query (search.astro), so it is set before the move ends on it.
+  const find = e.newDocument.querySelector<HTMLElement>('[data-find]');
+  if (find) find.dataset.state = e.to.searchParams.get('q')?.trim() ? 'results' : 'home';
+
   e.viewTransition.finished.finally(() => {
     clearNames();
     delete document.documentElement.dataset.plazaMove;
+    delete document.documentElement.dataset.searchMove;
   });
 });
 
@@ -173,6 +184,8 @@ document.addEventListener('astro:after-swap', () => {
   html.dataset.nav = nav;
   if (plazaMove) html.dataset.plazaMove = plazaMove;
   plazaMove = null;
+  if (searchMove) html.dataset.searchMove = '';
+  searchMove = false;
   html.toggleAttribute('data-door', !!door);
   const main = document.getElementById('main');
   const app = nav !== 'page';

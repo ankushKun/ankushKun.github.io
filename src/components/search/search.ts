@@ -1,6 +1,7 @@
 // The quick search (Search.astro): Ctrl or Cmd K on any page, and F as well on the plaza, opens it;
-// typing narrows /search.json to what matches, best first; arrows move, Enter or a press goes there
-// through the router, so the music plays on. Escape, a press outside it or the keys again close it.
+// typing narrows /search.json to what matches, best first, and the last row takes the words to the
+// search page (/search/), which reads every page; arrows move, Enter or a press goes there through the
+// router, so the music plays on. Escape, a press outside it or the keys again close it.
 import { navigate } from 'astro:transitions/client';
 import { track } from '../../scripts/analytics';
 import { play } from '../../scripts/sfx';
@@ -25,7 +26,9 @@ const plain = (s: string) =>
 let items: Item[] | null = null;
 let failed = false;
 let loading: Promise<void> | null = null;
-let shown: Item[] = [];
+/** The rows on show: the matches, then the search page's row while something is typed. */
+let shown: SearchItem[] = [];
+let site: SearchItem | null = null;
 let active = 0;
 
 function load() {
@@ -45,7 +48,7 @@ function load() {
   return loading;
 }
 
-const dialog = () => document.querySelector<HTMLDialogElement>('[data-search]');
+const dialog = () => document.querySelector<HTMLDialogElement>('dialog[data-search]');
 const input = () => dialog()!.querySelector<HTMLInputElement>('[data-search-input]')!;
 const list = () => dialog()!.querySelector<HTMLUListElement>('[data-search-list]')!;
 
@@ -92,17 +95,22 @@ function match(query: string): Item[] {
     .map(([i]) => i);
 }
 
+/** The pages whose titles best match what's typed, for the search page's suggestions. */
+export async function pagesMatching(query: string, limit: number): Promise<SearchItem[]> {
+  await load();
+  return query.trim() ? match(query).slice(0, limit) : [];
+}
+
+const dateOf = (ms: number) => new Date(ms).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
 function render() {
-  const query = input().value;
-  shown = match(query);
+  const query = input().value.trim().replace(/\s+/g, ' ');
+  site = query ? { title: `"${query}" on every page`, href: `/search/?q=${encodeURIComponent(query)}`, kind: 'Page', icon: '', words: '' } : null;
+  shown = [...match(query), ...(site ? [site] : [])];
   active = Math.min(active, Math.max(0, shown.length - 1));
   const ul = list();
-  if (!items) {
+  if (!items && !site) {
     ul.replaceChildren(...(failed ? [note("Search didn't load. Try again in a moment.")] : []));
-    return;
-  }
-  if (!shown.length) {
-    ul.replaceChildren(note(`Nothing matches "${query.trim()}".`));
     return;
   }
   ul.replaceChildren(
@@ -119,10 +127,15 @@ function render() {
       a.setAttribute('role', 'option');
       const tile = document.createElement('span');
       tile.className = 'tile';
-      tile.append(Object.assign(new Image(80, 80), { src: item.icon, alt: '', decoding: 'async', loading: 'lazy' }));
+      // The search page's row shows the field's own magnifier.
+      if (item === site) {
+        a.classList.add('search-site');
+        tile.append(dialog()!.querySelector('.search-field svg')!.cloneNode(true));
+      } else tile.append(Object.assign(new Image(80, 80), { src: item.icon, alt: '', decoding: 'async', loading: 'lazy' }));
       const name = Object.assign(document.createElement('span'), { className: 'search-name', textContent: item.title });
-      const kind = Object.assign(document.createElement('span'), { className: 'search-kind', textContent: item.kind });
+      const kind = Object.assign(document.createElement('span'), { className: 'search-kind', textContent: item === site ? 'Search' : item.kind });
       a.append(tile, name, kind);
+      if (item.date) a.append(Object.assign(document.createElement('time'), { className: 'search-meta', dateTime: new Date(item.date).toISOString().slice(0, 10), textContent: dateOf(item.date) }));
       li.append(a);
       return li;
     }),
@@ -181,10 +194,10 @@ function close(sound = true) {
 function go(i: number) {
   const item = shown[i];
   if (!item) return;
-  track('search_picked', { href: item.href, kind: item.kind, query: input().value.trim().slice(0, 60) });
+  track('search_picked', { href: item.href, kind: item === site ? 'Search' : item.kind, query: input().value.trim().slice(0, 60) });
   dialog()?.close();
   const to = new URL(item.href, location.href);
-  if (to.pathname === location.pathname && to.hash === location.hash) return;
+  if (to.pathname === location.pathname && to.search === location.search && to.hash === location.hash) return;
   void navigate(to.pathname + to.search + to.hash);
 }
 

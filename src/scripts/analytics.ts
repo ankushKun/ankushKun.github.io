@@ -62,6 +62,12 @@ export interface Events {
   search_opened: { key: 'k' | 'f' };
   /** Went to a page from the quick search, with what was typed. */
   search_picked: { href: string; kind: string; query: string };
+  /** The search page (/search/) asked for a query, with how many pages it found; `lucky` went straight to the first. */
+  site_searched: { query: string; results: number; lucky: boolean; failed: boolean };
+  /** Left the search page for one of its results (`rank` from 1), or through "I'm feeling lucky". */
+  site_search_followed: { href: string; rank: number; lucky: boolean };
+  /** Picked from the search page's suggestions: a search others made, a completed word, or a page. */
+  search_suggestion_picked: { kind: 'past' | 'word' | 'page' };
   /** The 404 page asked the site's AI Search, with words from the address or (`typed`) the visitor's own. */
   not_found_searched: { query: string; results: number; typed: boolean; failed: boolean };
   /** Left the 404 page through its "did you mean" link or one of its results (`rank` from 1). */

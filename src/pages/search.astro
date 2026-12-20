@@ -1,0 +1,476 @@
+---
+// /search/: the site searched like an old search engine, with the pixel title for its logo. With no query it
+// is the start screen: the title, one field and two buttons. With ?q= it is the results: the title small
+// beside the field, a line of stats, and each page that matched with a passage from it. Results come from
+// Cloudflare's Search for Agents on the site's own domain (SITE_SEARCH); the browser side is
+// scripts/site-search.ts. The magnifier on the title (shell/Title.astro) leads here, and the title glides
+// into place on the way (motion.ts, html[data-search-move] in global.css).
+import Base from '../layouts/Base.astro';
+import Title from '../components/shell/Title.astro';
+import Icon from '../components/ui/Icon.astro';
+import { getImage } from 'astro:assets';
+import portrait from '../assets/home/portrait.png';
+import { pixelFor, pixelSrc } from '../icons';
+import { formatDate, getAllEntries, isoDate, urlOf } from '../lib/content';
+import { artPath } from '../lib/tiles';
+import { SITE, SITE_SEARCH } from '../site';
+
+// The home page's result shows its portrait, as /search.json doesn't list the home page itself.
+const home = (await getImage({ src: portrait, width: 400, format: 'webp' })).src;
+const host = new URL(SITE.url).host;
+
+// For a search that finds nothing: the newest entries, pictured as in /search.json (a cover in its own shape,
+// else the drawn art), and the latest tweets, which come in from the browser.
+const recent = await Promise.all(
+  (await getAllEntries())
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+    .slice(0, 10)
+    .map(async (e) => ({
+      href: urlOf(e),
+      title: e.data.title,
+      description: e.data.description,
+      date: formatDate(e.data.date),
+      iso: isoDate(e.data.date),
+      picture: e.data.cover ? (await getImage({ src: e.data.cover, width: Math.min(400, e.data.cover.width), format: 'webp' })).src : artPath(e),
+    })),
+);
+---
+
+<Base title="Search" description={`Search every page of ${new URL(SITE.url).host}.`} home noindex>
+  <main id="main" class="find" data-find data-state="home" data-api={SITE_SEARCH} data-site={SITE.title} data-home={home}>
+    <script is:inline>
+      // Laid out for its query before anything is drawn; after a page change motion.ts has done it already.
+      document.currentScript.parentElement.dataset.state = new URLSearchParams(location.search).get('q')?.trim() ? 'results' : 'home';
+    </script>
+    <div class="find-head">
+      <Title href="/" />
+      <form class="find-form" action="/search/" role="search" data-find-form>
+        <div class="find-field">
+          <input
+            type="search"
+            name="q"
+            role="combobox"
+            aria-label="Search the site"
+            aria-autocomplete="list"
+            aria-controls="find-suggest"
+            aria-expanded="false"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          />
+          <ul id="find-suggest" class="find-suggest" role="listbox" aria-label="Suggestions" data-find-suggest hidden></ul>
+          <template data-find-icon><Icon name="search" size={14} strokeWidth={2} /></template>
+        </div>
+        <div class="find-buttons">
+          <button type="submit">search</button>
+          <button type="submit" name="lucky" value="1">i'm feeling lucky</button>
+        </div>
+      </form>
+    </div>
+    <section class="find-results" aria-live="polite" data-find-results>
+      <p class="find-stats" data-find-stats></p>
+      <ol class="find-list" data-find-list></ol>
+      <div class="find-more" data-find-more hidden>
+        <section>
+          <h2 class="find-heading">Recent activity</h2>
+          <ol class="find-list">
+            {
+              recent.map((r) => (
+                <li class="find-item">
+                  <div class="find-text">
+                    <a class="find-title" href={r.href}>
+                      {r.title}
+                    </a>
+                    <p class="find-snippet">{r.description}</p>
+                    <p class="find-url">
+                      {`${host}${r.href}`} - <time datetime={r.iso}>{r.date}</time>
+                    </p>
+                  </div>
+                  <a class="find-thumb" href={r.href} tabindex="-1" aria-hidden="true">
+                    <img src={r.picture} alt="" loading="lazy" decoding="async" />
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+        <section data-find-x data-icon={pixelSrc(pixelFor('Twitter'))} hidden>
+          <h2 class="find-heading">Latest tweets</h2>
+          <ol class="find-list" data-find-tweets></ol>
+        </section>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/site-search';
+</script>
+
+<style is:global>
+  :root[data-shell] .find {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(calc(252px + var(--gap) + 640px + var(--pad) * 2), 100%);
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: var(--edge) var(--pad);
+  }
+  :root[data-shell] .find-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap);
+  }
+  :root[data-shell] .find h1.title {
+    width: min(640px, 100%);
+    margin: 0;
+    padding: 0;
+  }
+  :root[data-shell] .find-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--pad);
+    width: min(640px, 100%);
+  }
+  :root[data-shell] .find-form input,
+  :root[data-shell] .find-form button {
+    height: 40px;
+    border: 1px solid var(--shell-line);
+    border-radius: 0;
+    background: rgb(0 0 0 / 0.3);
+    color: var(--color-ink);
+    font: 14px 'JetBrains Mono', ui-monospace, monospace;
+  }
+  :root[data-shell] .find-form input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    font-size: 16px;
+  }
+  :root[data-shell] .find-form input::-webkit-search-cancel-button {
+    display: none;
+  }
+  :root[data-shell] .find-form input:focus-visible {
+    outline-offset: -1px;
+  }
+  /* The field, with its suggestions dropping from it over the page: searches others made first, then the
+     word being typed completed from the site's own, then pages whose titles match. */
+  :root[data-shell] .find-field {
+    position: relative;
+    width: 100%;
+  }
+  :root[data-shell] .find-suggest {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 5;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background: #0b0b0d;
+    box-shadow:
+      0 0 0 1px var(--shell-line),
+      0 18px 48px rgb(0 0 0 / 0.45);
+    color: var(--color-ink);
+    font-size: 15px;
+  }
+  :root[data-shell] .find-suggest[hidden] {
+    display: none;
+  }
+  :root[data-shell] .find-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 4px 14px;
+    cursor: pointer;
+  }
+  :root[data-shell] .find-option[aria-selected='true'] {
+    background: rgb(255 255 255 / 0.07);
+  }
+  :root[data-shell] .find-option svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--color-ink-faint);
+  }
+  :root[data-shell] .find-option-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-ink-soft);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :root[data-shell] .find-option-text b {
+    color: var(--color-ink-strong);
+  }
+  :root[data-shell] .find-option[aria-selected='true'] :is(.find-option-text, .find-option-text b) {
+    color: var(--shell-hover);
+  }
+  :root[data-shell] .find-option-count {
+    flex: none;
+    color: #8fd49a;
+    font-size: 13px;
+  }
+  :root[data-shell] .find-option-tag {
+    flex: none;
+    width: 5.5rem;
+    color: var(--color-ink-faint);
+    font-size: 13px;
+  }
+  :root[data-shell] .find-option-page .find-option-text {
+    color: var(--color-ink);
+    font-family: Inter, system-ui, sans-serif;
+  }
+  /* Pages after the searches, under a line. */
+  :root[data-shell] .find-option:not(.find-option-page) + .find-option-page {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--shell-line);
+  }
+  :root[data-shell] .find-buttons {
+    display: flex;
+    gap: 12px;
+  }
+  :root[data-shell] .find-form button {
+    padding: 0 16px;
+  }
+  :root[data-shell] .find-form button:is(:hover, :focus-visible) {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--shell-hover);
+  }
+
+  /* The start screen: the title and the field in the middle, a little above it. */
+  :root[data-shell] .find[data-state='home'] {
+    justify-content: center;
+    padding-bottom: 20vh;
+  }
+  :root[data-shell] .find[data-state='home'] .find-results {
+    display: none;
+  }
+
+  /* The results: the title small beside the field, a line under them, and the pages under the field. */
+  :root[data-shell] .find[data-state='results'] .find-head {
+    flex-direction: row;
+    padding-bottom: var(--pad);
+    border-bottom: 1px solid var(--shell-line);
+  }
+  :root[data-shell] .find[data-state='results'] h1.title {
+    flex: none;
+    width: 252px;
+  }
+  :root[data-shell] .find[data-state='results'] .find-form {
+    flex-direction: row;
+    gap: 0;
+  }
+  :root[data-shell] .find[data-state='results'] .find-field {
+    flex: 1;
+    min-width: 0;
+  }
+  :root[data-shell] .find[data-state='results'] .find-form input {
+    border-right: 0;
+  }
+  :root[data-shell] .find[data-state='results'] .find-form button {
+    height: 44px;
+  }
+  :root[data-shell] .find[data-state='results'] .find-form [name='lucky'] {
+    display: none;
+  }
+  /* The results keep the head's two columns: each page's picture in the one under the title, against
+     its text under the field. */
+  :root[data-shell] .find-results {
+    --side: 252px;
+  }
+  :root[data-shell] .find-stats {
+    margin: 0.75rem 0 var(--gap) calc(var(--side) + var(--gap));
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+  :root[data-shell] .find-stats b {
+    color: var(--ink);
+  }
+  :root[data-shell] .find-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* The picture in its own shape, at most 200 by 140, in the shell's thin square line. */
+  :root[data-shell] .find-item {
+    display: grid;
+    grid-template-columns: var(--side) minmax(0, 640px);
+    grid-template-areas: 'thumb text';
+    align-items: start;
+    column-gap: var(--gap);
+  }
+  :root[data-shell] .find-text {
+    grid-area: text;
+  }
+  :root[data-shell] .find-thumb {
+    grid-area: thumb;
+    justify-self: end;
+    margin-top: 4px;
+  }
+  :root[data-shell] .find-thumb img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 200px;
+    max-height: 140px;
+    box-shadow: 0 0 0 1px var(--shell-line);
+    transition: box-shadow 0.2s;
+  }
+  :root[data-shell] .find-item:has(.find-title:hover) .find-thumb img,
+  :root[data-shell] .find-thumb:hover img {
+    box-shadow: 0 0 0 1px var(--shell-hover);
+  }
+  :root[data-shell] .find-title {
+    color: var(--ink);
+    font: 400 18px/1.35 Inter, system-ui, sans-serif;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  :root[data-shell] .find-title:is(:hover, :focus-visible) {
+    color: var(--shell-hover);
+  }
+  :root[data-shell] .find-snippet {
+    margin: 0.3rem 0 0.15rem;
+    color: var(--ink-mid);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  :root[data-shell] .find-snippet b {
+    color: var(--ink);
+  }
+  /* The address in green, as search engines printed it. */
+  :root[data-shell] .find-url {
+    margin: 0;
+    color: #8fd49a;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  :root[data-shell][data-tone='light'] .find-url {
+    color: #1e6b32;
+  }
+
+  /* When nothing matches: the newest entries and tweets, in the results' shape under their headings. */
+  :root[data-shell] .find-more {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--gap) * 2);
+    margin-top: calc(var(--gap) * 1.5);
+  }
+  :root[data-shell] .find-more [hidden],
+  :root[data-shell] .find-more[hidden] {
+    display: none;
+  }
+  :root[data-shell] .find-heading {
+    margin: 0 0 var(--gap) calc(var(--side) + var(--gap));
+    color: var(--ink);
+    font: 700 1.1em/1.3 Inter, system-ui, sans-serif;
+  }
+  :root[data-shell] .find-tweet {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--ink);
+    font: 400 16px/1.5 Inter, system-ui, sans-serif;
+    white-space: pre-line;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+  }
+  :root[data-shell] .find-tweet:is(:hover, :focus-visible) {
+    color: var(--shell-hover);
+    text-decoration: none;
+  }
+  :root[data-shell] .find-quote {
+    display: -webkit-box;
+    margin: 0.5rem 0 0;
+    padding-left: 0.75rem;
+    overflow: hidden;
+    border-left: 1px solid var(--shell-line);
+    color: var(--ink-soft);
+    font-size: 13px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  :root[data-shell] .find-quote b {
+    color: var(--ink-mid);
+  }
+  :root[data-shell] .find-tweet + .find-url,
+  :root[data-shell] .find-quote + .find-url {
+    margin-top: 0.4rem;
+  }
+  /* A tweet with no picture has the pixel bird instead. */
+  :root[data-shell] .find-thumb.is-icon img {
+    width: 32px;
+    box-shadow: none;
+    image-rendering: pixelated;
+  }
+
+  /* While search answers: dim bars in the shape of the results. */
+  :root[data-shell] .find-wait {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 640px;
+    margin-left: calc(var(--side) + var(--gap));
+  }
+  :root[data-shell] .find-wait::before,
+  :root[data-shell] .find-wait::after {
+    content: '';
+    height: 0.9rem;
+    background: rgb(255 255 255 / 0.08);
+    animation: find-wait 1.2s ease-in-out infinite alternate;
+  }
+  :root[data-shell] .find-wait::before {
+    width: 45%;
+  }
+  :root[data-shell] .find-wait::after {
+    height: 2.4rem;
+  }
+  @keyframes find-wait {
+    to {
+      opacity: 0.4;
+    }
+  }
+
+  @media (max-width: 720px) {
+    :root[data-shell] .find[data-state='results'] .find-head {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    :root[data-shell] .find[data-state='results'] .find-form {
+      width: 100%;
+    }
+    /* One column: the picture small to the right of the text. */
+    :root[data-shell] .find-stats,
+    :root[data-shell] .find-wait,
+    :root[data-shell] .find-heading {
+      margin-left: 0;
+    }
+    :root[data-shell] .find-item {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'text thumb';
+      column-gap: var(--pad);
+    }
+    :root[data-shell] .find-thumb img {
+      max-width: 88px;
+      max-height: 66px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-shell] .find-wait::before,
+    :root[data-shell] .find-wait::after {
+      animation: none;
+    }
+  }
+</style>

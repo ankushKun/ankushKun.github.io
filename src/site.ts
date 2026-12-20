@@ -147,6 +147,12 @@ export const SEARCH_API = `${GIF_PROXY}/.well-known/search`;
 export const AGENT_SEARCH = `${SEARCH_API}?q={query}`;
 
 /**
+ * The site's own search page (pages/search.astro) asks Cloudflare's Search for Agents on the site's domain,
+ * which answers `?q=` with Markdown. It's the same origin in production; `pnpm dev` proxies it there.
+ */
+export const SITE_SEARCH = '/.well-known/search';
+
+/**
  * PostHog analytics (src/scripts/analytics.ts): the EU project's key, the first-party proxy that
  * carries everything to it, and the app its links open. Empty `key` turns analytics off.
  */

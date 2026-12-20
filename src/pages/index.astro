@@ -697,7 +697,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
     </style>
 
 <Base title={landing.data.title} {description} type="profile" home schema={[webPage('ProfilePage', '/', landing.data.title, description, { mainEntity: { '@id': PERSON_ID } })]}>
-    <Title />
+    <Title search />
     <script is:inline>
       // The page waits, unseen, for the script under the about text to set its text around the portrait, so
       // it never shows the browser's own layout and then jumps (or if that fails, for 3 seconds at most). The
@@ -761,48 +761,17 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
           )
         }
         <script>
-          // My recent posts, fresh from the site's API (/x/recent, kept an hour there) and kept in this browser for
-          // TTL, so a visit asks at most every few minutes. The page shows the newest as it was built, then a
+          // My recent posts (scripts/recent-tweets.ts). The page shows the newest as it was built, then a
           // random one of them, then the next every EVERY (held while pointed at or focused, or the tab is
           // away; not at all with motion turned down). Each glitches in over the last: its words run through
           // glyphs and settle left to right.
-          import { GIF_PROXY } from '../site';
+          import { recentTweets as recent, type Post } from '../scripts/recent-tweets';
 
-          type Post = { url: string; text: string; date: number; image?: string; quote?: { author: string; text: string } };
-          const KEY = 'recent_tweets';
-          const TTL = 10 * 60 * 1000;
           const EVERY = 60 * 1000;
           const GLYPHS = '#%&@*/\\<>=+?$';
           const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
           const dated = (s: number) =>
             new Date(s * 1000).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
-
-          const valid = (p: Post) => typeof p?.url === 'string' && p.url.startsWith('https://x.com/') && typeof p.text === 'string';
-          function cached(): { at: number; posts: Post[] } | null {
-            try {
-              const c = JSON.parse(localStorage.getItem(KEY) ?? '');
-              return Array.isArray(c?.posts) && c.posts.length && c.posts.every(valid) ? c : null;
-            } catch {
-              return null;
-            }
-          }
-          async function recent(): Promise<Post[]> {
-            const c = cached();
-            if (c && Date.now() - c.at < TTL) return c.posts;
-            try {
-              const res = await fetch(`${GIF_PROXY}/x/recent`);
-              if (!res.ok) throw new Error(String(res.status));
-              const posts: Post[] = await res.json();
-              if (!Array.isArray(posts) || !posts.length || !posts.every(valid)) throw new Error('bad posts');
-              try {
-                localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), posts }));
-              } catch {}
-              return posts;
-            } catch {
-              // Unreachable: what this browser last had, however old, else the page's own.
-              return c?.posts ?? [];
-            }
-          }
 
           /** `el`'s text glitching into `to`: at its full length from the first frame (so it takes its room at
               once, and the box can ease to it), settling from the left. */
