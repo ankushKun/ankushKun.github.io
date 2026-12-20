@@ -983,6 +983,42 @@ html[data-playing] .tv-btn.tv-home {
   text-align: center;
 }
 
+/* A Markdown picture in a figure sits in its own paragraph and would keep a picture's margins, so its
+   caption goes right under it, as under a video. */
+.prose :where(figure img) {
+  margin-block: 0;
+}
+
+/* Photos side by side (<div class="photos"> around their figures): two columns, a figure marked "tall"
+   down the second through both rows, each picture filling its cell above its caption. */
+.prose :where(.photos) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.prose :where(.photos figure) {
+  align-items: stretch;
+  margin: 0;
+}
+
+.prose :where(.photos .tall) {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.prose :where(.photos figure > p) {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+}
+
+.prose :where(.photos img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* A picture with a dark version beside it (<name>.dark.webp right after <name>.webp in the
    Markdown) shows the one that matches the theme. */
 :root:not([data-theme='dark']) .prose img[src*='.dark.'],
