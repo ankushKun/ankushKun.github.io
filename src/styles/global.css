@@ -1404,30 +1404,52 @@ html[data-plaza-move]::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
-/* To and from the search page (motion.ts sets html[data-search-move]): the pixel title, and the search
-   field between the page's two layouts, glide to where they sit on the next page while the new page
-   fades in over the old. */
-html[data-search-move] .title-art {
+/* To and from the home page or the search page (motion.ts sets html[data-title-move]): the pixel title
+   with its magnifier, and the search field between the search page's two layouts, glide and resize to
+   where they sit on the next page while the new page fades in over the old. */
+html[data-title-move] .title-art {
   view-transition-name: shell-title;
 }
 
-html[data-search-move] .find-form input {
+html[data-title-move] .title-search {
+  view-transition-name: shell-title-search;
+}
+
+html[data-title-move] .find-form input {
   view-transition-name: find-field;
 }
 
-html[data-search-move]::view-transition-old(root) {
+html[data-title-move]::view-transition-old(root) {
   display: block;
   animation: none;
 }
 
-html[data-search-move]::view-transition-new(root) {
+html[data-title-move]::view-transition-new(root) {
   animation: fade-in var(--vt-in) var(--ease-fade) both;
 }
 
-html[data-search-move]::view-transition-group(shell-title),
-html[data-search-move]::view-transition-group(find-field) {
+html[data-title-move]::view-transition-group(shell-title),
+html[data-title-move]::view-transition-group(shell-title-search),
+html[data-title-move]::view-transition-group(find-field) {
   animation-duration: var(--vt-big);
   animation-timing-function: var(--ease-page);
+}
+
+/* The title is one picture as it moves, not two crossfading out of step: the bigger one, shrinking from
+   the old page or growing into the new. */
+html:is([data-title-move='shrink'], [data-title-move='grow'])::view-transition-old(shell-title),
+html:is([data-title-move='shrink'], [data-title-move='grow'])::view-transition-new(shell-title),
+html:is([data-title-move='shrink'], [data-title-move='grow'])::view-transition-old(shell-title-search),
+html:is([data-title-move='shrink'], [data-title-move='grow'])::view-transition-new(shell-title-search) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-title-move='shrink']::view-transition-new(shell-title),
+html[data-title-move='shrink']::view-transition-new(shell-title-search),
+html[data-title-move='grow']::view-transition-old(shell-title),
+html[data-title-move='grow']::view-transition-old(shell-title-search) {
+  opacity: 0;
 }
 
 /* A page opened directly, with no page change to come from, fades in (Base.astro). */

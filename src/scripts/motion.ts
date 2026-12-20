@@ -19,8 +19,8 @@
 //   in, and coming back the page fades out as the plaza pulls back out of the block
 //   (html[data-plaza-move], plaza/main.ts). The plaza itself stays alive, asleep, while you are
 //   away (Plaza.astro).
-// - To and from the search page, between pages on the wallpaper, the pixel title glides to where it
-//   sits on the next page while the rest crossfades (html[data-search-move]).
+// - To and from the home page or the search page, between pages on the wallpaper, the pixel title
+//   glides and resizes to where it sits on the next page while the rest crossfades (html[data-title-move]).
 import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { sectionOf } from '../lib/nav';
 import { closeMenu, isMenuOpen, resetMenu, showMenuStill } from './menu';
@@ -38,8 +38,10 @@ let from = location.pathname;
 export const previousPath = () => from;
 /** 'enter' leaving the plaza, 'return' coming back to it, for one page change. */
 let plazaMove: 'enter' | 'return' | null = null;
-/** Whether a page change on the wallpaper goes to or from the search page. */
-let searchMove = false;
+/** Whether a page change on the wallpaper goes to or from a page whose title sits elsewhere (home, search). */
+let titleMove = false;
+/** The title's width before such a move, to tell whether it grows or shrinks. */
+let titleFrom = 0;
 let oldTop = 0;
 
 /** Elements given a transition name for one move, cleared once it is over. */
@@ -111,8 +113,8 @@ document.addEventListener('astro:before-preparation', (event) => {
   const home = (p: string) => p === '/plaza/';
   plazaMove = home(e.from.pathname) !== home(e.to.pathname) ? (home(e.to.pathname) ? 'return' : 'enter') : null;
   if (plazaMove) document.documentElement.dataset.plazaMove = plazaMove;
-  searchMove = !plazaMove && document.documentElement.hasAttribute('data-shell') && [e.from.pathname, e.to.pathname].includes('/search/');
-  if (searchMove) document.documentElement.dataset.searchMove = '';
+  titleMove = !plazaMove && document.documentElement.hasAttribute('data-shell') && [e.from.pathname, e.to.pathname].some((p) => p === '/' || p === '/search/');
+  if (titleMove) document.documentElement.dataset.titleMove = '';
   const source = e.sourceElement instanceof Element ? e.sourceElement.closest('a') : null;
   // On a phone the menu covers the page: it folds away first, while the next page loads, so the
   // page change starts on a clear screen. It costs no time when the page takes longer to load.
@@ -146,6 +148,7 @@ document.addEventListener('astro:before-preparation', (event) => {
 document.addEventListener('astro:before-swap', (event) => {
   const e = event as TransitionBeforeSwapEvent;
   oldTop = document.getElementById('main')?.getBoundingClientRect().top ?? 0;
+  titleFrom = document.querySelector('.title-art')?.getBoundingClientRect().width ?? 0;
   // Moving the menu to the new page closes it; it opens again after the swap if it was open.
   menuWasOpen ||= isMenuOpen() && !narrow.matches;
 
@@ -175,7 +178,7 @@ document.addEventListener('astro:before-swap', (event) => {
   e.viewTransition.finished.finally(() => {
     clearNames();
     delete document.documentElement.dataset.plazaMove;
-    delete document.documentElement.dataset.searchMove;
+    delete document.documentElement.dataset.titleMove;
   });
 });
 
@@ -184,8 +187,9 @@ document.addEventListener('astro:after-swap', () => {
   html.dataset.nav = nav;
   if (plazaMove) html.dataset.plazaMove = plazaMove;
   plazaMove = null;
-  if (searchMove) html.dataset.searchMove = '';
-  searchMove = false;
+  // The title moves as one picture, the bigger of its two, so it is never blown up or doubled (global.css).
+  if (titleMove) html.dataset.titleMove = (document.querySelector('.title-art')?.getBoundingClientRect().width ?? 0) < titleFrom ? 'shrink' : 'grow';
+  titleMove = false;
   html.toggleAttribute('data-door', !!door);
   const main = document.getElementById('main');
   const app = nav !== 'page';
