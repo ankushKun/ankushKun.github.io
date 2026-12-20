@@ -249,10 +249,12 @@ addEventListener('keydown', (e) => {
   document.querySelector<HTMLElement>('.tv-open')?.focus();
 });
 
-// B goes back, as on the console: the page's own back button if it has one, else history.
+// B goes back, as on the console: the page's own back button if it has one, else history. Only on the
+// plaza's screens on the TV; the plaza itself and the pages on the wallpaper (html[data-shell]) leave B alone.
 addEventListener('keydown', (e) => {
   if (e.key !== 'b' && e.key !== 'B') return;
-  if (e.metaKey || e.ctrlKey || e.altKey || document.documentElement.hasAttribute('data-home')) return;
+  const html = document.documentElement;
+  if (e.metaKey || e.ctrlKey || e.altKey || html.hasAttribute('data-home') || html.hasAttribute('data-shell')) return;
   if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) return;
   // A sheet open over the page (a modal dialog) is what B closes first.
   const sheet = document.querySelector<HTMLDialogElement>('dialog[open]');
