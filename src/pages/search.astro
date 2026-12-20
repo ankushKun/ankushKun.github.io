@@ -334,12 +334,13 @@ const recent = await Promise.all(
   :root[data-shell] .find-title {
     color: var(--ink);
     font: 400 18px/1.35 Inter, system-ui, sans-serif;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
+    /* As links in running text (styles/shell.css). */
+    text-decoration: underline 1px var(--ink-soft);
+    text-underline-offset: 0.25em;
   }
   :root[data-shell] .find-title:is(:hover, :focus-visible) {
     color: var(--shell-hover);
+    text-decoration-color: currentColor;
   }
   :root[data-shell] .find-snippet {
     margin: 0.3rem 0 0.15rem;

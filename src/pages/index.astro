@@ -341,9 +341,6 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         text-align: justify;
         hyphens: auto;
       }
-      .about p a {
-        text-decoration: underline;
-      }
       /* Same face and size as the rest, so every letter keeps the width the lines were set with. */
       .about p code {
         font: inherit;
@@ -491,9 +488,6 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
       .work .job {
         margin: 0;
       }
-      .work .job a {
-        text-decoration: underline;
-      }
       .work .summary {
         margin: 2px 0 0;
         font-size: 13px;
@@ -529,10 +523,6 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
       }
       .story p:last-child {
         margin-bottom: 0;
-      }
-      /* Plain links underlined, as in the about text; :root outranks the shell's links without one. */
-      :root .more a:not(.hl, :has(> .hl)) {
-        text-decoration: underline;
       }
       @media (max-width: 960px) {
         .work li {

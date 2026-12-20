@@ -332,15 +332,19 @@
 :root[data-shell] .prose :where(img, video, pre, iframe) {
   border-radius: 0;
 }
-:root[data-shell] .prose a:not(.hl, :has(> .hl)) {
+/* Links in running text, the same on every page: a thin underline a little below the words and dimmer
+   than them, so a paragraph full of links isn't striped, turning the yellow of anything pointed at.
+   Where text runs: entries and section intros (.prose), the home page's about, story and jobs
+   (pages/index.astro), an entry's byline, questions and sign-off (layouts/Entry.astro), and the resume
+   (pages/resume.astro). A highlighted phrase keeps its marker swipe (shell/HighlightCards.astro). */
+:root[data-shell] :is(.prose, .about p, .more, .work .job, .entry-byline, .entry-faq dd, .entry-signoff, .sheet) a:not(.hl, .hl a, :has(> .hl)) {
   font-weight: inherit;
-  text-decoration-line: underline;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  text-decoration: underline 1px var(--ink-soft);
+  text-underline-offset: 0.25em;
 }
-:root[data-shell] .prose a:hover {
+:root[data-shell] :is(.prose, .about p, .more, .work .job, .entry-byline, .entry-faq dd, .entry-signoff, .sheet) a:not(.hl, .hl a, :has(> .hl)):is(:hover, :focus-visible) {
   color: var(--shell-hover);
+  text-decoration-color: currentColor;
 }
 
 /* Channel cards (projects, apps, games), the About page's buttons and Mii stage, the blog's feed link. */
