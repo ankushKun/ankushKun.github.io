@@ -64,7 +64,8 @@ export interface Events {
   search_picked: { href: string; kind: string; query: string };
   /** The search page (/search/) asked for a query, with how many pages it found; `lucky` went straight to the first. */
   site_searched: { query: string; results: number; lucky: boolean; failed: boolean };
-  /** Left the search page for one of its results (`rank` from 1), or through "I'm feeling lucky". */
+  /** Left the search page for one of its results (`rank` from 1), or through "I'm feeling lucky" (`rank` 0 for
+   *  the random entry it opens with nothing typed). */
   site_search_followed: { href: string; rank: number; lucky: boolean };
   /** Picked from the search page's suggestions: a search others made, a completed word, or a page. */
   search_suggestion_picked: { kind: 'past' | 'word' | 'page' };

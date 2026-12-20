@@ -3,7 +3,7 @@
 // the best passages of the site, each under a "## <url> (score: n)" line. They're gathered by page (it
 // indexed some under more than one address), titled and pictured from /search.json where it
 // knows the page, and shown with the passage around the words searched for, which are bolded. "I'm feeling
-// lucky" goes straight to the first page. A search that finds nothing shows the newest entries (in the page)
+// lucky" goes straight to the first page, or with nothing typed to an entry at random. A search that finds nothing shows the newest entries (in the page)
 // and the latest tweets instead. The field suggests as you type (search-suggest.ts), and every search that
 // found something is kept for those suggestions.
 import { navigate } from 'astro:transitions/client';
@@ -281,6 +281,15 @@ async function run(root: HTMLElement, query: string, lucky: boolean) {
   );
 }
 
+/** "I'm feeling lucky" with nothing typed: one of the site's entries, at random. */
+async function anyEntry(root: HTMLElement) {
+  const entries = (await siteItems()).filter((item) => item.date);
+  const entry = entries[Math.floor(Math.random() * entries.length)];
+  if (!entry || !root.isConnected) return;
+  track('site_search_followed', { href: entry.href, rank: 0, lucky: true });
+  void navigate(entry.href, { history: 'replace' });
+}
+
 document.addEventListener('astro:page-load', () => {
   const root = document.querySelector<HTMLElement>('[data-find]');
   if (!root) return;
@@ -291,6 +300,7 @@ document.addEventListener('astro:page-load', () => {
   root.dataset.state = query ? 'results' : 'home';
   attachSuggest(root);
   if (!query) {
+    if (params.has('lucky')) return void anyEntry(root);
     if (matchMedia('(pointer: fine)').matches) input.focus();
     return;
   }
