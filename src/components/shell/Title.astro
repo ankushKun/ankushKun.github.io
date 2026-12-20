@@ -1,18 +1,22 @@
 ---
 // The pixel title (ANKUSH KUN), drawn from block characters as exact squares (src/lib/ascii.ts) in the
 // wallpaper's colors (--art-0 to --art-3, set by Wallpaper.astro). Full size on the home page; smaller,
-// and a link home, at the top of every other page.
+// and a link home, at the top of every other page. `search` adds the way to the search page
+// (pages/search.astro): a magnifier off the art's top right corner, like an exponent.
 import { asciiShapes, TITLE_ART } from '../../lib/ascii';
 import { SITE } from '../../site';
+import Icon from '../ui/Icon.astro';
 
 interface Props {
   /** Link it to the home page, as the header of every other page. */
   href?: string;
   /** Its width in px at most. */
   width?: number;
+  /** The magnifier to the search page. */
+  search?: boolean;
 }
 
-const { href, width } = Astro.props;
+const { href, width, search } = Astro.props;
 const art = asciiShapes(TITLE_ART);
 const Tag = href ? 'a' : 'div';
 ---
@@ -23,13 +27,44 @@ const Tag = href ? 'a' : 'div';
       {art.paths.map((p) => <path d={p.d} fill={`var(--art-${p.level})`} />)}
     </svg>
   </Tag>
+  {
+    search && (
+      <a class="title-search" href="/search/" aria-label="Search the site" title="Search">
+        <Icon name="search" size={24} strokeWidth={2} />
+      </a>
+    )
+  }
 </h1>
 
 <style is:global>
   :root[data-shell] .title-art {
+    grid-area: 1 / 1;
     display: block;
   }
   :root[data-shell] a.title-art:hover {
     filter: brightness(1.15);
+  }
+  /* The art's box holds its last letter's right edge, so the magnifier hangs just past it, its middle
+     level with the art's top: a superscript, sized with the art (3% of its width, 14px at least). */
+  :root[data-shell] .title:has(.title-search) {
+    container-type: inline-size;
+  }
+  :root[data-shell] .title-search {
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: start;
+    display: block;
+    width: max(14px, 3cqi);
+    translate: 95% -25%;
+    color: var(--art-0);
+    transition: color 0.2s;
+  }
+  :root[data-shell] .title-search svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  :root[data-shell] .title-search:is(:hover, :focus-visible) {
+    color: var(--shell-hover);
   }
 </style>

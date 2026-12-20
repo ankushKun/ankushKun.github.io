@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { satteri } from '@astrojs/markdown-satteri';
 import { externalLinks } from './src/lib/external-links.ts';
-import { GIF_PROXY } from './src/site.ts';
+import { GIF_PROXY, SITE_SEARCH } from './src/site.ts';
 
 export default defineConfig({
   site: 'https://ankushkun.com',
@@ -191,6 +191,8 @@ export default defineConfig({
           rewrite: (path) => path.replace(/^\/__gif/, '/gif'),
           headers: { Origin: 'https://ankushkun.com', Referer: 'https://ankushkun.com/apps/chat/' },
         },
+        // The search page's results (SITE_SEARCH), from the live site, which answers them on its own domain.
+        [SITE_SEARCH]: { target: 'https://ankushkun.com', changeOrigin: true },
       },
     },
   },

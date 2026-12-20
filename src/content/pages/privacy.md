@@ -1,7 +1,7 @@
 ---
 title: Privacy
 description: "What ankushkun.com collects when you visit: PostHog analytics and session recordings, what stays in your browser, the live apps, and third-party embeds."
-updated: 2026-11-28
+updated: 2026-12-20
 ---
 
 This is a static personal website built with Astro. There are no user accounts and no ads. It does have analytics, described at the end of this page along with a button to turn them off. Questions about any of it go to [ankush4singh@gmail.com](mailto:ankush4singh@gmail.com).
@@ -11,7 +11,11 @@ This is a static personal website built with Astro. There are no user accounts a
 A few small things are kept in your browser's own storage and never sent anywhere:
 
 - In `localStorage`: your theme (`light` or `dark`) once you pick one, the Terminal's command history and last login, which announcements you've already seen, so each shows only once, and which pages you've seen and when you last opened Paint and the Guestbook, so the site can point out what's new since your last visit.
-- In `sessionStorage`, which clears when you close the tab: whether you've seen the plaza's opening, whether you stopped the music, whether you closed the card about a launch, and what was new when your visit began, so it stays marked while you look around.
+- In `sessionStorage`, which clears when you close the tab: whether you've seen the plaza's opening, whether you stopped the music, whether you closed the card about a launch, what was new when your visit began, so it stays marked while you look around, and which searches you've made, so each is counted once.
+
+## Search (`/search/`)
+
+The search page sends what you search for to Cloudflare, which searches this site's pages. A search that finds something is also saved to the same GUN relay as the live apps, with how many pages it found and how many times it's been searched, and nothing about you, so the field can suggest it to the next visitor. Only searches made of words that appear on this site are ever suggested.
 
 ## Live apps (`/apps/`)
 

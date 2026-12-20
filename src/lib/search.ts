@@ -8,6 +8,10 @@ export interface SearchItem {
   kind: SearchKind;
   /** A square picture, 80px. */
   icon: string;
+  /** A picture for the search page's results, in its own shape: a cover, drawn art or the page's channel art. */
+  thumb?: string;
+  /** Other sites under the domain the entry is about (/3dsDL/), whose results take its picture. */
+  sites?: string[];
   /** Description and tags, matched after the title. */
   words: string;
   /** Newest first among equals, for entries. */
