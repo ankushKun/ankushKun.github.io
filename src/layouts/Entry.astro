@@ -39,6 +39,11 @@ const schemaImage = data.cover
 
 const canonicalHost = data.canonical ? new URL(data.canonical).hostname.replace(/^www\./, '') : undefined;
 
+// The sign-off's email: a new message about this entry, started with a greeting and its link to write on from.
+const mail = `mailto:${AUTHOR.email}?subject=${encodeURIComponent(`Re: ${data.title}`)}&body=${encodeURIComponent(
+  `Hi ${AUTHOR.name.split(' ')[0]},\r\n\r\nAbout ${data.title} (${absUrl(urlOf(entry))}):\r\n\r\n`,
+)}`;
+
 const readMoreEntries = await getReadMore(entry, 4);
 const KIND: Record<Section, string> = { blog: 'blog', projects: 'project', timeline: 'timeline' };
 
@@ -188,7 +193,7 @@ const schemaNodes = [
 
     <p class="entry-signoff light">
       Questions, or something I got wrong? Say it in the <a href="/apps/chat/">chat</a>, follow the <a href="/blogs/index.xml">rss</a> or{' '}
-      <a href="/#reach">send an email</a>.
+      <a href={mail}>send an email</a>.
     </p>
   </article>
 </Base>
