@@ -303,7 +303,8 @@ src/
     schema.ts           schema.org builders
   pages/                routes, plus sitemap.xml, robots.txt, llms.txt, blogs/index.xml
 public/                 favicon, resume.pdf, ffl/ (Mii runtime and models), play/ (the games' self-hosted files), v86/ (the emulator and the Terminal's Linux)
-design/88x31.json      the project for public/88x31.gif, made in the 88x31 Button Generator (88x31.datakra.sh)
+design/88x31-art.png    my drawing behind public/88x31.gif
+scripts/badge88.mjs     animates it into public/88x31.gif: the glint, blink, clouds, roles and name (node scripts/badge88.mjs)
 scripts/transitions.mjs films every route change (pnpm transitions)
 scripts/music.mjs       syncs the radio's mix from YouTube (pnpm music)
 scripts/bpm.mjs         measures each track's beat for the dancers (pnpm bpm, with tempo.mjs)
