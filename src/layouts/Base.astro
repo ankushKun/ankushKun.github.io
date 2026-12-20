@@ -2,8 +2,8 @@
 // Page shell: every meta tag, Open Graph, JSON-LD, and what every page sits on. The plaza is the page
 // itself (fullscreen); its apps, games and the Mii page are shown on its TV (ui/Frame.astro). Every other
 // page sits on the wallpaper (shell/Wallpaper.astro, styles/shell.css): the home page brings its own
-// layout; the rest get the small pixel title and the nav at the top, their column, and the socials at
-// the foot. Every page change happens in place through Astro's router
+// layout; the rest get the small pixel title and the nav at the top and their column. Every one of them,
+// the home page too, ends with the socials and the copyright line at the foot. Every page change happens in place through Astro's router
 // (src/scripts/motion.ts), so the site is one document for the whole visit and the radio
 // (src/scripts/music/) never stops. Once the plaza has run it is kept, asleep, while you are elsewhere:
 // every other page holds a place for it (transition:persist).
@@ -320,20 +320,20 @@ const updates = embed ? undefined : (await getUpdates()).hash;
               <main id="main" class="shell-main">
                 <slot />
               </main>
-              <footer class="shell-foot">
-                <nav class="shell-socials" aria-label="Elsewhere">
-                  {shellSocials.map((s) => (
-                    <a href={s.url} rel="me noopener" target="_blank" aria-label={s.label} title={s.label}>
-                      <Icon name={pixelFor(s.label)} size={24} />
-                    </a>
-                  ))}
-                </nav>
-                <span class="light">
-                  &copy; {year} {AUTHOR.name} · <a href="/plaza/">mii plaza</a>
-                </span>
-              </footer>
             </>
           )}
+          <footer class="shell-foot">
+            <nav class="shell-socials" aria-label="Elsewhere">
+              {shellSocials.map((s) => (
+                <a href={s.url} rel="me noopener" target="_blank" aria-label={s.label} title={s.label}>
+                  <Icon name={pixelFor(s.label)} size={24} />
+                </a>
+              ))}
+            </nav>
+            <span class="light">
+              &copy; {year} {AUTHOR.name} · <a href="/plaza/">mii plaza</a>
+            </span>
+          </footer>
         </>
       )
     }
