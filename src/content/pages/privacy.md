@@ -1,7 +1,7 @@
 ---
 title: Privacy
 description: "What ankushkun.com collects when you visit: PostHog analytics and session recordings, what stays in your browser, the live apps, and third-party embeds."
-updated: 2026-12-20
+updated: 2026-12-22
 ---
 
 This is a static personal website built with Astro. There are no user accounts and no ads. It does have analytics, described at the end of this page along with a button to turn them off. Questions about any of it go to [{email}](mailto:{email}).
@@ -33,6 +33,7 @@ A small number of individual project and blog pages embed external content:
 
 - **YouTube (`youtube-nocookie.com`):** video embeds on older hardware and project write-ups use YouTube's privacy-enhanced domain.
 - **Music:** the site's radio and the Music app play tracks through a hidden YouTube player on the same privacy-enhanced domain. It loads once the plaza is up or when you reach for the music controls, and YouTube sees those requests under its own privacy policy.
+- **GitHub (`api.github.com`):** the home page's full screen clock asks GitHub's public API for my latest repositories when you open it.
 - **itch.io:** game jam pages embed playable widgets hosted on `itch.io`.
 - **Arweave gateway:** the interactive DOOM-style renderer post embeds a standalone canvas demo hosted on Arweave.
 - **External links:** clicking links to GitHub, X, Product Hunt, Cal.com, or Construct Computer takes you to those services under their own privacy policies.

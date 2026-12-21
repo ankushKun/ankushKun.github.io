@@ -34,6 +34,9 @@ export interface Events {
   konami_code_entered: undefined;
   /** A word typed on the landing page that sets off an easter egg (scripts/eggs.ts). */
   easter_egg_found: { egg: string };
+  /** The landing page went full screen as a clock (components/saver/), and came back after `seconds`. */
+  saver_started: undefined;
+  saver_stopped: { seconds: number };
   theme_changed: { theme: string };
   menu_opened: undefined;
   /** The radio moved to another song, by choice or (`auto`) because the last one ended. */

@@ -1,0 +1,342 @@
+---
+// The landing page's full screen button and the screen saver behind it (saver.ts): the clock in block
+// digits, the date and the months of the year under it, and the cards that fade in around them. All
+// of it takes the wallpaper's colors (--art-0 to --art-4, set by shell/Wallpaper.astro), as the title does.
+import Icon from '../ui/Icon.astro';
+
+const ENTER = 'Full screen clock';
+const LEAVE = 'Leave full screen';
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+// Squares of 12 by 10 units (two characters, lib/ascii.ts): a digit is three across and five down.
+const DIGIT = '0 0 36 50';
+const COLON = '0 0 12 50';
+---
+
+<button class="saver-button" type="button" aria-label={ENTER} title={ENTER} data-enter={ENTER} data-leave={LEAVE} hidden>
+  <Icon name="full-screen" size={20} />
+</button>
+<section class="saver" aria-label="Clock">
+  <div class="saver-now">
+    <div class="saver-face" role="img" data-face>
+      {
+        [DIGIT, DIGIT, COLON, DIGIT, DIGIT, COLON, DIGIT, DIGIT].map((box) => (
+          <svg viewBox={box} shape-rendering="crispEdges" aria-hidden="true" data-digit>
+            {[0, 1, 2, 3].map((level) => (
+              <path fill={`var(--art-${level})`} />
+            ))}
+          </svg>
+        ))
+      }
+    </div>
+    <p class="saver-date"><span data-weekday></span> <span data-day></span> <span data-year></span></p>
+    <ol class="saver-year" aria-hidden="true">
+      {MONTHS.map((m) => <li data-month>{m}</li>)}
+    </ol>
+  </div>
+  <div class="saver-cards"></div>
+</section>
+
+<script>
+  import { setUp } from './saver';
+
+  // Set up on every visit to the home page (the router runs a script once), torn down on leaving it.
+  let running: AbortController | null = null;
+  document.addEventListener('astro:page-load', () => {
+    running?.abort();
+    running = null;
+    const button = document.querySelector<HTMLButtonElement>('.saver-button');
+    if (!button) return;
+    running = new AbortController();
+    setUp(button, running.signal);
+  });
+</script>
+
+<style is:global>
+  @font-face {
+    font-family: 'Monocraft';
+    src: url('/fonts/monocraft-latin.otf') format('opentype');
+    font-display: block;
+  }
+
+  /* The corner button, across from the wallpapers link and under the shuffle button. */
+  .saver-button {
+    position: fixed;
+    right: 0.75rem;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    z-index: 8;
+    padding: 8px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    transition: opacity 0.3s ease;
+  }
+  .saver-button:is(:hover, :focus-visible) {
+    color: var(--shell-hover);
+  }
+  [data-tone='light'] .saver-button:is(:hover, :focus-visible) {
+    color: #b13e53;
+  }
+  .saver-button svg {
+    display: block;
+  }
+
+  /* The page gives way: everything but the wallpaper, the title and the two buttons fades. */
+  html[data-saver] {
+    overflow: hidden;
+  }
+  html[data-saver] :is(main.layout, .shell-foot, .wallpapers, .title-search, .msg) {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s ease,
+      visibility 0s 0.4s;
+  }
+  .shell-foot,
+  .wallpapers {
+    transition: opacity 0.4s ease;
+  }
+  /* The title to its size on the other pages, its top staying where it is. */
+  h1.title .title-art {
+    transform-origin: top;
+    transition: scale 0.8s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  html[data-saver] h1.title .title-art {
+    scale: var(--saver-title, 1);
+  }
+  html[data-saver='resting'] {
+    cursor: none;
+  }
+  .shuffle {
+    transition: opacity 0.3s ease;
+  }
+  html[data-saver='resting'] :is(.saver-button, .shuffle):not(:focus-visible) {
+    opacity: 0;
+  }
+
+  .saver {
+    position: fixed;
+    inset: 0;
+    z-index: 7;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s ease,
+      visibility 0s 0.4s;
+    color: var(--ink);
+    font: 13px/1.5 'JetBrains Mono', ui-monospace, monospace;
+  }
+  html[data-saver] .saver {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.6s ease 0.25s;
+  }
+
+  .saver-now {
+    width: min(64vw, 1100px, 105vh);
+  }
+  .saver-face {
+    display: grid;
+    grid-template-columns: 3fr 3fr 1fr 3fr 3fr 1fr 3fr 3fr;
+    column-gap: 3.5%;
+  }
+  .saver-face svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .saver-face path {
+    transition: fill 0.6s ease;
+  }
+  .saver-date {
+    display: flex;
+    justify-content: space-between;
+    margin: 28px 0 16px;
+    font: clamp(16px, 2vw, 32px) / 1.2 'Monocraft', ui-monospace, monospace;
+    text-transform: lowercase;
+    color: var(--art-0);
+  }
+  /* The year as a meter in twelve parts, each filling through its month. */
+  .saver-year {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 11px;
+    text-align: center;
+    color: var(--ink-mid);
+  }
+  .saver-year li::before {
+    content: '';
+    display: block;
+    height: 10px;
+    margin-bottom: 4px;
+    background:
+      linear-gradient(var(--art-1) 0 0) 0 / var(--gone, 0%) 100% no-repeat,
+      color-mix(in srgb, var(--art-3) 45%, transparent);
+    mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+  }
+  .saver-year li[data-now] {
+    color: var(--art-0);
+  }
+
+  /* The cards: words and small pictures straight on the wallpaper, as the landing page's own side columns,
+     dimmed and still, so they never compete with the clock. One pointed at comes up to full strength. */
+  .saver-cards {
+    position: absolute;
+    inset: 0;
+  }
+  .saver-card {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: max-content;
+    max-width: 210px;
+    font-size: 12px;
+    line-height: 1.5;
+    pointer-events: auto;
+    text-decoration: none !important;
+    opacity: 0.6;
+    transition: opacity 0.4s ease;
+  }
+  .saver-card:is(:hover, :focus-visible) {
+    opacity: 1;
+  }
+  .saver-card img {
+    display: block;
+    max-width: 100%;
+  }
+  .saver-card b {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .saver-text {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .saver-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--ink-mid);
+    white-space: nowrap;
+  }
+  .saver-head img {
+    width: 16px;
+    height: 16px;
+    image-rendering: pixelated;
+  }
+  .saver-head span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .saver-head time {
+    margin-left: 6px;
+  }
+  .saver-card .saver-art {
+    width: 150px;
+    max-height: 84px;
+    object-fit: cover;
+  }
+  .saver-quote {
+    padding-left: 8px;
+    border-left: 1px solid var(--ink-soft);
+    color: var(--ink-mid);
+    -webkit-line-clamp: 2;
+  }
+
+  /* A Mii, its name and what it says beside it. */
+  .saver-card.is-mii {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    max-width: 240px;
+  }
+  .saver-mii {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+  .saver-says b {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-mid);
+  }
+  .saver-ink {
+    width: 160px;
+    aspect-ratio: 320 / 120;
+  }
+  /* Drawings in chalk on a dark wallpaper: black ink turned white, Paint's paper black, its colors kept. */
+  html:not([data-tone='light']) :is(.saver-ink, .is-paper .saver-art) {
+    filter: invert(1) hue-rotate(180deg);
+  }
+  .saver-caption {
+    font-size: 11px;
+    color: var(--ink-mid);
+  }
+  .is-button img {
+    width: 88px;
+    height: 31px;
+    max-width: none;
+    image-rendering: pixelated;
+  }
+  .is-banner img {
+    width: 234px;
+    height: 30px;
+    max-width: none;
+  }
+
+  /* On a phone the seconds go under the hours and the date beside them. */
+  @media (max-width: 720px) and (orientation: portrait) {
+    .saver-now {
+      display: grid;
+      grid-template-columns: 3fr 3fr 1fr 3fr 3fr;
+      gap: 20px 5%;
+      width: calc(100vw - 32px);
+    }
+    .saver-face {
+      display: contents;
+    }
+    .saver-face svg:nth-child(6) {
+      display: none;
+    }
+    .saver-date {
+      grid-column: 3 / -1;
+      flex-direction: column;
+      justify-content: start;
+      gap: 2px;
+      margin: 0;
+      font-size: 19px;
+    }
+    .saver-year {
+      grid-column: 1 / -1;
+      gap: 4px;
+      font-size: 10px;
+    }
+  }
+  /* A phone on its side: the clock sits at the bottom, clear of the title. */
+  @media (max-height: 480px) {
+    .saver {
+      align-items: end;
+    }
+    .saver-now {
+      margin-bottom: 20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    h1.title .title-art {
+      transition: none;
+    }
+  }
+</style>

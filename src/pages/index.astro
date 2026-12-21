@@ -21,6 +21,7 @@ import { resume } from '../data/resume';
 import type { PixelName } from '../icons';
 import portrait from '../assets/home/portrait.png';
 import Title from '../components/shell/Title.astro';
+import Saver from '../components/saver/Saver.astro';
 import { formatDate, getAllEntries, getPage, isoDate, SECTION_PATH, urlOf, type Section } from '../lib/content';
 import { extAttrs, isExternal, NEW_TAB } from '../lib/external';
 import { AUTHOR, BACKGROUND_BOARD, BOOKING_URL, BUTTONS_88, MY_BUTTONS_88, LANDING_NAV, LANDING_SOCIAL_LABELS, LANDING_SOCIALS, SOCIALS, SUPPORT } from '../site';
@@ -1639,5 +1640,6 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         });
       </script>
     </main>
+    <Saver />
 </Base>
 
