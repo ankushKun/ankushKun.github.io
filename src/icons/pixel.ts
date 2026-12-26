@@ -65,6 +65,28 @@ export const PIXEL = {
   reddit: { file: BOXPIX },
   twitter: { file: BOXPIX },
   youtube: { file: BOXPIX },
+  // Product Hunt's mark: a round badge with its P.
+  'product-hunt': {
+    art: [
+      '................',
+      '.....OOOOOO.....',
+      '...OOLLLLLLOO...',
+      '..OLBBBBBBBBLO..',
+      '..OBBBBBBBBBBO..',
+      '.OBBBWWWWWBBBBO.',
+      '.OBBBWWWWWWBBBO.',
+      '.OBBBWWBBWWBBBO.',
+      '.oBBBWWBBWWBBBo.',
+      '.oBBBWWWWWWBBBo.',
+      '.oBBBWWWWWBBBBo.',
+      '..oBBWWBBBBBBo..',
+      '..oDBWWBBBBBDo..',
+      '...ooDDDDDDoo...',
+      '.....oooooo.....',
+      '................',
+    ],
+    colors: { O: '6a2110', o: '46150a', L: 'ff9a7d', B: 'f0532f', D: 'b0361a', W: 'ffffff' },
+  },
 
   // The about text's highlights (src/content/pages/landing.md).
   // weeblet: the OC's head, black hair with its tan streaks and the ahoge, square glasses, odd eyes.
@@ -110,6 +132,28 @@ export const PIXEL = {
       '...oooo..oooo...',
     ],
     colors: { O: '1f4f8a', o: '143865', L: 'd8efff', B: '93cbf7', D: '5f9fdf', E: '15365e', w: '4f86c6' },
+  },
+  // Spitfire: its rune, two crossing blades, burning from red at the top to pale yellow at the foot.
+  spitfire: {
+    art: [
+      '......KKKK......',
+      '.....KKrrKK.....',
+      '....KKrrrrKK....',
+      '...KKrrKKrrKK...',
+      '...KooKKKKooK...',
+      '...KooKooKooK...',
+      '...KooKoooKKK...',
+      '...KKooKoooKK...',
+      '...KKyyyKyyKK...',
+      '...KKKyyyKyyK...',
+      '...KyyKyyKyyK...',
+      '...KyyKKKKyyK...',
+      '...KKppKKppKK...',
+      '....KKppppKK....',
+      '.....KKppKK.....',
+      '......KKKK......',
+    ],
+    colors: { K: '2a0d05', r: 'f4480a', o: 'ff7d18', y: 'ffa733', p: 'ffd98c' },
   },
   // Devtools (BetterIDEa, APM): an editor window, its title bar lit, </> in the code.
   devtools: {

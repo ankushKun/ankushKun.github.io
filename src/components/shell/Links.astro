@@ -23,6 +23,9 @@ const HOSTS: [RegExp, PixelName][] = [
   [/(^|\.)medium\.com\//, 'medium'],
   [/(^|\.)ko-fi\.com\//, 'ko-fi'],
   [/(^|\.)buymeacoffee\.com\//, 'buy-me-a-coffee'],
+  [/(^|\.)producthunt\.com\//, 'product-hunt'],
+  [/(^|\.)spitfire\.lol\/ph\/?$/, 'product-hunt'], // its short link to the launch
+  [/(^|\.)spitfire\.lol\//, 'spitfire'],
 ];
 const iconOf = (url: string) => {
   if (!isExternal(url)) return undefined;
