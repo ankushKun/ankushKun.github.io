@@ -41,6 +41,9 @@ export function phaseAt(launch: Pick<Launch, 'start' | 'end'>, now: number): Pha
   return 'past';
 }
 
+/** The same for the home page's row (components/launch/Launches.astro), which shows a launch as soon as it's booked. */
+export const homePhase = (launch: Pick<Launch, 'start' | 'end'>, now: number): Phase => phaseAt(launch, now) ?? 'soon';
+
 /** The launch being announced at `now`, the soonest first, or none. */
 export function current(list: readonly Launch[], now: number): Launch | undefined {
   return [...list]

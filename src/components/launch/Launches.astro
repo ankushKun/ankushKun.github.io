@@ -1,0 +1,332 @@
+---
+// On Product Hunt, on the home page: each launch that's booked, live or just over, from the timeline entries with a
+// `launch` (lib/launch-entries.ts), gone again a day after. Booked, it counts down in the screen saver's block digits
+// and says when it starts on the visitor's clock; live, the digits are the time left, a meter fills through its day
+// and its votes show; over, it says thanks for a day. With nothing to show there's no section. The visitor's clock
+// decides, so the page never needs a build to move on.
+import Icon from '../ui/Icon.astro';
+import { extAttrs, NEW_TAB } from '../../lib/external';
+import { getLaunches } from '../../lib/launch-entries';
+import { TRAIL_MS } from '../../lib/launches';
+
+// Those already gone at build time are never coming back.
+const launches = (await getLaunches()).filter((l) => l.end + TRAIL_MS > Date.now()).sort((a, b) => a.start - b.start);
+const starts = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' });
+const UNITS = ['days', 'hours', 'min', 'sec'];
+---
+
+{
+  launches.length > 0 && (
+    <section class="launches sec" id="launches" aria-labelledby="launches-title">
+      <div class="launches-head">
+        <h2 class="light" id="launches-title">
+          <Icon name="product-hunt" size={16} />
+          On Product Hunt
+        </h2>
+      </div>
+      <ul>
+        {launches.map((l) => (
+          <li class="launch" data-launch={l.id} data-start={l.start} data-end={l.end} data-gone={l.end + TRAIL_MS} data-count={l.count} data-phase="soon">
+            <img class="launch-logo squircle" src={l.logo} alt="" width="72" height="72" />
+            <div class="launch-words">
+              <h3 class="light">
+                <a href={l.url} {...extAttrs(l.url)}>
+                  {l.name}
+                  <span class="sr-only">on Product Hunt {NEW_TAB}</span>
+                </a>
+              </h3>
+              <p class="launch-line light">{l.blurb}</p>
+              <p class="launch-meta light">
+                <span class="launch-votes" data-votes hidden>
+                  <span aria-hidden="true">▲</span> <span data-number /> <span class="sr-only">votes</span>
+                </span>
+                <span data-when>{starts.format(l.start)} in San Francisco</span>
+                <span data-go>See it on Product Hunt →</span>
+              </p>
+            </div>
+            <div class="launch-side" data-counter>
+              <span class="launch-label light" data-label>launches in</span>
+              <div class="launch-face" role="img" data-face>
+                {UNITS.map((unit) => (
+                  <span class="launch-unit" data-unit={unit} hidden={unit === 'sec'}>
+                    <span class="launch-digits">
+                      {[0, 1].map(() => (
+                        <svg viewBox="0 0 36 50" shape-rendering="crispEdges" aria-hidden="true">
+                          {[0, 1, 2, 3].map((level) => (
+                            <path fill={`var(--art-${level})`} />
+                          ))}
+                        </svg>
+                      ))}
+                    </span>
+                    <small class="light">{unit}</small>
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div class="launch-meter" aria-hidden="true" />
+          </li>
+        ))}
+      </ul>
+      {/* Before the page is drawn, so nothing moves: those whose time has passed go, and the section with the last. */}
+      <script is:inline data-astro-rerun>
+        {
+          const section = document.getElementById('launches');
+          for (const row of section.querySelectorAll('[data-launch]')) row.hidden = Date.now() >= Number(row.dataset.gone);
+          section.hidden = !section.querySelector('[data-launch]:not([hidden])');
+        }
+      </script>
+    </section>
+  )
+}
+
+<script>
+  import { homePhase, type Phase } from '../../lib/launches';
+  import { track } from '../../scripts/analytics';
+  import { Digit } from '../../scripts/digits';
+  import { votesFor } from '../../scripts/votes';
+
+  const [SECOND, MINUTE, HOUR, DAY] = [1000, 60_000, 3_600_000, 86_400_000];
+  const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+
+  function setUp(row: HTMLElement, calm: boolean) {
+    const [start, end, gone] = [row.dataset.start, row.dataset.end, row.dataset.gone].map(Number);
+    const part = (name: string) => row.querySelector<HTMLElement>(`[data-${name}]`)!;
+    const units = [...row.querySelectorAll<HTMLElement>('[data-unit]')].map((el) => ({
+      el,
+      digits: [...el.querySelectorAll('svg')].map((svg) => ({ svg, digit: new Digit(svg, calm) })),
+    }));
+    const when = new Date(start).toLocaleString('en-US', { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    let phase: Phase | null = null;
+    let said = '';
+
+    async function count() {
+      const votes = row.dataset.count ? await votesFor(row.dataset.count) : null;
+      if (votes === null) return;
+      part('number').textContent = String(votes);
+      part('votes').hidden = false;
+    }
+
+    function tick() {
+      const now = Date.now();
+      row.hidden = now >= gone;
+      if (row.hidden) return;
+      const next = homePhase({ start, end }, now);
+      if (next !== phase) {
+        phase = row.dataset.phase = next;
+        part('counter').hidden = next === 'after';
+        part('label').textContent = next === 'live' ? 'live now, ends in' : 'launches in';
+        part('when').textContent = next === 'after' ? 'That was it. Thanks if you checked it out.' : `${when} your time`;
+        part('when').hidden = next === 'live';
+        part('go').textContent = `${next === 'live' ? 'Support' : 'See'} it on Product Hunt →`;
+      }
+      if (next === 'after') return;
+      if (next === 'live') row.style.setProperty('--gone', `${((now - start) / (end - start)) * 100}%`);
+      const left = Math.max((next === 'live' ? end : start) - now, 0);
+      const values = [Math.floor(left / DAY), Math.floor((left % DAY) / HOUR), Math.floor((left % HOUR) / MINUTE), Math.floor((left % MINUTE) / SECOND)];
+      // Days, hours and minutes; in the last day before it, the seconds take the days' place.
+      units.forEach(({ el, digits }, i) => {
+        el.hidden = i === 0 ? values[0] === 0 : i === 3 ? values[0] > 0 || next === 'live' : false;
+        if (el.hidden) return;
+        const text = String(Math.min(values[i], 99)).padStart(2, '0');
+        digits.forEach(({ svg, digit }, d) => {
+          // A single day has no zero before it.
+          if (i === 0 && d === 0) svg.toggleAttribute('hidden', text[0] === '0');
+          digit.set(text[d], digit.value ? 0 : (i * 2 + d) * 70);
+        });
+      });
+      const words = [values[0] > 0 && plural(values[0], 'day'), plural(values[1], 'hour'), plural(values[2], 'minute')].filter(Boolean).join(', ');
+      if (words !== said) part('face').setAttribute('aria-label', (said = words));
+    }
+
+    return {
+      tick,
+      count: () => (phase === 'live' || phase === 'after') && void count(),
+      phase: () => phase,
+      stop: () => units.forEach((u) => u.digits.forEach(({ digit }) => digit.stop())),
+    };
+  }
+
+  // Set up on every visit to the page (the router runs a page's scripts once), and torn down on leaving it.
+  let running: AbortController | null = null;
+  document.addEventListener('astro:page-load', () => {
+    running?.abort();
+    running = null;
+    const section = document.querySelector<HTMLElement>('.launches');
+    if (!section) return;
+    running = new AbortController();
+    const { signal } = running;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rows = [...section.querySelectorAll<HTMLElement>('[data-launch]')].map((el) => ({ el, ...setUp(el, calm) }));
+    for (const { el, phase } of rows)
+      el.querySelector('a')?.addEventListener('click', () => track('launch_supported', { launch: el.dataset.launch!, phase: phase() ?? 'soon', from: 'home' }));
+    let timer = 0;
+    const tick = () => {
+      for (const row of rows) row.tick();
+      section.hidden = rows.every(({ el }) => el.hidden);
+      if (document.visibilityState === 'visible') for (const row of rows) if (!row.el.hidden) row.count();
+      timer = window.setTimeout(tick, SECOND - (Date.now() % SECOND));
+    };
+    tick();
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      for (const row of rows) row.stop();
+    });
+  });
+</script>
+
+<style is:global>
+  .launches {
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .launches [hidden],
+  .launches[hidden] {
+    display: none;
+  }
+  .launches-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .launches h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.1em;
+    font-weight: 700;
+  }
+  .launches ul {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Side by side, the number under the words where there's no room. */
+  .launch {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+  }
+  .launch-words {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .launch h3 {
+    margin: 0;
+    font-size: 1em;
+    line-height: 1.35;
+    font-weight: 700;
+  }
+  /* The name's link covers the row; any other link in it sits above. */
+  .launch h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .launch-line {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-mid);
+    text-wrap: pretty;
+  }
+  .launch-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
+    margin: 4px 0 0;
+    font: 13px/1.5 'JetBrains Mono', ui-monospace, monospace;
+  }
+  .launch-meta a {
+    position: relative;
+    z-index: 1;
+  }
+  .launch-side {
+    flex: none;
+    margin-left: auto;
+  }
+  .launch-label {
+    display: block;
+    margin-bottom: 8px;
+    font: 11px/1.2 'JetBrains Mono', ui-monospace, monospace;
+    color: var(--ink-mid);
+  }
+  .launch-digits {
+    display: flex;
+    gap: 5px;
+  }
+  /* At a size where each square is whole pixels. */
+  .launch-digits svg {
+    display: block;
+    width: auto;
+    height: 25px;
+  }
+  .launch-digits path {
+    transition: fill 0.6s ease;
+  }
+  @media (max-width: 560px) {
+    .launch {
+      align-items: flex-start;
+      column-gap: 12px;
+    }
+    .launch-side {
+      margin-left: 0;
+    }
+  }
+  .launches {
+    /* Product Hunt's orange, for what's live; the text's a step lighter, to read on any wallpaper. */
+    --ph: #ff6154;
+    --ph-text: #ff9a8a;
+    grid-area: launches;
+  }
+  [data-tone='light'] .launches {
+    --ph-text: #b5301f;
+  }
+  .launch-logo {
+    flex: none;
+    display: block;
+    width: 72px;
+    height: 72px;
+  }
+  .launch-votes {
+    font-weight: 700;
+    color: var(--ph-text);
+  }
+  .launch-face {
+    display: flex;
+    gap: 14px;
+  }
+  .launch-unit small {
+    display: block;
+    margin-top: 5px;
+    font: 11px/1.2 'JetBrains Mono', ui-monospace, monospace;
+    color: var(--ink-mid);
+  }
+  /* Its day on Product Hunt, filling as it goes, in the screen saver's squares. */
+  .launch-meter {
+    display: none;
+    flex: 0 0 100%;
+    height: 6px;
+    background:
+      linear-gradient(var(--ph) 0 0) 0 / var(--gone, 0%) 100% no-repeat,
+      rgb(127 127 127 / 0.4);
+    mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 9px);
+  }
+  .launches li[data-phase='live'] .launch-meter {
+    display: block;
+  }
+  .launches li[data-phase='live'] .launch-label {
+    color: var(--ph-text);
+  }
+  @media (max-width: 560px) {
+    .launch-logo {
+      width: 56px;
+      height: 56px;
+    }
+  }
+</style>

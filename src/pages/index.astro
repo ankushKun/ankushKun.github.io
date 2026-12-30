@@ -16,6 +16,8 @@ import { markHighlights } from '../lib/highlights';
 import { latestTweet } from '../lib/tweets';
 import HighlightCards from '../components/shell/HighlightCards.astro';
 import Badge88 from '../components/shell/Badge88.astro';
+import Launches from '../components/launch/Launches.astro';
+import Showcase from '../components/shell/Showcase.astro';
 import WorkLogo from '../components/shell/WorkLogo.astro';
 import { resume } from '../data/resume';
 import type { PixelName } from '../icons';
@@ -62,7 +64,8 @@ const reach: { label: string; url: string; icon: PixelName; title?: string }[] =
 const tweet = await latestTweet();
 
 const TAG: Record<Section, string> = { blog: 'blog', projects: 'project', timeline: 'timeline' };
-const recent = (await getAllEntries()).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 7);
+// Only what has happened: a booked launch is on the timeline already, and waits in its own row above.
+const recent = (await getAllEntries()).filter((e) => e.data.date.valueOf() <= Date.now()).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 7);
 
 // The 468x60 banners (src/data/banners.json, rendered at 2x by scripts/banners.mjs), cycled through below.
 const banners = BANNERS.map((b) => ({ href: b.href, src: `/banners/${b.slug}.png`, alt: `${b.name}: ${b.line}` }));
@@ -95,6 +98,8 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         grid-template-columns: 212px minmax(0, calc(882px * 0.9 + var(--pad) * 2)) 212px;
         grid-template-areas:
           'plaza about links'
+          'plaza launches links'
+          'plaza showcase links'
           'plaza recent links'
           'plaza more links'
           'plaza work links'
@@ -602,7 +607,7 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         }
         .layout {
           grid-template-columns: minmax(0, 622px);
-          grid-template-areas: 'pages' 'about' 'socials' 'reach' 'support' 'recent' 'more' 'work' 'banner' 'plaza' 'buttons' 'tweet';
+          grid-template-areas: 'pages' 'about' 'socials' 'reach' 'support' 'launches' 'showcase' 'recent' 'more' 'work' 'banner' 'plaza' 'buttons' 'tweet';
           padding-top: var(--gap);
         }
         .about {
@@ -1230,11 +1235,11 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
             ),
           ];
           const flows = new Map(paragraphs.map((p) => [p.text, p]));
-          // The rest of the column, each moved aside as a whole: headings, rows, each job's title, the resume link,
+          // The rest of the column, each moved aside as a whole: headings, the projects' pictures, rows, each job's title, the resume link,
           // the banner, and on a phone, where they come between, the socials, ways to reach me and support. A
           // job's row as a whole moves only for the body over its years and logo (`lead`); over its words, its
           // title and summary make room themselves.
-          const rows = [...document.querySelectorAll<HTMLElement>('.recent-head, .recent li, .story h2, .work h2, .work li, .work .job, .work-more, .banner, .layout .socials, .reach, .support')];
+          const rows = [...document.querySelectorAll<HTMLElement>('.launches-head, .launch, .showcase-head, .showcase ul, .recent-head, .recent li, .story h2, .work h2, .work li, .work .job, .work-more, .banner, .layout .socials, .reach, .support')];
           const lead = (el: HTMLElement) => (el.matches('.work li') ? el.querySelector<HTMLElement>('.job') : null);
           const banner = document.querySelector<HTMLElement>('.banner');
 
@@ -1493,6 +1498,10 @@ const socials = LANDING_SOCIALS.flatMap((name) => SOCIALS.filter((s) => s.platfo
         boot();
         document.addEventListener('astro:page-load', boot);
       </script>
+
+      <Launches />
+
+      <Showcase />
 
       <section class="recent sec">
         <div class="recent-head">

@@ -7,7 +7,7 @@
 // checks are out of reach here by design.
 import { resume } from '../data/resume';
 import { HEADLINE } from '../data/profile';
-import { SECTION_PATH, absUrl, getAllEntries, getEntries, getPage, getTimeline, isoDate, urlOf, type Entry, type Section } from './content';
+import { SECTION_PATH, absUrl, getAllEntries, getEntries, getPage, getShowcase, getTimeline, isoDate, urlOf, type Entry, type Section } from './content';
 import { AUTHOR, BOOKING_URL, SITE, SOCIALS } from '../site';
 import { withEmail } from './email';
 
@@ -98,6 +98,7 @@ async function homeTwin() {
       linkTo('Resume', '/resume/', 'experience, education and skills'),
       linkTo('Mii plaza', '/plaza/', 'a Wii U style plaza with a guestbook, a live chat, Paint and a few games'),
     ])}`,
+    `## What I'm building\n\n${list((await getShowcase()).map((p) => `[${p.name}](${absUrl(p.url)}): ${p.line}`))}`,
     `## About\n\n${HEADLINE}\n\n${clean(about.body ?? '', about.filePath ?? '')}`,
     experience(),
     `## Contact\n\n${list([`Email: ${AUTHOR.email}`, `Book a call: ${BOOKING_URL}`, `Say hi in the chat: ${absUrl('/apps/chat/')}`])}`,

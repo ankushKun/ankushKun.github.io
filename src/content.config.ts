@@ -47,6 +47,23 @@ const projects = defineCollection({
       featured: z.boolean().default(false),
       status: z.enum(['active', 'archived']).default('active'),
       stack: z.array(z.string()).default([]),
+      /**
+       * On the home page, under What I'm building (src/components/shell/Showcase.astro): its place there, a
+       * 16:9 picture, its app icon (a full square, cut to a squircle on the page), a few words on what it does, a note under them (how it did, what's free), and a short silent clip that opens on the picture and plays while
+       * it's pointed at. It opens the entry's first link.
+       */
+      showcase: z
+        .object({
+          order: z.number(),
+          /** Its name there, when not the entry's title. */
+          name: z.string().optional(),
+          image: ctx.image(),
+          icon: ctx.image(),
+          line: z.string().max(24),
+          note: z.string().max(24).optional(),
+          clip: z.string().startsWith('/media/').optional(),
+        })
+        .optional(),
     }),
 });
 

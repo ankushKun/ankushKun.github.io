@@ -9,6 +9,13 @@ tags: ["ai-agents", "construct", "cloudflare", "product-hunt"]
 featured: true
 status: active
 stack: ["TypeScript", "Cloudflare Workers", "Durable Objects", "React", "Hono", "MCP"]
+showcase:
+  order: 2
+  image: ./showcase.webp
+  icon: ./icon.png
+  line: "Agents with a computer"
+  note: "#1 Product of the Day"
+  clip: /media/showcase-construct.mp4
 links:
   - label: "Construct Computer"
     url: "https://construct.computer"

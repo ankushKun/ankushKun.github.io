@@ -1,0 +1,242 @@
+---
+// What I'm building, on the home page: the projects with a `showcase` (src/content.config.ts) side by side, each as an
+// app store shows an app: a picture, then its icon, name, a few words and Open, all one link to its own site. One with
+// a clip plays it only while pointed at with a mouse or focused from the keyboard, and never when motion is turned
+// down. On a phone they stay on one line and scroll sideways.
+import { Image } from 'astro:assets';
+import { extAttrs, isExternal, NEW_TAB } from '../../lib/external';
+import { getShowcase, SECTION_PATH } from '../../lib/content';
+
+const projects = await getShowcase();
+---
+
+<section class="showcase sec" id="building" aria-labelledby="building-title">
+  <div class="showcase-head">
+    <h2 class="light" id="building-title">What I'm building</h2>
+    <a href={SECTION_PATH.projects} class="showcase-more light">all projects →</a>
+  </div>
+  <ul>
+    {
+      projects.map((p) => (
+        <li class="app">
+          <div class="app-art">
+            <Image src={p.image} alt="" width={266} height={150} fit="cover" densities={[1, 2]} loading="eager" />
+            {p.clip && <video src={p.clip} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />}
+          </div>
+          <div class="app-row">
+            <Image class="app-icon squircle" src={p.icon} alt="" width={46} height={46} densities={[1, 2, 3]} loading="eager" />
+            <div class="app-words">
+              <h3 class="light">
+                <a href={p.url} {...extAttrs(p.url)}>
+                  {p.name}
+                  {isExternal(p.url) && <span class="sr-only">{NEW_TAB}</span>}
+                </a>
+              </h3>
+              <p class="light">{p.line}</p>
+              {p.note && <p class="app-note light">{p.note}</p>}
+            </div>
+            <span class="app-open" aria-hidden="true">
+              Open
+            </span>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  // Wired on every visit to the page (the router runs a page's scripts once); the listeners go with the page.
+  document.addEventListener('astro:page-load', () => {
+    for (const item of document.querySelectorAll<HTMLElement>('.showcase li')) {
+      const clip = item.querySelector('video');
+      if (!clip) continue;
+      const play = () => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // Turned away before it could start, play() is refused: the picture stays.
+        clip.play().then(() => (item.dataset.playing = ''), () => {});
+      };
+      const stop = () => {
+        delete item.dataset.playing;
+        clip.pause();
+      };
+      item.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && play());
+      item.addEventListener('pointerleave', stop);
+      item.addEventListener('focusin', (e) => (e.target as Element).matches(':focus-visible') && play());
+      item.addEventListener('focusout', stop);
+    }
+  });
+</script>
+
+<style is:global>
+  .showcase {
+    grid-area: showcase;
+    min-width: 0;
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .showcase-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    margin-bottom: 0.6rem;
+  }
+  .showcase h2 {
+    margin: 0;
+    font-size: 1.1em;
+    font-weight: 700;
+  }
+  .showcase-more {
+    font: 13px 'JetBrains Mono', ui-monospace, monospace;
+  }
+  .showcase ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .app {
+    position: relative;
+    container-type: inline-size;
+  }
+  /* Dimmed like the wallpaper until pointed at, so the pictures stay behind the about text. */
+  .app-art {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 5px;
+    background: rgb(255 255 255 / 0.08);
+    filter: brightness(0.85);
+    transition: filter 0.2s ease;
+  }
+  .app:is(:hover, :focus-within) .app-art {
+    filter: none;
+  }
+  .app-art :is(img, video) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .app-art video {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .app[data-playing] .app-art video {
+    opacity: 1;
+  }
+  .app-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .app-icon {
+    flex: none;
+    display: block;
+    width: 46px;
+    height: 46px;
+  }
+  /* One line each, so the three match. */
+  .app-words {
+    flex: 1;
+    min-width: 0;
+  }
+  .app .app-words > * {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app h3 {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+  /* The name's link covers the whole app, so each is one link and one tab stop. */
+  .app h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .app h3 a:is(:hover, :focus-visible) {
+    text-decoration: none;
+    outline: none;
+  }
+  .app p {
+    margin: 1px 0 0;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink-mid);
+  }
+  .app .app-note {
+    color: var(--ink-soft);
+  }
+  .app-open {
+    flex: none;
+    padding: 5px 11px;
+    border-radius: 5px;
+    background: rgb(255 255 255 / 0.18);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.3;
+    font-weight: 700;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  [data-tone='light'] .app-open {
+    background: rgb(0 0 0 / 0.1);
+    color: #1c1c1c;
+  }
+  .app:is(:hover, :focus-within) .app-open {
+    background: #fff;
+    color: #111;
+  }
+  .app:has(a:focus-visible) .app-open {
+    outline: 2px solid #ffcd75;
+    outline-offset: 2px;
+  }
+  /* Narrower (a small window, or the portrait beside them), the button goes, then the icon: the whole app is the
+     link anyway. */
+  @container (max-width: 245px) {
+    .app-open {
+      display: none;
+    }
+  }
+  @container (max-width: 190px) {
+    .app-icon {
+      display: none;
+    }
+  }
+  @container (max-width: 135px) {
+    .app .app-words > * {
+      white-space: normal;
+    }
+  }
+  /* A phone keeps them on one line, scrolling sideways out to the screen's edges, the next one peeking in. */
+  @media (max-width: 560px) {
+    .showcase ul {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: min(272px, 78vw);
+      gap: 14px;
+      margin-inline: calc(var(--pad) * -1);
+      padding-inline: var(--pad);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--pad);
+      scrollbar-width: none;
+    }
+    .showcase ul::-webkit-scrollbar {
+      display: none;
+    }
+    .app {
+      scroll-snap-align: start;
+    }
+  }
+</style>

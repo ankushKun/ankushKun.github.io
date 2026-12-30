@@ -18,6 +18,14 @@ export async function getEntries<S extends Section>(section: S): Promise<Collect
   return entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+/** The projects the home page shows under What I'm building: those with a `showcase`, in its order. */
+export async function getShowcase() {
+  const projects = await getEntries('projects');
+  return projects
+    .flatMap((p) => (p.data.showcase ? [{ ...p.data.showcase, name: p.data.showcase.name ?? p.data.title, url: p.data.links[0]?.url ?? urlOf(p) }] : []))
+    .sort((a, b) => a.order - b.order);
+}
+
 export async function getAllEntries(): Promise<Entry[]> {
   const sections = Object.keys(SECTION_PATH) as Section[];
   return (await Promise.all(sections.map((s) => getEntries(s)))).flat();

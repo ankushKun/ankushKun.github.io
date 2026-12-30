@@ -19,8 +19,8 @@ export interface Events {
   launch_notice_shown: { launch: string; phase: string };
   /** A launch's card closed for the session. */
   launch_notice_closed: { launch: string; phase: string };
-  /** The card's button to the launch on Product Hunt pressed. */
-  launch_supported: { launch: string; phase: string; from: 'card' };
+  /** The card's button to the launch on Product Hunt pressed, or its row on the home page. */
+  launch_supported: { launch: string; phase: string; from: 'card' | 'home' };
   /** A launch's letter opened, from its card or your Mii's greeting on the plaza. */
   launch_letter_opened: { launch: string; from: 'card' | 'plaza' };
   /** Your announcement shown once, as its card or your Mii's greeting on the plaza (scripts/announcement.ts). */

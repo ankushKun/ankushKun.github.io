@@ -2,6 +2,7 @@ import type { PlazaPost } from '../components/plaza/types';
 import { current, ended, phaseAt, says, type Launch, type Phase } from '../lib/launches';
 import { track } from './analytics';
 import { play } from './sfx';
+import { votesFor } from './votes';
 
 // News about your launches (components/launch/Messages.astro): from a day before a launch to a day after, its card
 // rises into the corner of every page with a chime and stays there; closing it lasts the browser session. Its words
@@ -9,7 +10,6 @@ import { play } from './sfx';
 // visitor's clock decides, so a page left open moves on at each turn. The live vote count comes from
 // construct.computer for a launch that has one there (`count`).
 
-const COUNTS = 'https://construct.computer/_site/launch/';
 /** The launch and phase whose card was closed, for the browser session (sessionStorage). */
 const CLOSED = 'launch_closed';
 /** How long after a page is first up the card rises. */
@@ -63,23 +63,14 @@ export function openLetter(from: From) {
   void count(now.launch);
 }
 
-const counted = new Map<string, number>();
 async function count(launch: Launch) {
-  if (!launch.count) return;
-  if (Date.now() - (counted.get(launch.id) ?? 0) < 60_000) return;
-  counted.set(launch.id, Date.now());
-  try {
-    const response = await fetch(COUNTS + encodeURIComponent(launch.count));
-    if (!response.ok) return;
-    const votes: unknown = Reflect.get(Object(await response.json()), 'votes');
-    if (typeof votes !== 'number' || votes <= 0) return;
-    for (const chip of document.querySelectorAll<HTMLElement>(`[data-msg-now="${CSS.escape(launch.id)}"] [data-msg-votes]`)) {
-      const number = chip.querySelector('[data-msg-number]');
-      if (number) number.textContent = String(votes);
-      chip.hidden = false;
-    }
-  } catch {
-    // No count leaves the launch without one until the next minute's ask.
+  const votes = launch.count ? await votesFor(launch.count) : null;
+  // No count leaves the launch as it was until the next minute's ask.
+  if (votes === null) return;
+  for (const chip of document.querySelectorAll<HTMLElement>(`[data-msg-now="${CSS.escape(launch.id)}"] [data-msg-votes]`)) {
+    const number = chip.querySelector('[data-msg-number]');
+    if (number) number.textContent = String(votes);
+    chip.hidden = false;
   }
 }
 
@@ -112,10 +103,13 @@ function place() {
   return now;
 }
 
+/** On a big screen the home page says it in its own row (components/launch/Launches.astro), so the card stays away. */
+const rowSaysIt = () => matchMedia('(width > 960px)').matches && document.querySelector('.launches:not([hidden])') !== null;
+
 /** Brings the card up, once a phase and session, unless it was closed. */
 function rise(card: HTMLElement) {
   const now = launchNow();
-  if (!now || closed() === keyOf(now) || !card.hidden) return;
+  if (!now || closed() === keyOf(now) || !card.hidden || rowSaysIt()) return;
   card.classList.remove('is-out');
   card.hidden = false;
   play('letter');
@@ -166,13 +160,15 @@ function start() {
   const tick = () => {
     const now = place();
     if (!now) return;
-    if (closed() !== keyOf(now)) {
+    if (closed() !== keyOf(now) && !rowSaysIt()) {
       if (card.hidden) window.setTimeout(() => rise(card), RISE_MS);
     } else card.hidden = true;
     if (document.visibilityState === 'visible') void count(now.launch);
   };
   tick();
   window.setInterval(tick, 60_000);
+  // The card outlives the page: gone on the way to the home page's row, back on the way out.
+  document.addEventListener('astro:page-load', tick);
   // A page that stays open moves on at each turn of a launch. Timers only reach 24 days.
   for (const launch of launches())
     for (const at of [launch.start - 86_400_000, launch.start, launch.end, launch.end + 86_400_000]) {

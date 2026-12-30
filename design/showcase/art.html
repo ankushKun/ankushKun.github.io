@@ -1,0 +1,153 @@
+<!doctype html>
+<!-- The home page's pictures and clips of Construct Computer and Nepotism Network (src/components/shell/Showcase.astro),
+     800 by 450: open with #construct or #neponet. draw(t) sets the frame at t, from 0 to 1, and loops without a cut;
+     frame 0 is the still. The characters are Construct's own, from construct.computer/brand. -->
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Inter; font-weight: 600; src: url(../../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); }
+  body { margin: 0; background: #000; }
+  #stage { position: relative; width: 800px; height: 450px; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 800px; height: 450px; }
+</style>
+<div id="stage"><canvas width="2400" height="1350"></canvas></div>
+<script>
+  const g = document.querySelector('canvas').getContext('2d');
+  g.scale(3, 3);
+  const TAU = Math.PI * 2;
+  const load = async (src) => {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return img;
+  };
+  /** A shape with straight sides and round corners, inner ones too. */
+  const rounded = (points, r) => {
+    const p = new Path2D();
+    points.forEach((b, i) => {
+      const a = points.at(i - 1);
+      const c = points[(i + 1) % points.length];
+      const [la, lc] = [Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(c[0] - b[0], c[1] - b[1])];
+      const k = Math.min(r, la / 2, lc / 2);
+      p[i ? 'lineTo' : 'moveTo'](b[0] + ((a[0] - b[0]) / la) * k, b[1] + ((a[1] - b[1]) / la) * k);
+      p.quadraticCurveTo(...b, b[0] + ((c[0] - b[0]) / lc) * k, b[1] + ((c[1] - b[1]) / lc) * k);
+    });
+    p.closePath();
+    return p;
+  };
+
+  const arts = {
+    // The crew, close up, on the brand's sky with its contour lines.
+    async construct() {
+      const crew = await Promise.all(
+        [
+          { src: 'violet', x: 246, y: 292, h: 226, at: 0.12 },
+          { src: 'teal', x: 556, y: 292, h: 226, at: 0.2 },
+          { src: 'yellow', x: 150, y: 432, h: 226, at: 0.3 },
+          { src: 'pink', x: 652, y: 432, h: 196, at: 0.38 },
+          { src: 'blue-big', x: 400, y: 440, h: 262, at: 0.5, happy: 'blue-happy' },
+        ].map(async (c) => ({ ...c, img: await load(`${c.src}.webp`), smile: c.happy && (await load(`${c.happy}.webp`)) })),
+      );
+      return (t) => {
+        const sky = g.createLinearGradient(60, 450, 760, -40);
+        sky.addColorStop(0, '#d6f2fd');
+        sky.addColorStop(0.5, '#93d1f5');
+        sky.addColorStop(1, '#2f93e4');
+        g.fillStyle = sky;
+        g.fillRect(0, 0, 800, 450);
+        g.lineWidth = 1.1;
+        for (let i = 0; i < 46; i++) {
+          const r = (i + t * 2) * 21;
+          g.strokeStyle = `rgb(255 255 255 / ${0.34 * Math.min(1, r / 160)})`;
+          g.beginPath();
+          g.ellipse(800, 0, r * 1.15, r, -0.2, 0, TAU);
+          g.stroke();
+        }
+        for (const c of crew) {
+          // One hop each, one after another; squashed a little as it leaves and lands.
+          const u = (t - c.at) / 0.2;
+          const up = u > 0 && u < 1 ? Math.sin(u * Math.PI) : 0;
+          const squash = u > -0.12 && u < 1.15 ? Math.max(0, 1 - Math.abs(u) / 0.12) + Math.max(0, 1 - Math.abs(u - 1) / 0.12) : 0;
+          const h = c.h * (1 - squash * 0.05);
+          const w = ((c.h * c.img.width) / c.img.height) * (1 + squash * 0.04);
+          g.save();
+          g.filter = 'blur(9px)';
+          g.fillStyle = `rgb(18 74 128 / ${0.34 - up * 0.16})`;
+          g.beginPath();
+          g.ellipse(c.x, c.y - 5, w * (0.36 - up * 0.06), 11, 0, 0, TAU);
+          g.fill();
+          g.restore();
+          g.drawImage(c.smile && u > 0.05 && u < 1.9 ? c.smile : c.img, c.x - w / 2, c.y - h - up * 34, w, h);
+        }
+      };
+    },
+
+    // Its tagline, a friend of a friend of a friend, stepping down and melting together as its mark does.
+    async neponet() {
+      await document.fonts.load('600 70px Inter');
+      g.font = '600 74px Inter';
+      g.letterSpacing = '-3.6px';
+      const H = 108;
+      const PAD = 34;
+      const rows = ['a friend of', 'a friend of', 'a friend'].map((text, i) => ({ text, x: [76, 228, 410][i], y: 63 + i * H, w: g.measureText(text).width - 3.6 + PAD * 2 }));
+      const right = rows.map((r) => r.x + r.w);
+      const shape = rounded(
+        [
+          [rows[0].x, rows[0].y],
+          [right[0], rows[0].y],
+          [right[0], rows[1].y],
+          [right[1], rows[1].y],
+          [right[1], rows[2].y],
+          [right[2], rows[2].y],
+          [right[2], rows[2].y + H],
+          [rows[2].x, rows[2].y + H],
+          [rows[2].x, rows[2].y],
+          [rows[1].x, rows[2].y],
+          [rows[1].x, rows[1].y],
+          [rows[0].x, rows[1].y],
+        ],
+        34,
+      );
+      const ghost = rounded([[470, -60], [640, -60], [640, 40], [860, 40], [860, 190], [700, 190], [700, 118], [470, 118]], 34);
+      const ghost2 = rounded([[-60, 262], [110, 262], [110, 352], [262, 352], [262, 520], [-60, 520]], 34);
+      return (t) => {
+        g.fillStyle = '#10293a';
+        g.fillRect(0, 0, 800, 450);
+        g.fillStyle = 'rgb(255 255 255 / 0.05)';
+        g.fill(ghost);
+        g.fill(ghost2);
+        const fill = g.createLinearGradient(rows[0].x, rows[0].y, right[2], rows[2].y + H);
+        fill.addColorStop(0, '#61d0ff');
+        fill.addColorStop(0.5, '#2fe9c0');
+        fill.addColorStop(1, '#02fd6b');
+        g.save();
+        g.shadowColor = 'rgb(3 16 24 / 0.55)';
+        g.shadowBlur = 90;
+        g.shadowOffsetY = 36;
+        g.fillStyle = fill;
+        g.fill(shape);
+        g.restore();
+        // The word passed along: a light from the first to the last.
+        if (t > 0) {
+          g.save();
+          g.clip(shape);
+          const at = -260 + t * 1320;
+          const light = g.createLinearGradient(at - 170, 0, at + 170, 110);
+          light.addColorStop(0, 'rgb(255 255 255 / 0)');
+          light.addColorStop(0.5, 'rgb(255 255 255 / 0.62)');
+          light.addColorStop(1, 'rgb(255 255 255 / 0)');
+          g.fillStyle = light;
+          g.fillRect(0, 0, 800, 450);
+          g.restore();
+        }
+        g.fillStyle = '#07202b';
+        g.textBaseline = 'alphabetic';
+        for (const r of rows) g.fillText(r.text, r.x + PAD, r.y + 79);
+      };
+    },
+  };
+  window.ready = arts[location.hash.slice(1) || 'construct']().then((draw) => {
+    window.draw = draw;
+    draw(0);
+    if (!navigator.webdriver) (function play(ms) { draw((ms / 4000) % 1); requestAnimationFrame(play); })(0);
+  });
+</script>

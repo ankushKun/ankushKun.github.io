@@ -8,6 +8,14 @@ tags: ["ai-agents", "construct", "cloudflare", "web", "product-hunt"]
 featured: true
 status: active
 stack: ["TypeScript", "Hono", "Cloudflare Workers", "React", "SQLite", "MCP"]
+showcase:
+  order: 3
+  name: "Nepotism Network"
+  image: ./showcase.webp
+  icon: ./icon.png
+  line: "Find a warm intro on X"
+  note: "#9 Product of the Day"
+  clip: /media/showcase-neponet.mp4
 links:
   - label: "nepotism.network"
     url: "https://nepotism.network"
