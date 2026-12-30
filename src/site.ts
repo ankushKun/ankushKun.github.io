@@ -103,6 +103,7 @@ export const BUTTONS_88: { label: string; href: string; src: string }[] = [
   { label: '88x31 Button Generator by Datakrash', href: 'https://88x31.datakra.sh', src: '/buttons/datakrash.gif' },
   { label: 'amdkits', href: 'https://amdkits.me', src: '/buttons/amdkits.gif' },
   { label: 'dimden', href: 'https://dimden.dev/', src: '/buttons/dimden.gif' },
+  { label: 'konan', href: 'https://gmkonan.dev/', src: '/buttons/konan.png' },
   { label: 'Neocities', href: 'https://neocities.org/', src: '/buttons/neocities.gif' },
 ];
 
