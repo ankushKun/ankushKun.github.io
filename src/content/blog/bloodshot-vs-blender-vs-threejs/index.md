@@ -14,15 +14,15 @@ links:
 
 I make the short films for [Spitfire](https://spitfire.lol/?utm_source=ankushkun.com&utm_medium=referral&utm_campaign=blog) with [Bloodshot](https://github.com/anomalyco/bloodshot), a movie studio where you write the movie in code. It was released on 25 December. I kept thinking it was just Blender running in the background, but it has its own ray tracer for Apple's graphics chips, and in my first test it was about twice as fast as Blender on the same room.
 
-So I asked my agent to run a real benchmark: Bloodshot stable, Bloodshot dev, Blender and three.js, all rendering the same scenes, with every number we could get. three.js is in there twice, once with a real path tracer and once the usual way.
+So I asked my agent to run a real benchmark: Bloodshot stable, Bloodshot dev, Blender and three.js, all rendering the same scenes, with every number we could get. three.js is in there twice, once with a real path tracer and once the normal way.
 
-The first scene was that room, a desk at night, and it was way too easy. So we made three that are a lot harder and a lot more stupid.
+The first scene was that room, a desk at night, and it was way too easy. So we made three that are way harder and way more stupid.
 
 - **The glass PC** is a water cooled computer in a glass case. 1.48 million triangles, 28 lights, coolant flowing through glass, woven cables and spinning fans, and the camera flies through it all.
 - **The memory leak** is a memory stick that says 64 GB (47 GB) and leaks into a glass tank full of rubber ducks. A sticky note on the glass says "TODO: fix memory leak (since 2019)". The water is a real simulation, so every frame has a brand new surface with around 350,000 triangles.
 - **512 GB of RAM** is a real ram. It's wearing sunglasses and a scarf and standing on a memory stick in front of a PC fan. The wool is nearly 75,000 strands, all of them moving in the wind.
 
-Each scene was created once and loaded into every renderer, so all we compare is the rendering.
+Each scene was made once and loaded into every renderer, so the only thing we compare is the rendering.
 
 ## Results
 
@@ -55,9 +55,9 @@ In the videos below, each frame appears at the time it was actually rendered, ju
   <figcaption>The glass PC, 40 times faster</figcaption>
 </figure>
 
-Bloodshot 0.1.1, the stable version, wins the PC. It took 24% less time than Blender, and less than half the graphics memory. The dev version was slower than the stable one, which I didn't expect.
+Bloodshot 0.1.1, the stable version, takes this one. It needed 24% less time than Blender and less than half the graphics memory. The dev version was slower than the stable one, which I didn't expect.
 
-The three.js path tracer also gets the image right, but it takes three times as long as Bloodshot. And it does it in a browser. Still blows my mind.
+The three.js path tracer also gets the image right. It takes three times as long as Bloodshot, but it does it in a browser. Still blows my mind.
 
 Normal three.js took 56 seconds, but it plays a different game. It fakes the glass and reflections instead of tracing the light. I added it because that's what most people mean when they say three.js, and for some movies it's all you need.
 
@@ -82,9 +82,7 @@ Normal three.js took 56 seconds, but it plays a different game. It fakes the gla
   <figcaption>The memory leak, 40 times faster</figcaption>
 </figure>
 
-Blender wins the water, 240 seconds vs 270 for Bloodshot 0.1.1.
-
-Bloodshot loses its memory edge here, too: it has to load the water for all 96 frames before it can even start, which took more than 11 GB.
+Blender wins the water, 240 seconds vs 270 for Bloodshot 0.1.1. Bloodshot loses its memory win here too: it has to load the water for all 96 frames before it can even start, and that took over 11 GB.
 
 ### 512 GB of RAM
 
@@ -95,7 +93,7 @@ Bloodshot loses its memory edge here, too: it has to load the water for all 96 f
   <figcaption>512 GB of RAM, 100 times faster</figcaption>
 </figure>
 
-The wool isn't even close. Blender took 299 seconds, and Bloodshot took more than half an hour. I thought we'd done something wrong at first, so we tore it apart. In Bloodshot, a sample of wool costs more when you ask for more samples: 0.31 seconds each at 8 samples, 2.7 seconds each at 256. In Blender it always costs about the same.
+The wool isn't even close. Blender took 299 seconds, and Bloodshot took more than half an hour. At first I thought we'd done something wrong, so we tore it apart. In Bloodshot, a sample of wool costs more the more samples you ask for: 0.31 seconds each at 8 samples, 2.7 seconds each at 256. In Blender it always costs about the same.
 
 <figure>
 
@@ -132,7 +130,7 @@ This is the same frame of every scene in all five renderers. On the right is the
 
 The four ray tracers look almost the same, and it would be hard to tell them apart. What's left is mostly in the coolant, the water surface and the wool. The three.js path tracer comes closest to Blender on the PC and the water, and on the wool it's about even with Bloodshot.
 
-Normal three.js is where things break. The see-through objects can't see each other, so the coolant looks like an empty glass, the water almost vanishes, and the reflections are guesswork.
+Normal three.js is where it falls apart. See-through objects can't see each other, so the coolant looks like an empty glass, the water almost disappears and the reflections are guesswork.
 
 <figure>
 
@@ -141,7 +139,7 @@ Normal three.js is where things break. The see-through objects can't see each ot
 <figcaption>The edge of the coolant tank at full HD</figcaption>
 </figure>
 
-Bloodshot seemed bad at glass at first, because it drew a dark band around the edge of the tank that Blender didn't. It was our lamps. Blender lets light pass through the back of a lamp. In Bloodshot the back of a lamp is a solid black panel, and two of those stood right next to the tank. Without those two, Bloodshot came about as close to Blender as the three.js path tracer. If your glass is weirdly dark at the edges in Bloodshot, check your lamps first.
+At first Bloodshot looked bad at glass, because it drew a dark band around the edge of the tank that Blender didn't. Turns out it was our lamps. Blender lets light pass through the back of a lamp. In Bloodshot the back of a lamp is a solid black panel, and two of those stood right next to the tank. Without those two, Bloodshot came about as close to Blender as the three.js path tracer. So if your glass looks weirdly dark around the edges in Bloodshot, check your lamps first.
 
 ## Pros and cons
 
@@ -159,7 +157,7 @@ gsimone from Bloodshot read my X post and asked for one giant issue with everyth
 
 ### Dev got slower
 
-The dev version traces about 22% slower than 0.1.1. We took five versions from in between and timed each one twice to see where it came from. The biggest step, 12%, came with the light tree, a smarter way to pick which lamps matter at each spot. The odd part is that it turns itself on at 16 lamps, and with our 28 lamps it costs time and gives nothing back. In my old room with 6 lamps it cuts noise by 22%, and there it's off by default.
+The dev version traces about 22% slower than 0.1.1. We took five versions from in between and timed each one twice to see where it came from. The biggest jump, 12%, came with the light tree, a smarter way to pick which lamps matter at each spot. The strange thing is that it turns itself on at 16 lamps, and with our 28 lamps it costs time and gives nothing back. In my old room with 6 lamps it cuts noise by 22%, and there it's off by default.
 
 <figure>
 
@@ -169,7 +167,7 @@ The dev version traces about 22% slower than 0.1.1. We took five versions from i
 
 ### They fixed one in 46 minutes
 
-On dev, every sample cost more when you asked for more samples. A very clean picture of the PC took 111 seconds on dev and 59 on stable. I posted the issue at 11:18 pm, and 46 minutes later they had found the cause and [merged a fix](https://github.com/anomalyco/bloodshot/pull/813). I ran it that night and the picture took 73 seconds. I've waited longer for a pizza.
+On dev, every sample cost more the more samples you asked for. A very clean picture of the PC took 111 seconds on dev and 59 on stable. I posted the issue at 11:18 pm, and 46 minutes later they had found the cause and [merged a fix](https://github.com/anomalyco/bloodshot/pull/813). I ran it that night and the picture took 73 seconds. I've waited longer for a pizza.
 
 <figure>
 
@@ -178,7 +176,7 @@ On dev, every sample cost more when you asked for more samples. A very clean pic
 <figcaption>Dev before and after the fix, on the night of 30 December</figcaption>
 </figure>
 
-Then some of it came back. Dev keeps changing every few hours. I tested again on the morning of 30 December, 17 changes later, and the same picture now takes 85 seconds. At our normal 32 samples, dev is now about 30% slower than stable. I don't know yet which change did it.
+And then some of it came back. Dev keeps changing every few hours. I tried again on the morning of 30 December, 17 changes later, and the same picture took 85 seconds. At our normal 32 samples, that dev version is about 30% slower than stable. I don't know yet which change was the culprit.
 
 ### The wool is still slow
 
@@ -204,12 +202,12 @@ There are a few smaller ones in the issue as well. None of it is a complaint, Bl
 - **Same for everyone:** Open Image Denoise on the graphics chip, up to 16 bounces, the same lens, shutter and colours.
 - **Repeats:** the 1920x1080 frames ran in three rounds with a changing order. The clip ran once per renderer.
 - **The simulations** ran once, before the test. Everyone renders the same water and the same wool, and simulating them isn't part of the times.
-- **Not perfect:** it's one Mac, and my normal apps were open. Hair isn't the same everywhere: Bloodshot and Blender have their own, three.js gets thin triangles. On the water, the three.js path tracer stayed a bit noisier than the others. It has no motion blur either, so every frame is an average of four or eight moments.
+- **Not perfect:** it's one Mac, and my regular apps were open. Hair isn't the same everywhere: Bloodshot and Blender have their own, three.js gets thin triangles. On the water, the three.js path tracer stayed a bit noisier than the others. It also has no motion blur, so every frame averages four or eight moments.
 
 ## So which one?
 
-If your movie is a room, some things, glass and lots of lights, and you're fine with writing it in code, give Bloodshot a go, and start with the stable version. For water, and especially for hair and fur, use Blender, and give it enough memory. If it has to run in a browser, give the three.js path tracer a spin. And if there's no glass, water or crazy reflections in it, normal three.js is awesome. One of my Spitfire films was just a bunch of simple shapes in the dark, and there it was about three times as fast as Bloodshot and looked almost as good.
+If your movie is a room, some things, glass and lots of lights, and you're fine with writing it in code, give Bloodshot a go, and start with the stable version. For water, and especially for hair and fur, use Blender, and give it enough memory. If it has to run in a browser, give the three.js path tracer a spin. And if there's no glass, water or crazy reflections in it, normal three.js is awesome. One of my Spitfire films was just a bunch of simple shapes in the dark, and normal three.js was about three times as fast as Bloodshot there and looked almost as good.
 
-Bloodshot had only been out for five days when I ran this, and they fixed one of my findings in 46 minutes, so I expect these numbers to look completely different in a month or so.
+Bloodshot had only been out for five days when I ran this, and they fixed one of my findings in 46 minutes, so I expect these numbers to look nothing like this in a month or so.
 
 The scenes, the source, the results and every frame of the clips are [on GitHub](https://github.com/ankushKun/glass-pc-render-bench) (MIT), so you can run it on your own Mac and point out where I was wrong.
